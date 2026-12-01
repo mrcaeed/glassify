@@ -41,7 +41,7 @@ const T = {
     'set.autostart': 'اجرا با ویندوز', 'set.autostartHint': 'موقع ورود به ویندوز آرام کنار ساعت باز می‌شود.', 'set.pause': 'توقف حالت خودکار',
     'set.updates': 'آپدیت خودکار', 'set.updatesHint': 'نسخه‌های جدید بی‌صدا در پس‌زمینه دانلود می‌شوند و وقتی آماده شد نوتیفیکیشن می‌گیری.',
     'set.version': 'نسخه', 'set.check': 'بررسی آپدیت', 'set.install': 'به‌روزرسانی', 'upd.latest': 'آخرین نسخه را داری.', 'upd.ready': 'نسخهٔ {v} آماده نصب است.',
-    'upd.downloading': 'در حال دانلود نسخهٔ {v}…', 'upd.offline': 'الان به سرور آپدیت وصل نشد؛ بعداً خودکار دوباره امتحان می‌کند.', 'upd.checking': 'در حال بررسی…',
+    'upd.downloading': 'در حال دانلود نسخهٔ {v}…', 'upd.offline': 'الان نشد آپدیت را چک کنم؛ اینترنت را بررسی کن. خودش بعداً دوباره امتحان می‌کند.', 'upd.installing': 'نسخهٔ {v} در حال نصب است؛ برنامه چند ثانیه بسته و دوباره باز می‌شود…', 'upd.checking': 'در حال بررسی…',
     'set.pauseHint': 'تا وقتی خاموشش نکنی، برنامه‌ها و پوشه‌های جدید دست‌نخورده می‌مانند.', 'set.lang': 'زبان', 'st.uac': 'برای اعمال، ویندوز اجازه می‌خواهد؛ «Yes» را بزن.',
   },
   en: {
@@ -52,7 +52,7 @@ const T = {
     'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar', 'tb.off': 'Windows taskbar', 'bk.p.look': 'Look, folders and colours', 'bk.p.apps': 'App icon styles', 'bk.p.taskbar': 'Taskbar', 'bk.p.background': 'Background', 'bk.p.app': 'Language and app settings', 'bk.saved': 'Saved: {path}', 'bk.fail': 'Could not save.', 'bk.notbackup': 'This is not a Glassify backup, or it is damaged.', 'bk.loaded': '{n} settings are back.', 'bk.skipped': 'These were not applied:', 'bk.why.design': 'The taskbar design \u201c{v}\u201d is not in this version; your current one stays.', 'bk.why.style': 'The icon style \u201c{v}\u201d is not in this version; your current one stays.', 'bk.why.file': 'The background file \u201c{v}\u201d is not on this PC; your current background stays.', 'bk.why.unknown': 'The setting \u201c{v}\u201d does not exist in this version.', 'bk.applyHint': 'The taskbar and background changed right away. For icons and folders, press Apply glass once.', 'bg.setting': 'Setting…', 'bg.dlvideo': 'Downloading the video (a few dozen MB) and setting it…', 'bg.c.forest': 'Forest', 'bg.c.snow': 'Snow', 'bg.c.sunset': 'Sunset', 'bg.c.clouds': 'Clouds', 'bg.c.waterfall': 'Waterfall', 'bg.c.fire': 'Fire', 'bg.downloading': 'Downloading the 4K photo and setting it…', 'bg.done': 'Done! Your background is set.', 'bg.failed': 'That did not work. Check the internet and try again.', 'st.instant': 'Everything on this page takes effect as soon as you click it.', 'dn.warn': 'Send only {coin} on the {net} network to this address. Other coins or networks will be lost forever.', 'dn.copied': 'Copied ✓', 'bg.offline': 'Could not reach the photo server right now. Check the internet and try again.', 'bg.c.nature': 'Nature', 'bg.c.mountains': 'Mountains', 'bg.c.sea': 'Sea', 'bg.c.flowers': 'Flowers', 'bg.c.plants': 'Plants', 'bg.c.animals': 'Animals', 'bg.c.cities': 'Cities', 'bg.c.space': 'Space', 'bg.c.all': 'All', 'bg.c.night': 'Night', 'bg.c.rain': 'Rain', 'bg.c.underwater': 'Under the sea', 'bg.c.city': 'City', 'bg.c.abstract': 'Abstract', 'bg.c.glass': 'Glass', 'bg.none': 'Nothing found.', 'bg.c.beaches': 'Beaches', 'bg.c.waterfalls': 'Waterfalls', 'f.short.thumbs': 'Photos & music',
     'apps.default': 'Default', 'apps.off': 'Keep original', 'style.crystal': 'Crystal', 'style.bubble': 'Bubble', 'style.liquid': 'Liquid', 'style.neon': 'Neon', 'style.lens': 'Lens', 'style.fade': 'Fade (no glass)',
     custom: 'Your colour', 'custom.wait': 'Building…', 'upd.latest': 'You have the latest version.', 'upd.ready': 'Version {v} is ready to install.',
-    'upd.downloading': 'Downloading version {v}…', 'upd.offline': 'Could not reach the update server right now; it will try again later.', 'upd.checking': 'Checking…', 'f.short.wallpaper': 'Wallpaper', 'st.uac': 'Windows will ask for permission: choose Yes.',
+    'upd.downloading': 'Downloading version {v}…', 'upd.offline': 'Could not check for updates right now; check your internet. It will try again by itself.', 'upd.installing': 'Installing version {v}; Glassify closes and reopens in a few seconds…', 'upd.checking': 'Checking…', 'f.short.wallpaper': 'Wallpaper', 'st.uac': 'Windows will ask for permission: choose Yes.',
   },
 };
 // [Taskbar Styler theme, name, note, mock shape]
@@ -622,14 +622,17 @@ async function init() {
   const showUpd = u => {
     u = u || { state: 'idle' };
     const v = u.version || '';
-    const txt = { latest: tr('upd.latest'), ready: tr('upd.ready'), downloading: tr('upd.downloading'), offline: tr('upd.offline'), busy: tr('upd.checking') }[u.state] || '';
+    const txt = { latest: tr('upd.latest'), ready: tr('upd.ready'), downloading: tr('upd.downloading'), offline: tr('upd.offline'), busy: tr('upd.checking'), installing: tr('upd.installing') }[u.state] || '';
     $('#updStatus').textContent = 'v' + state.version + (txt ? ' — ' + txt.replace('{v}', v) : '');
     $('#installUpd').style.display = u.state === 'ready' ? '' : 'none';
   };
   window.onUpdateReady = v => showUpd({ state: 'ready', version: v });
   $('#autoUpdate').checked = state.autoUpdate !== false;
   $('#autoUpdate').onchange = e => pywebview.api.set_auto_update(e.target.checked);
-  $('#checkUpd').onclick = async () => { showUpd({ state: 'busy' }); showUpd(await pywebview.api.check_update()); };
+  $('#checkUpd').onclick = async () => {
+    showUpd({ state: 'busy' }); const u = await pywebview.api.check_update(); showUpd(u);
+    if (u.state === 'ready') { showUpd({ state: 'installing', version: u.version }); pywebview.api.install_update(); }   // the user asked: install it now
+  };
   $('#installUpd').onclick = () => pywebview.api.install_update();
   showUpd(state.update);
   // kind of glass

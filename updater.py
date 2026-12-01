@@ -11,6 +11,7 @@ import json
 import os
 import threading
 import time
+import urllib.error
 import urllib.request
 
 DEFAULT_MANIFEST = "https://github.com/mrcaeed/glassify/releases/latest/download/latest.json"
@@ -52,11 +53,17 @@ class Updater:
             return {"state": "busy"}
         try:
             req = urllib.request.Request(self.url, headers={"User-Agent": "Glassify/" + self.current})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                m = json.loads(r.read(65536).decode("utf-8"))
+            try:
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    m = json.loads(r.read(65536).decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                if e.code == 404:                            # nothing newer has been published: this version is the latest
+                    self.last = {"state": "latest", "version": self.current, "at": time.time()}
+                    return self.last
+                raise
             ver, url, sha = str(m.get("version", "")), str(m.get("url", "")), str(m.get("sha256", "")).lower()
             if _ver(ver) <= _ver(self.current):
-                self.last = {"state": "latest", "version": self.current}
+                self.last = {"state": "latest", "version": self.current, "at": time.time()}
                 return self.last
             if not url.startswith("https://") or len(sha) != 64:
                 self.last = {"state": "error", "error": "bad manifest"}
