@@ -372,8 +372,11 @@ class Api:
         args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script]
         if action == "restore" and only:
             args += ["-Only", ",".join(only)]
-        if action == "apps":   # just the app icons, no Explorer restart
-            args += ["-Features", "shortcuts", "-NoRestart"]
+        if action == "apps":   # just the app icons
+            args += ["-Features", "shortcuts"]
+        # never restart Explorer: that made the desktop, the taskbar and a moving wallpaper vanish for seconds.
+        # Windows is told to redraw its icons instead (Update-Shell without -RestartExplorer).
+        args += ["-NoRestart"]
         # progress comes back through a fresh, randomly named file (works for an elevated child too)
         prog = os.path.join(DATA, "tmp", "progress-%s.txt" % os.urandom(8).hex())
         os.makedirs(os.path.dirname(prog), exist_ok=True)
@@ -1118,6 +1121,24 @@ def main():
         return True
 
     win.events.shown += on_shown
+    def on_restored():
+        # a see-through window can come back from the taskbar blank (white) until it is redrawn: nudge it
+        try:
+            import time
+            from System import Action
+            time.sleep(0.05)
+            form = win.native
+            wv = form.browser.webview
+
+            def redraw():
+                wv.Visible = False                  # re-attaches the web view to the window: it paints again at once
+                wv.Visible = True
+                wv.Focus()
+            form.Invoke(Action(redraw))
+            win.evaluate_js("document.body.style.transform='translateZ(0)';requestAnimationFrame(()=>document.body.style.transform='')")
+        except Exception:
+            pass
+    win.events.restored += on_restored
     win.events.closing += on_closing
 
     def watch_show():                       # another start asked us to come to the front

@@ -129,6 +129,7 @@ try {
         [void][GF.Tb]::SHAppBarMessage(10, [ref]$d)
         Remove-Item -LiteralPath $st -Force
     }
-} catch { }Update-Shell -RestartExplorer:(-not $NoRestart)
+} catch { }
+Update-Shell -RestartExplorer:(-not $NoRestart)
 Write-Progress2 100 'Restored'
 Write-GLog 'restore done'

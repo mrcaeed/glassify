@@ -54,7 +54,9 @@ function bind() {
     if (!a.windows.length) { el.classList.add('bounce'); setTimeout(() => el.classList.remove('bounce'), 1200); }
     pywebview.api.click(a);
   };
-  box.oncontextmenu = e => { e.preventDefault(); const el = e.target.closest('.item'); if (el) menu(el, apps[+el.dataset.i]); };
+  box.oncontextmenu = e => { e.preventDefault(); const el = e.target.closest('.item'); if (!el) return; const a = apps[+el.dataset.i];
+    // the app's own Windows menu (jump list: recent files, new window, pin...), exactly as on the Windows taskbar
+    pywebview.api.native_menu(a).then(ok => { if (!ok) menu(el, a); }).catch(() => menu(el, a)); };
   $('#start').oncontextmenu = e => { e.preventDefault(); pywebview.api.open_glassify(); };
   document.addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });

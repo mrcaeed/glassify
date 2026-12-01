@@ -161,6 +161,45 @@ foreach ($b in $tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c)) {
     ($b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke(); break } }
 """
 
+# right-click on an app: the real Windows menu of that app (jump list), from its button on the invisible taskbar
+NATIVE_MENU = r"""
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -Namespace GD -Name K -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte v, byte s, uint f, UIntPtr e);'
+$c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Button)
+while ($true) {
+  $line = [Console]::In.ReadLine(); if ($line -eq $null) { break }
+  $p = $line.Split('|'); $want = $p[1]; $exe = $p[2]; $best = $null
+  try {
+    $tb = [Windows.Automation.AutomationElement]::FromHandle([IntPtr][int64]$p[0])
+    for ($i = 0; $i -lt 15 -and -not $best; $i++) {
+      $btns = @($tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c) | Where-Object { "$($_.Current.AutomationId)".StartsWith('Appid:') })
+      # the app's own name first (web apps share chrome.exe), then its program file
+      if ($want) { $best = $btns | Where-Object { $n = $_.Current.Name; $n -eq $want -or $n.StartsWith($want + ' - ') } | Select-Object -First 1 }
+      if (-not $best -and $exe) { $best = $btns | Where-Object { $_.Current.AutomationId.ToLower().EndsWith('\' + $exe) } | Select-Object -First 1 }
+      if (-not $best) { Start-Sleep -Milliseconds 80 }
+    }
+    if ($best) {
+      $best.SetFocus(); Start-Sleep -Milliseconds 60
+      [GD.K]::keybd_event(0x10, 0, 0, [UIntPtr]::Zero); [GD.K]::keybd_event(0x79, 0, 0, [UIntPtr]::Zero)
+      [GD.K]::keybd_event(0x79, 0, 2, [UIntPtr]::Zero); [GD.K]::keybd_event(0x10, 0, 2, [UIntPtr]::Zero)
+      [Console]::Out.WriteLine('ok')
+    } else { [Console]::Out.WriteLine('no') }
+  } catch { [Console]::Out.WriteLine('no') }
+  [Console]::Out.Flush()
+}
+"""
+_menu_helper = None
+
+
+def native_menu_helper():
+    """One PowerShell kept waiting in the background (started once), so a right-click opens the menu at once."""
+    global _menu_helper
+    if _menu_helper is None or _menu_helper.poll() is not None:
+        _menu_helper = subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", NATIVE_MENU],
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+                                        creationflags=CREATE_NO_WINDOW)
+    return _menu_helper
+
 # the touch keyboard button of the Windows tray (2nd tray button on Windows 11); falls back to the On-Screen Keyboard
 OPEN_KEYBOARD = r"""
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -640,6 +679,20 @@ class DockApi:
         self._keys(0x5B, 0x41)            # Win+A: Wi-Fi, Bluetooth, sound, brightness
         return True
 
+    def native_menu(self, app):
+        """Right-click: show the app's own Windows menu (recent files, new window, pin...). False = not found."""
+        import time
+        exe = os.path.basename((app.get("exe") or "").split("|")[0]).lower()
+        if exe in ("explorer.exe", "applicationframehost.exe"):
+            exe = ""
+        self._native_failed = None
+        self._native = ((app.get("name") or "")[:80], exe)
+        for _ in range(160):                                 # wait for the watcher's answer (about a second)
+            time.sleep(0.05)
+            if self._native is None:
+                return not self._native_failed
+        return False
+
     def keyboard(self):
         """The Windows touch keyboard, opened through the (invisible) Windows tray so the taskbar never shows."""
         self._kbd = True
@@ -795,6 +848,10 @@ def main():
         pt = wt.POINT()
         hidden, peek_until, last_cfg, cfg = False, 0, 0, {}
         sh = u32.GetSystemMetrics(1)
+        try:
+            native_menu_helper()                                 # ready before the first right-click
+        except Exception:
+            pass
         while True:
             time.sleep(0.12)
             if os.path.exists(STOP_FILE):
@@ -819,6 +876,23 @@ def main():
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
                 subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", OPEN_TRAY % tb],
                                  creationflags=CREATE_NO_WINDOW)
+            if getattr(api, "_native", None):
+                name, exe = api._native
+                ghost_taskbar(True)
+                tb = u32.FindWindowW("Shell_TrayWnd", None)
+                try:
+                    hp = native_menu_helper()
+                    hp.stdin.write("%d|%s|%s\n" % (tb, name.replace("|", " "), exe.replace("|", " ")))
+                    hp.stdin.flush()
+                    r = 0 if hp.stdout.readline().strip() == "ok" else 1
+                except Exception:
+                    r = 1
+                if r == 0:
+                    peek_until = time.time() + 12            # keep the (invisible) taskbar while the menu is open
+                else:
+                    ghost_taskbar(False)
+                    api._native_failed = True
+                api._native = None
             if getattr(api, "_kbd", False):
                 api._kbd, peek_until = False, now + 4
                 ghost_taskbar(True)

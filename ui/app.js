@@ -650,8 +650,8 @@ function bindFeatures() {
   });
 }
 
-function busy(on) { $('#applyBtn').disabled = on; $('#restoreAll').disabled = on; $('#restorePart').disabled = on; }
-window.onProgress = (pct, msg) => { $('#bar').style.width = pct + '%'; $('#statusText').textContent = msg; };
+function busy(on) { $('#applyBtn').disabled = on; $('#restoreAll').disabled = on; $('#restorePart').disabled = on; $('#loading').hidden = !on; if (on) $('#loadMsg').textContent = tr('applying'); }
+window.onProgress = (pct, msg) => { $('#bar').style.width = pct + '%'; $('#statusText').textContent = msg; if ($('#loadBar')) { $('#loadBar').style.width = pct + '%'; $('#loadMsg').textContent = msg; } };
 window.onFinished = async (action, ok) => {
   busy(false);
   $('#bar').style.width = ok ? '100%' : '0';
