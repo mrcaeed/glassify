@@ -465,6 +465,97 @@ class Api:
         subprocess.run(["clip"], input=text.encode("ascii"), creationflags=CREATE_NO_WINDOW)
         return True
 
+    # ---------------------------------------------------------------- backup / restore of the user's choices
+    BACKUP_PARTS = {
+        "look": ["theme", "accent", "material", "sysStyle", "sysOpacity", "sysGlyphColor", "folderColor", "winGlass", "menuGlass",
+                 "features.theme", "features.wallpaper", "features.system", "features.folders", "features.filetypes", "features.thumbs"],
+        "apps": ["appStyle", "iconOpacity", "glyphColor", "appOverrides", "features.shortcuts"],
+        "taskbar": ["dock", "dockStyle", "dockOpacity", "dockSize", "dockHide", "dockAutoHide", "dockRound", "dockCompact", "dockBlur"],
+        "background": ["background"],
+        "app": ["lang", "autostart", "autoUpdate", "features.auto"],
+    }
+
+    def backup_export(self, parts):
+        """Write the chosen parts of the settings to a .glassify file the user picks (any drive, USB stick...)."""
+        import webview as wv, datetime
+        s = load_settings()
+        out = {}
+        for part in parts:
+            for key in self.BACKUP_PARTS.get(part, []):
+                if key.startswith("features."):
+                    v = (s.get("features") or {}).get(key[9:])
+                else:
+                    v = s.get(key)
+                if v is not None:
+                    out[key] = v
+        doc = {"app": "Glassify", "format": 1, "version": APP_VERSION, "created": datetime.datetime.now().isoformat(timespec="seconds"),
+               "parts": list(parts), "settings": out}
+        name = "Glassify backup %s.glassify" % datetime.date.today().isoformat()
+        r = self._window.create_file_dialog(wv.SAVE_DIALOG, save_filename=name, file_types=("Glassify backup (*.glassify)",))
+        if not r:
+            return {"ok": False, "cancel": True}
+        path = r if isinstance(r, str) else r[0]
+        if not path.lower().endswith(".glassify"):
+            path += ".glassify"
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, ensure_ascii=False, indent=2)
+        return {"ok": True, "path": path, "count": len(out)}
+
+    def backup_import(self, known):
+        """Read a .glassify file and bring every setting in it back. Things this version no longer has (a removed
+        design, a missing picture...) are skipped and reported instead of breaking anything."""
+        import webview as wv
+        r = self._window.create_file_dialog(wv.OPEN_DIALOG, file_types=("Glassify backup (*.glassify)", "All files (*.*)"))
+        if not r:
+            return {"ok": False, "cancel": True}
+        try:
+            with open(r[0], encoding="utf-8") as fh:
+                doc = json.load(fh)
+            assert doc.get("app") == "Glassify" and isinstance(doc.get("settings"), dict)
+        except Exception:
+            return {"ok": False, "error": "notbackup"}
+        allowed = {k for keys in self.BACKUP_PARTS.values() for k in keys}
+        known = known or {}
+        s = load_settings()
+        applied, skipped = [], []
+        for key, v in doc["settings"].items():
+            if key not in allowed:
+                skipped.append({"key": key, "why": "unknown"}); continue
+            if key == "dockStyle" and known.get("designs") and v not in known["designs"]:
+                skipped.append({"key": key, "value": v, "why": "design"}); continue
+            if key == "appStyle" and known.get("styles") and v not in known["styles"]:
+                skipped.append({"key": key, "value": v, "why": "style"}); continue
+            if key == "background" and isinstance(v, dict) and v.get("kind"):
+                val = v.get("value", "")
+                ok = (v["kind"] == "photo" and os.path.isfile(val)) or (v["kind"] == "animated" and (os.path.isfile(val) or os.path.isfile(os.path.join(RES, "ui", "wall", str(val) + ".html"))))
+                if not ok:
+                    skipped.append({"key": key, "value": os.path.basename(str(val)), "why": "file"}); continue
+            if key.startswith("features."):
+                s.setdefault("features", {})[key[9:]] = v
+            else:
+                s[key] = v
+            applied.append(key)
+        with open(SETTINGS, "w", encoding="utf-8") as fh:
+            json.dump(s, fh, indent=2)
+        # things that take effect right away
+        try:
+            if "winGlass" in applied or "menuGlass" in applied:
+                import glasswin
+                glasswin.configure(s.get("winGlass", 0), s.get("menuGlass", 0))
+            if "background" in applied:
+                bg = s.get("background") or {}
+                if bg.get("kind") == "animated":
+                    self.bg_set_animated(bg["value"])
+                elif bg.get("kind") == "photo":
+                    self._set_wallpaper(bg["value"])
+            if "dock" in applied:
+                self.set_dock(bool(s.get("dock")))
+            if "autostart" in applied:
+                self.set_autostart(bool(s.get("autostart")))
+        except Exception as e:
+            self.log("backup apply: %s" % e)
+        return {"ok": True, "applied": applied, "skipped": skipped, "from": doc.get("version", "?"), "created": doc.get("created", "")}
+
     def get_catalog(self):
         """New designs and photo categories published after this version (see catalog.py)."""
         try:

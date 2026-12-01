@@ -155,12 +155,23 @@
       <section class="page" id="page-restore">
         <h1 data-i18n="rs.title">Backup &amp; restore</h1>
         <p class="lead" data-i18n="rs.lead">Every change Glassify makes is written to a journal first. Restore puts each value, icon and folder back exactly as it was.</p>
+        <div class="bgtabs rstabs"><button data-r="backup" class="on"><span>&#x1F4BE;</span> <b data-i18n="bk.tab">Backup my settings</b></button><button data-r="undo"><span>&#x21BA;</span> <b data-i18n="bk.undoTab">Undo changes to Windows</b></button></div>
+        <div id="rsBackup">
+          <div class="card"><h3 data-i18n="bk.save">Save a backup</h3><p class="muted" data-i18n="bk.saveHint">Saves your Glassify choices in one small file (for example on another drive or a USB stick). Tick what to include.</p>
+            <div class="checks" id="bkParts"></div>
+            <button class="btn primary" id="bkSave" data-i18n="bk.saveBtn">Save backup file…</button> <span class="muted" id="bkSaveMsg"></span></div>
+          <div class="card"><h3 data-i18n="bk.load">Restore from a backup file</h3><p class="muted" data-i18n="bk.loadHint">Pick a .glassify file: everything in it comes back. Anything that no longer exists in this version is skipped and listed below.</p>
+            <button class="btn" id="bkLoad" data-i18n="bk.loadBtn">Choose backup file…</button>
+            <div class="bkreport" id="bkReport"></div></div>
+        </div>
+        <div id="rsUndo" hidden>
         <div class="card"><h3 data-i18n="rs.status">What Glassify changed</h3><div class="stats" id="stats"></div></div>
         <div class="card"><h3 data-i18n="rs.part">Restore only some parts</h3>
           <div class="checks" id="restoreChecks"></div>
           <button class="btn ghost" id="restorePart" data-i18n="rs.partBtn">Restore selected</button></div>
         <div class="card row danger"><div><h3 data-i18n="rs.all">Restore everything</h3><p data-i18n="rs.allHint">Windows looks exactly like before Glassify.</p></div><button class="btn danger" id="restoreAll" data-i18n="rs.allBtn">Restore all</button></div>
         <p class="muted"><a href="#" onclick="pywebview.api.open_path('log');return false" data-i18n="rs.log">Open the log</a> · <a href="#" onclick="pywebview.api.open_path('data');return false" data-i18n="rs.data">Open data folder</a></p>
+        </div>
       </section>
 
       <section class="page" id="page-settings">

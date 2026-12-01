@@ -340,3 +340,11 @@ select.langsel.big { padding: 8px 30px 8px 12px; border-radius: 10px; border: 1p
 .bgtabs { grid-template-columns: repeat(3, 1fr); }
 .bggrid button.vid .frame::after { content: "\25B6"; position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   font-size: 11px; color: #fff; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.5); }
+
+/* backup report */
+.rstabs { grid-template-columns: 1fr 1fr !important; }
+.bkreport { margin-top: 12px; }
+.bkreport .good { color: #7dffa6; font-weight: 600; }
+.bkreport .bad { color: #ff8a8a; font-weight: 600; }
+.bkreport .warnline { color: #ffc46e; margin: 10px 0 4px; }
+.bkreport ul { margin: 0 0 8px; padding-inline-start: 20px; font-size: 12.5px; }
