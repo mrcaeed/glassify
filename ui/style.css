@@ -578,3 +578,13 @@ body.skin-prism .loading .lring { border-top-color: #FF5FBF; }
 @keyframes shine { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 /* the start-of-dock and title logo: just the glass mark, no tile */
 .logo-img { border-radius: 0 !important; }
+/* "Apply glass" sits in its own glass box under the live preview (never on top of it) */
+.actionbar { position: fixed; right: 18px; bottom: 16px; width: 394px; z-index: 20; display: flex; align-items: center; gap: 14px;
+  padding: 12px 12px 12px 18px !important; border-radius: 22px; background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.16) !important;
+  backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 14px 40px rgba(0,0,0,.35); }
+.actionbar .status { display: flex !important; flex: 1; font-size: 12px; color: var(--text2); line-height: 1.35; }
+.actionbar .status .bar { display: none; }
+.actionbar #applyBtn { flex: none; box-shadow: none; }
+.actionbar:has(#applyBtn[hidden]) { display: none; }
+.preview { padding-bottom: 96px !important; }
+[dir="rtl"] .actionbar { right: auto; left: 18px; padding: 12px 18px 12px 12px !important; }
