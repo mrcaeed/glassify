@@ -54,7 +54,10 @@ function bind() {
     if (!a.windows.length) { el.classList.add('bounce'); setTimeout(() => el.classList.remove('bounce'), 1200); }
     pywebview.api.click(a);
   };
-  box.oncontextmenu = e => { e.preventDefault(); pywebview.api.open_glassify(); };
+  box.oncontextmenu = e => { e.preventDefault(); const el = e.target.closest('.item'); if (el) menu(el, apps[+el.dataset.i]); };
+  $('#start').oncontextmenu = e => { e.preventDefault(); pywebview.api.open_glassify(); };
+  document.addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
   box.onmouseover = e => {
     const el = e.target.closest('.item'); if (!el || el === bind.hover) return;
     bind.hover = el;
@@ -87,6 +90,39 @@ function bind() {
     $(s).onmouseenter = e => tip(t(k), e.currentTarget); $(s).onmouseleave = () => $('#tip').style.opacity = 0;
   });
 }
+
+// right-click menu: a small glass pill above the app
+const MI = {
+  new: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  restore: '<svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="2"/></svg>',
+  minimize: '<svg viewBox="0 0 24 24"><path d="M6 17h12"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  glassify: '<svg viewBox="0 0 24 24"><path d="M12 3l7 6-7 12-7-12z"/></svg>',
+};
+const ML = {
+  new: { en: 'New window', fa: 'پنجره جدید', tr: 'Yeni pencere', ar: 'نافذة جديدة', az: 'Yeni pəncərə', es: 'Nueva ventana', it: 'Nuova finestra', pt: 'Nova janela', de: 'Neues Fenster', fr: 'Nouvelle fenêtre' },
+  restore: { en: 'Show', fa: 'نمایش', tr: 'Göster', ar: 'إظهار', az: 'Göstər', es: 'Mostrar', it: 'Mostra', pt: 'Mostrar', de: 'Anzeigen', fr: 'Afficher' },
+  minimize: { en: 'Minimize', fa: 'کوچک کردن', tr: 'Simge durumuna küçült', ar: 'تصغير', az: 'Kiçilt', es: 'Minimizar', it: 'Riduci', pt: 'Minimizar', de: 'Minimieren', fr: 'Réduire' },
+  close: { en: 'Close', fa: 'بستن', tr: 'Kapat', ar: 'إغلاق', az: 'Bağla', es: 'Cerrar', it: 'Chiudi', pt: 'Fechar', de: 'Schließen', fr: 'Fermer' },
+  folder: { en: 'Open file location', fa: 'محل فایل', tr: 'Dosya konumunu aç', ar: 'فتح موقع الملف', az: 'Fayl yerini aç', es: 'Abrir ubicación', it: 'Apri percorso file', pt: 'Abrir local do arquivo', de: 'Dateipfad öffnen', fr: 'Ouvrir l\'emplacement' },
+  glassify: { en: 'Glassify settings', fa: 'تنظیمات Glassify', tr: 'Glassify ayarları', ar: 'إعدادات Glassify', az: 'Glassify ayarları', es: 'Ajustes de Glassify', it: 'Impostazioni Glassify', pt: 'Configurações do Glassify', de: 'Glassify-Einstellungen', fr: 'Réglages Glassify' },
+};
+function menu(el, a) {
+  closeMenu();
+  const open = a.windows && a.windows.length, lang = cfg && cfg.lang;
+  const acts = ['new'].concat(open ? ['restore', 'minimize', 'close'] : [], a.exe ? ['folder'] : [], ['glassify']);
+  const m = document.createElement('div'); m.id = 'menu';
+  m.innerHTML = `<b class="mt">${a.name}</b>` + acts.map(k => `<button data-a="${k}" title="${ML[k][lang] || ML[k].en}">${MI[k]}<span>${ML[k][lang] || ML[k].en}</span></button>`).join('');
+  document.body.appendChild(m);
+  syncRegion(true);                                          // the menu sits above the bar: let it receive clicks
+  const r = el.getBoundingClientRect();
+  m.style.left = Math.max(6, Math.min(innerWidth - m.offsetWidth - 6, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px';
+  m.style.top = Math.max(2, r.top - m.offsetHeight - 10) + 'px';
+  m.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); pywebview.api.app_action(a, b.dataset.a); closeMenu(); });
+  $('#tip').style.opacity = 0;
+}
+function closeMenu() { const m = $('#menu'); if (m) { m.remove(); syncRegion.last = ''; syncRegion(); } }
 
 function tip(text, el) {
   const tp = $('#tip'); tp.textContent = text;
@@ -140,15 +176,6 @@ function syncRegion(wide) {
   if (key === syncRegion.last) return;                      // nothing moved: leave the window alone
   syncRegion.last = key;
   pywebview.api.set_region(r.left * k - 4, top * k, (r.width + 8) * k, (r.bottom - top + 6) * k, radius * k);
-  barRect();
-}
-// tell Python where the bar itself is, for the frosted blur under it (designs with no bar get none)
-function barRect() {
-  const d = $('#dock'), cs = getComputedStyle(d), k = window.devicePixelRatio || 1, r = d.getBoundingClientRect();
-  const bg = cs.backgroundColor, img = cs.backgroundImage;
-  const hasBar = (img && img !== 'none') || !/rgba\(.*,\s*0\)$|transparent/.test(bg);
-  const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2) * 2;
-  pywebview.api.bar_rect(hasBar ? r.left * k : 0, r.top * k, hasBar ? r.width * k : 0, r.height * k, rad * k);
 }
 
 function tick() {
@@ -189,7 +216,6 @@ function addCss(css) { if (!css) return; let s = document.getElementById('extra'
 async function start() {
   try { addCss(await pywebview.api.extra_css()); } catch (e) { }
   cfg = await pywebview.api.settings(); applyCfg(); bind(); tick(); tray(); await refresh();
-  pywebview.api.set_blur(cfg.blur); setTimeout(barRect, 300);
   $('#dock').addEventListener('mouseenter', () => { if (cfg.style === 'drawer') syncRegion(true); });
   $('#dock').addEventListener('mouseleave', () => { if (cfg.style === 'drawer') setTimeout(() => syncRegion(), 500); });
   addEventListener('resize', () => { fit(); syncRegion(); });

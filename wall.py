@@ -87,6 +87,22 @@ window.pause = p => { if (vid) p ? el.pause() : el.play(); };
 </script></body></html>"""
 
 
+LIVE = """<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}
+#cam{position:fixed;left:50%;top:50%;width:177.78vh;height:56.25vw;min-width:100vw;min-height:100vh;transform:translate(-50%,-50%);border:0;pointer-events:none}
+#calm{position:fixed;inset:0;display:none;background:linear-gradient(120deg,#16113a,#2a1a5e,#0d3a5a,#16113a);background-size:400% 400%;animation:a 30s ease infinite}
+@keyframes a{50%{background-position:100% 50%}}</style></head><body>
+<iframe id="cam" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/__ID__?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&modestbranding=1&loop=1&playlist=__ID__"></iframe>
+<div id="calm"></div><script>
+// the internet went away: switch to a calm local background and let Glassify tell the user
+let lost = false;
+function goCalm() { if (lost) return; lost = true; document.getElementById('cam').remove(); document.getElementById('calm').style.display = 'block';
+  const tell = () => window.pywebview && pywebview.api ? pywebview.api.lost() : setTimeout(tell, 300); tell(); }
+addEventListener('offline', goCalm);
+setInterval(() => { if (!navigator.onLine) goCalm(); }, 5000);
+window.pause = p => {};
+</script></body></html>"""
+
+
 def page_for(arg):
     """Our own scenes live in ui/wall/<name>.html. A video or picture (the user's own, or one downloaded from the
     Backgrounds page) is played by a small page that sits next to it in %LOCALAPPDATA%\\Glassify\\backgrounds,
@@ -104,6 +120,13 @@ def page_for(arg):
         with open(page, "w", encoding="utf-8") as fh:
             fh.write(PLAYER.replace("__FILE__", json.dumps(os.path.basename(src))))
         return page, ""
+    if arg.startswith("live:"):                      # a live camera (YouTube embed, muted, no controls)
+        vid = "".join(c for c in arg[5:] if c.isalnum() or c in "-_")[:11]
+        os.makedirs(MEDIA, exist_ok=True)
+        page = os.path.join(MEDIA, "live.html")
+        with open(page, "w", encoding="utf-8") as fh:
+            fh.write(LIVE.replace("__ID__", vid))
+        return page, ""
     name = "".join(c for c in arg if c.isalnum() or c in "-_") or "aurora"
     return os.path.join(RES, "ui", "wall", name + ".html"), ""
 
@@ -111,6 +134,15 @@ def page_for(arg):
 class WallApi:
     def __init__(self, media):
         self._media = media
+
+    def lost(self):
+        """The live camera lost the internet: Glassify shows a notification and the setting falls back."""
+        try:
+            with open(os.path.join(DATA, "notify.request"), "w", encoding="utf-8") as fh:
+                fh.write("live-offline")
+        except OSError:
+            pass
+        return True
 
     def media(self):
         """The user's own file for the player page, as a file:// URL."""

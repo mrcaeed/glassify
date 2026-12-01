@@ -561,7 +561,7 @@ class Api:
         try:
             import catalog
             c = catalog.load()
-            return {"designs": c.get("designs", []), "css": c.get("css", ""), "photoCategories": c.get("photoCategories", {})}
+            return {"designs": c.get("designs", []), "css": c.get("css", ""), "photoCategories": c.get("photoCategories", {}), "cams": c.get("cams", [])}
         except Exception:
             return {"designs": [], "css": "", "photoCategories": {}}
 
@@ -713,6 +713,29 @@ class Api:
         s = load_settings(); s["background"] = {"kind": "photo", "value": out}; self.save_settings(s)
         return True
 
+    def online(self):
+        """A quick, real check (not just "a network cable is in"): can we reach the internet right now?"""
+        import socket
+        for host in (("1.1.1.1", 443), ("8.8.8.8", 443), ("www.youtube.com", 443)):
+            try:
+                socket.create_connection(host, timeout=3).close()
+                return True
+            except OSError:
+                continue
+        return False
+
+    def bg_set_live(self, vid):
+        """A live camera from somewhere in the world. Needs the internet the whole time."""
+        vid = "".join(c for c in str(vid) if c.isalnum() or c in "-_")[:11]
+        if len(vid) != 11:
+            return {"ok": False}
+        if not self.online():
+            return {"ok": False, "offline": True}
+        self.bg_stop()
+        s = load_settings(); s["background"] = {"kind": "live", "value": vid}; self.save_settings(s)
+        start_wall(self, "live:" + vid)
+        return {"ok": True}
+
     def bg_set_animated(self, name):
         scene = "".join(c for c in name if c.isalnum() or c in "-_")
         if not (scene == name and os.path.isfile(os.path.join(RES, "ui", "wall", scene + ".html"))) and not os.path.isfile(name):
@@ -749,7 +772,7 @@ class Api:
         except Exception:
             pass
         s = load_settings()
-        if (s.get("background") or {}).get("kind") == "animated":
+        if (s.get("background") or {}).get("kind") in ("animated", "live"):
             s["background"] = {}; self.save_settings(s)
         return True
 
@@ -912,6 +935,16 @@ TXT = {
               "es": "Se descargó una versión nueva. Abre Glassify y pulsa Actualizar para instalarla.", "it": "È stata scaricata una nuova versione. Apri Glassify e fai clic su Aggiorna per installarla.",
               "pt": "Uma nova versão foi baixada. Abra o Glassify e clique em Atualizar para instalar.", "de": "Eine neue Version ist geladen. Öffne Glassify und klicke auf Aktualisieren.", "fr": "Une nouvelle version est téléchargée. Ouvrez Glassify et cliquez sur Mettre à jour."},
 }
+TXT["liveoff"] = {"en": "Your internet connection dropped, so the live camera stopped. A calm background is showing instead.",
+                  "fa": "اینترنتت قطع شد، برای همین دوربین زنده متوقف شد و یک بک‌گراند ساده جایش گذاشته شد.",
+                  "tr": "İnternet bağlantın kesildi, canlı kamera durdu. Yerine sade bir arka plan gösteriliyor.",
+                  "ar": "انقطع اتصال الإنترنت، فتوقفت الكاميرا المباشرة وظهرت خلفية هادئة بدلًا منها.",
+                  "az": "İnternet bağlantın kəsildi, canlı kamera dayandı. Əvəzində sadə fon göstərilir.",
+                  "es": "Se cortó tu conexión a internet, así que la cámara en vivo se detuvo. Se muestra un fondo tranquilo.",
+                  "it": "La connessione a internet è caduta, quindi la webcam dal vivo si è fermata. Al suo posto c'è uno sfondo semplice.",
+                  "pt": "Sua internet caiu, então a câmera ao vivo parou. Um fundo simples está sendo mostrado no lugar.",
+                  "de": "Deine Internetverbindung ist weg, deshalb wurde die Live-Kamera gestoppt. Stattdessen läuft ein ruhiger Hintergrund.",
+                  "fr": "Votre connexion internet a été coupée, la caméra en direct s'est arrêtée. Un fond calme la remplace."}
 LANG_IDS = {0x29: "fa", 0x1F: "tr", 0x01: "ar", 0x2C: "az", 0x0A: "es", 0x10: "it", 0x16: "pt", 0x07: "de", 0x0C: "fr"}
 
 
@@ -1005,6 +1038,15 @@ def main():
         i = sys.argv.index("--wall")
         wall.main(sys.argv[i + 1] if len(sys.argv) > i + 1 else "aurora")
         return
+    # one Glassify window only: a second start (desktop icon, Start menu, the taskbar's right-click) just brings
+    # the running window to the front instead of opening another, empty one
+    global _app_mutex
+    _app_mutex = ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\GlassifyApp")
+    if ctypes.windll.kernel32.GetLastError() == 183:
+        if "--tray" not in sys.argv:
+            os.makedirs(DATA, exist_ok=True)
+            open(os.path.join(DATA, "show.request"), "w").close()
+        return
     if not has_webview2():
         # the window is drawn with Microsoft Edge WebView2 (built into Windows 11); without it the UI can't render
         ctypes.windll.user32.MessageBoxW(None, "Glassify needs the Microsoft Edge WebView2 Runtime. The download page will open now.", "Glassify", 0x40)
@@ -1035,6 +1077,33 @@ def main():
 
     win.events.shown += on_shown
     win.events.closing += on_closing
+
+    def watch_show():                       # another start asked us to come to the front
+        import time
+        req = os.path.join(DATA, "show.request")
+        while True:
+            time.sleep(0.4)
+            nreq = os.path.join(DATA, "notify.request")
+            if os.path.exists(nreq):
+                try:
+                    os.remove(nreq)
+                except OSError:
+                    pass
+                # the live camera lost the internet: it already switched to a calm background; say why
+                api.notify("Glassify", L("liveoff"))
+            if os.path.exists(req):
+                try:
+                    os.remove(req)
+                except OSError:
+                    pass
+                try:
+                    win.show(); win.restore()
+                    h = win.native.Handle.ToInt32()
+                    ctypes.windll.user32.keybd_event(0x12, 0, 0, 0); ctypes.windll.user32.keybd_event(0x12, 0, 2, 0)
+                    ctypes.windll.user32.SetForegroundWindow(h)
+                except Exception:
+                    pass
+    threading.Thread(target=watch_show, daemon=True).start()
     api._tray = start_tray(api, win)
     import dock
     dock.restore_taskbar_if_needed()      # in case a dock was killed without cleaning up
@@ -1049,10 +1118,10 @@ def main():
     threading.Thread(target=_catalog, daemon=True).start()
     try:                                    # an animated wallpaper the user picked comes back after sign-in
         bg = load_settings().get("background") or {}
-        if bg.get("kind") == "animated":
+        if bg.get("kind") in ("animated", "live"):
             import wall
             if not wall.is_running():
-                start_wall(api, bg.get("value", "aurora"))
+                start_wall(api, ("live:" + bg["value"]) if bg["kind"] == "live" else bg.get("value", "aurora"))
     except Exception:
         pass
     try:                                    # see-through Explorer windows and menus, if the user turned it on

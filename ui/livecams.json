@@ -1,0 +1,457 @@
+{
+ "version": 1,
+ "cams": [
+  {
+   "id": "PJnUsRA4HLQ",
+   "name": "Port of Los Angeles - San Pedro (Los Angeles, CA)",
+   "country": "us",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "BcvEo7ML2L4",
+   "name": "Anglins Pier (Lauderdale-By-The-Sea, FL)",
+   "country": "us",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "hWcg3CuCEYA",
+   "name": "Herald Square (New York City)",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "3P3238M9rtA",
+   "name": "Giraffe Cam Barn - Greenville, SC",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "JOMP7iuVvRk",
+   "name": "Giraffe Paddock  Cam - Greenville, SC",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "-Y7U1t8iTgk",
+   "name": "Wildwoods Cam (Wildwood, NJ)",
+   "country": "us",
+   "tags": []
+  },
+  {
+   "id": "b0_xx0YRq3E",
+   "name": "Lincoln Harbor (New York City)",
+   "country": "us",
+   "tags": [
+    "sea",
+    "city"
+   ]
+  },
+  {
+   "id": "ieIn2xxR6Ho",
+   "name": "World's Largest Buffalo Monument (Jamestown, North Dakota)",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "W9ghgZD6Ugw",
+   "name": "Chicago Skydeck Cam (Chicago, IL)",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "ZxCeWQ3Lcig",
+   "name": "Times Square North 4K",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "mG2gAWY_Guw",
+   "name": "Washington Monument (Washington, D.C.)",
+   "country": "us",
+   "tags": []
+  },
+  {
+   "id": "WHve7zk9jds",
+   "name": "Spirit Lake, Iowa",
+   "country": "us",
+   "tags": []
+  },
+  {
+   "id": "TPGY7UYzbKw",
+   "name": "Snowman Cam - Animals and Wildlife (Gaylord, Michigan)",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "P3sGke9M59o",
+   "name": "Philadelphia, PA",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "YeEMPcYCbgQ",
+   "name": "Cayman Islands",
+   "country": "ky",
+   "tags": []
+  },
+  {
+   "id": "xqdukYhcGEU",
+   "name": "New Orleans Street View",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "wiVzU1mcCTA",
+   "name": "Tamariu, Spain",
+   "country": "es",
+   "tags": []
+  },
+  {
+   "id": "QxFFjXu_zqs",
+   "name": "New Orleans Balcony View",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "KHy_n-EMWY8",
+   "name": "Times Square Crossroads (New York City, NY)",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "o5Ie_LpZ9uk",
+   "name": "Statue of Liberty",
+   "country": "us",
+   "tags": []
+  },
+  {
+   "id": "EiUyBIcG4fQ",
+   "name": "Midway Airport (Chicago, IL)",
+   "country": "us",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "tErYxn2UM5Y",
+   "name": "Brooklyn Bridge Cam",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "zMCea32gpmg",
+   "name": "Abbey Road Crossing (London, England)",
+   "country": "gb",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "Ez6xC43MMTQ",
+   "name": "Madison, Indiana",
+   "country": "us",
+   "tags": []
+  },
+  {
+   "id": "jtdyLykT_XY",
+   "name": "Mallorca, Spain",
+   "country": "es",
+   "tags": []
+  },
+  {
+   "id": "6tq8S2pp8PQ",
+   "name": "Pigeon River Cam (Hartford, TN)",
+   "country": "us",
+   "tags": []
+  },
+  {
+   "id": "F1EQEDL4ddU",
+   "name": "Liberty Bell - Independence Hall (Philadelphia, PA)",
+   "country": "us",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "j6okWYjU_40",
+   "name": "Now: Famous North Shore of Oahu, Hawaii",
+   "country": "us",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "_1SlwDyZoLE",
+   "name": "Now: Bulusan Volcano in the Philippines (CAM A)",
+   "country": "ph",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "EyBALr3Z2iw",
+   "name": "Now: Napili Bay Beach in West Maui, Hawaii",
+   "country": "us",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "AndDG9BO6wo",
+   "name": "Mount Everest, Lhotse & Ama Dablam — Himalayas, Nepal",
+   "country": "np",
+   "tags": []
+  },
+  {
+   "id": "l7dshNvAvpw",
+   "name": "Now: Etna Volcano, Sicily Italy in 4K",
+   "country": "it",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "XfJhlj2kx8o",
+   "name": "Now: Erupting Semeru Volcano in Java, Indonesia (Cam B)",
+   "country": "id",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "EyjE15NkVbU",
+   "name": "Now: Merapi Volcano Erupting (Indonesia)",
+   "country": "id",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "4BYVcI2Ow8Y",
+   "name": "Now: Semeru Volcano Watch (Multi-cams)",
+   "country": "id",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "VVa_nZtUofE",
+   "name": "Now: Iceberg Cam of Ilulissat, Greenland",
+   "country": "gl",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "yqz0GC-Sd50",
+   "name": "Now: Taal Volcano, Philippines (CAM A)",
+   "country": "ph",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "w6WsMTQw9ac",
+   "name": "Now: Erupting Popocatépetl Volcano from San Pedro Benito Juárez, Mexic",
+   "country": "mx",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "QzQ-7eiMw1w",
+   "name": "Now: Hawaii Humpback Whale Marine Sanctuary in Maui, Hawaii",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "3nAgms-Xtms",
+   "name": "Now: Erupting Semeru Volcano in Java, Indonesia (CAM A)",
+   "country": "id",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "LjhN6FZWqi0",
+   "name": "Now: Kanlaon Volcano in the Philippines",
+   "country": "ph",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "8c4M11yu5L4",
+   "name": "Now: Erupting Popocatépetl Volcano from San Matias Tlalancaleca Mexico",
+   "country": "mx",
+   "tags": [
+    "volcano"
+   ]
+  },
+  {
+   "id": "m20bKZNdi98",
+   "name": "Philippine Eagle - Wild Nest | Explore.org",
+   "country": "ph",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "OOT6YlOYgaU",
+   "name": "Kitten Rescue Cat Cam",
+   "country": "other",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "J7ZrIDvqlic",
+   "name": "Brooks Falls - Katmai National Park, Alaska 2026",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "0P_LBKqVbfs",
+   "name": "Elephant Cam: Tembe Elephant Park - South Africa - Africam",
+   "country": "za",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "Fz6sl9YJZE0",
+   "name": "Underwater Manatee Cam At Homosassa Springs | Fall in love with the be",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "GGIE1E-kaMQ",
+   "name": "Decorah Eagles - North Nest - 4k",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "5e4lsEe4Vew",
+   "name": "International Wolf Center North Camera",
+   "country": "us",
+   "tags": [
+    "animals"
+   ]
+  },
+  {
+   "id": "DHUnz4dyb54",
+   "name": "Tropical Reef Camera",
+   "country": "other",
+   "tags": [
+    "animals",
+    "sea"
+   ]
+  },
+  {
+   "id": "CF1bYhi2jiI",
+   "name": "Forum Machico Webcam, Madeira, Portugal",
+   "country": "pt",
+   "tags": [
+    "sea",
+    "city"
+   ]
+  },
+  {
+   "id": "5t9gnSYzIpw",
+   "name": "CR7 Museum PTZ Webcam Funchal, Madeira Island @WebcamTaxi",
+   "country": "pt",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "uHO6kd7pl8U",
+   "name": "Porto Webcam Ribeira and Vila Nova de Gaia – Oporto, Portugal",
+   "country": "pt",
+   "tags": [
+    "sea",
+    "city"
+   ]
+  },
+  {
+   "id": "fKTj-u1o-v0",
+   "name": "Madalena do Mar Webcam - Bar La Fronteira | Banana Plantations",
+   "country": "other",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "deKoS3UnrcA",
+   "name": "Port of Machico HD Webcam, Madeira Island",
+   "country": "pt",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "A36ysN816Yg",
+   "name": "Paul do Mar WebCam | O Precipício, Fajã da Ovelha",
+   "country": "other",
+   "tags": [
+    "sea"
+   ]
+  },
+  {
+   "id": "1E344lR458g",
+   "name": "Cruz da Caldeira HD Webcam, Câmara de Lobos",
+   "country": "other",
+   "tags": []
+  },
+  {
+   "id": "_idE_q5kgtA",
+   "name": "Funchal City Webcam from São Roque, Madeira Island",
+   "country": "pt",
+   "tags": [
+    "city"
+   ]
+  },
+  {
+   "id": "GoCh3Rw2fH4",
+   "name": "🔴 Madeira Island Live Rolling Multi-cam  Streaming  –  13 cams and loc",
+   "country": "pt",
+   "tags": []
+  }
+ ]
+}

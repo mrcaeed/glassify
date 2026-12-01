@@ -51,7 +51,10 @@ def refresh(base=BASE, force=False):
             return False
         cats = {str(k)[:30]: str(v)[:120] for k, v in (cat.get("photoCategories") or {}).items()
                 if re.fullmatch(r"(Category:Featured_pictures_of_[A-Za-z_]+|search:[a-z ]+)", str(v))}
-        for name, text in (("designs.css", css), ("catalog.json", json.dumps({"version": cat.get("version", 0), "designs": designs, "photoCategories": cats}))):
+        cams = [{"id": c["id"], "name": str(c.get("name", ""))[:80], "country": str(c.get("country", "other"))[:5].lower(),
+                 "tags": [str(x)[:20] for x in (c.get("tags") or [])][:6]}
+                for c in (cat.get("cams") or []) if re.fullmatch(r"[\w-]{11}", str(c.get("id", "")))]
+        for name, text in (("designs.css", css), ("catalog.json", json.dumps({"version": cat.get("version", 0), "designs": designs, "photoCategories": cats, "cams": cams}))):
             tmp = os.path.join(DATA, name + ".tmp")
             with open(tmp, "w", encoding="utf-8") as f:
                 f.write(text)

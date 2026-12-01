@@ -469,3 +469,15 @@ body.frost .dock { background-color: rgba(235,240,255,.42) !important; box-shado
 body.frost .item img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
 body.frost .tray .tb { --tb-ic: #1b2140; --tb-f: none; }
 body.frost .clock.tb, body.frost .tb.lang { text-shadow: none; }
+
+/* right-click menu on a taskbar app: one glass pill of small buttons */
+#menu { position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 16px;
+  background: rgba(22,24,40,.82); border: 1px solid rgba(255,255,255,.3); box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); animation: pop .14s ease-out; }
+@keyframes pop { from { transform: translateY(6px) scale(.96); opacity: 0; } }
+#menu .mt { max-width: 150px; padding: 0 8px 0 4px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#menu button { display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border: 0; border-radius: 11px; background: transparent; color: #fff; font: 600 11.5px "Segoe UI", sans-serif; cursor: pointer; white-space: nowrap; }
+#menu button:hover { background: rgba(255,255,255,.16); }
+#menu button[data-a="close"]:hover { background: rgba(255,80,90,.35); }
+#menu svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#menu button span { display: none; }
+#menu button:hover span { display: inline; }

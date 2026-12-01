@@ -364,3 +364,12 @@ select.langsel.big { padding: 8px 30px 8px 12px; border-radius: 10px; border: 1p
 .lp-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: #fff; font: inherit; cursor: pointer; text-align: start; }
 .lp-menu button:hover { background: rgba(255,255,255,.1); }
 .lp-menu button.on { background: color-mix(in srgb, var(--accent2) 25%, transparent); }
+
+/* live cameras */
+.bgtabs { grid-template-columns: repeat(4, 1fr); }
+.livedot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; animation: blink 1.4s ease-in-out infinite; font-size: 0; }
+@keyframes blink { 50% { opacity: .35; } }
+.livebadge { position: absolute; left: 8px; top: 8px; padding: 2px 7px; border-radius: 6px; background: #e01e1e; color: #fff; font: 700 10.5px "Segoe UI", sans-serif; letter-spacing: .5px; }
+.cflag { position: absolute; right: 8px; top: 8px; }
+#bgCats button .flag { width: 18px; height: 12px; vertical-align: -1px; margin-inline-end: 4px; }
+#bgCats button small { opacity: .6; margin-inline-start: 3px; }

@@ -604,6 +604,36 @@ class DockApi:
     def switch_lang(self):
         self._keys(0x5B, 0x20)            # Win+Space: next keyboard language
         return True
+    def app_action(self, app, action):
+        """Right-click menu on a taskbar app."""
+        wins = [w["hwnd"] for w in app.get("windows") or []]
+        if action == "new":
+            lnk = app.get("lnk") or ""
+            if lnk.startswith("aumid:"):
+                os.startfile("shell:AppsFolder\\" + lnk[6:])
+            elif lnk:
+                os.startfile(lnk)
+            elif app.get("exe"):
+                os.startfile(app["exe"])
+        elif action == "close":
+            for h in wins:
+                u32.PostMessageW(wt.HWND(h), 0x0010, 0, 0)                 # WM_CLOSE: the app may still ask to save
+        elif action == "minimize":
+            for h in wins:
+                u32.ShowWindow(wt.HWND(h), 6)
+        elif action == "restore":
+            for h in wins:
+                u32.ShowWindow(wt.HWND(h), 9)
+            if wins:
+                activate(wins[0])
+        elif action == "folder":
+            exe = app.get("exe") or ""
+            if exe and os.path.exists(exe):
+                subprocess.Popen(["explorer.exe", "/select,", exe])
+        elif action == "glassify":
+            self.open_glassify()
+        return True
+
     def start(self):
         u32.keybd_event(0x5B, 0, 0, 0); u32.keybd_event(0x5B, 0, 2, 0)   # Windows key: open Start
 
