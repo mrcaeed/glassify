@@ -82,19 +82,38 @@ _IGNORE = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Win
 
 
 def dock_covered(own, left, right, top):
-    """True when the active window reaches down over the dock (a maximised or tall window)."""
-    fg = u32.GetForegroundWindow()
-    if not fg or fg == own:
-        return False
-    c = ctypes.create_unicode_buffer(64)
-    u32.GetClassNameW(fg, c, 64)
-    if c.value in _IGNORE or u32.IsIconic(fg) or not u32.IsWindowVisible(fg):
-        return False
-    r = wt.RECT()
-    if dwm.DwmGetWindowAttribute(fg, 9, ctypes.byref(r), ctypes.sizeof(r)) != 0:   # DWMWA_EXTENDED_FRAME_BOUNDS (no shadow)
-        u32.GetWindowRect(fg, ctypes.byref(r))
-    return r.bottom > top + 2 and r.right > left and r.left < right
+    """True when any open program window reaches down into the dock's strip (maximised or just tall),
+    so the dock steps aside and the program is fully usable down to the bottom of the screen."""
+    hit = []
+    sw = u32.GetSystemMetrics(0)
+    cb = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
 
+    def each(h, _):
+        if h == own or not u32.IsWindowVisible(h) or u32.IsIconic(h) or _cloaked(h):
+            return True
+        ex = u32.GetWindowLongW(h, GWL_EXSTYLE)
+        if ex & WS_EX_TOOLWINDOW and not ex & WS_EX_APPWINDOW:
+            return True
+        c = ctypes.create_unicode_buffer(64)
+        u32.GetClassNameW(h, c, 64)
+        if c.value in _IGNORE or c.value.startswith("GlassifyDock"):
+            return True
+        if not u32.GetWindowTextLengthW(h):
+            return True
+        r = wt.RECT()
+        if dwm.DwmGetWindowAttribute(h, 9, ctypes.byref(r), ctypes.sizeof(r)) != 0:
+            u32.GetWindowRect(h, ctypes.byref(r))
+        if r.right - r.left < 120 or r.bottom - r.top < 80:
+            return True
+        if r.left <= 0 and r.top <= 0 and r.right >= sw and r.bottom >= u32.GetSystemMetrics(1) and c.value in ("Progman", "WorkerW"):
+            return True
+        if r.bottom > top + 2 and r.right > left and r.left < right:
+            hit.append(h)
+            return False
+        return True
+
+    u32.EnumWindows(cb(each), 0)
+    return bool(hit)
 
 def taskbars():
     """The Windows taskbar on every screen."""
@@ -396,12 +415,39 @@ def lnk_target(lnk):
     return r.stdout.strip()
 
 
+def write_settings(data):
+    """Write settings.json in one step (temp file + rename): the taskbar and wallpaper read it all the time."""
+    tmp = SETTINGS + ".%d.tmp" % os.getpid()
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    for _ in range(20):
+        try:
+            os.replace(tmp, SETTINGS)
+            return
+        except PermissionError:
+            import time
+            time.sleep(0.05)
+    os.replace(tmp, SETTINGS)
+
+
+_LAST_SETTINGS = {}
+
+
 def load_settings():
-    try:
-        with open(SETTINGS, encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    """The user's settings. If the file is being written at this very moment, the last good copy is used,
+    so the taskbar never flips to the default design for a moment."""
+    import time
+    global _LAST_SETTINGS
+    for _ in range(3):
+        try:
+            with open(SETTINGS, encoding="utf-8") as f:
+                _LAST_SETTINGS = json.load(f)
+                return _LAST_SETTINGS
+        except FileNotFoundError:
+            return _LAST_SETTINGS or {}
+        except Exception:
+            time.sleep(0.05)
+    return _LAST_SETTINGS
 
 
 def _pretty(exe, title):
@@ -665,8 +711,7 @@ class DockApi:
     def save(self, key, value):
         s = load_settings()
         s[key] = value
-        with open(SETTINGS, "w", encoding="utf-8") as f:
-            json.dump(s, f, indent=2)
+        write_settings(s)
         return True
 
 

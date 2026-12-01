@@ -63,6 +63,21 @@ def is_admin():
         return False
 
 
+def write_settings(data):
+    """Write settings.json in one step (temp file + rename): the taskbar and wallpaper read it all the time."""
+    tmp = SETTINGS + ".%d.tmp" % os.getpid()
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    for _ in range(20):
+        try:
+            os.replace(tmp, SETTINGS)
+            return
+        except PermissionError:
+            import time
+            time.sleep(0.05)
+    os.replace(tmp, SETTINGS)
+
+
 def load_settings():
     s = json.loads(json.dumps(DEFAULTS))
     try:
@@ -122,8 +137,7 @@ class Api:
         cur = load_settings()
         cur.update({k: v for k, v in s.items() if k != "features"})
         cur["features"].update(s.get("features", {}))
-        with open(SETTINGS, "w", encoding="utf-8") as f:
-            json.dump(cur, f, indent=2)
+        write_settings(cur)
         return True
 
     def get_wallpaper(self):
@@ -225,8 +239,7 @@ class Api:
             else:
                 ov.pop(p, None)
         s["appOverrides"] = ov
-        with open(SETTINGS, "w", encoding="utf-8") as f:
-            json.dump(s, f, indent=2)
+        write_settings(s)
         return True
 
     def style_samples(self, theme=None):
@@ -289,8 +302,7 @@ class Api:
         s = load_settings()
         ov = s.get("appOverrides") or {}
         s["appOverrides"] = {k: v for k, v in ov.items() if keep_off and v == "off"}
-        with open(SETTINGS, "w", encoding="utf-8") as f:     # save_settings merges, so write the trimmed dict directly
-            json.dump(s, f, indent=2)
+        write_settings(s)     # save_settings merges, so write the trimmed dict directly
         return True
 
     _sys_keys = ["folder", "music", "film", "downloads", "documents", "pictures", "games", "code", "this-pc", "recycle-full", "network", "file-audio"]
@@ -535,8 +547,7 @@ class Api:
             else:
                 s[key] = v
             applied.append(key)
-        with open(SETTINGS, "w", encoding="utf-8") as fh:
-            json.dump(s, fh, indent=2)
+        write_settings(s)
         # things that take effect right away
         try:
             if "winGlass" in applied or "menuGlass" in applied:
