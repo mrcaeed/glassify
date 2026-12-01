@@ -695,7 +695,7 @@ class DockApi:
         if k32.GetSystemPowerStatus(ctypes.byref(sp)) and not (sp.flag & 128) and 0 <= (sp.pct & 0xFF) <= 100:   # 128 = no battery
             out["battery"] = {"pct": sp.pct & 0xFF, "charging": sp.ac == 1}
         try:
-            tid = u32.GetWindowThreadProcessId(u32.GetForegroundWindow(), None)
+            tid = u32.GetWindowThreadProcessId(self._user_window(), None)
             lid = u32.GetKeyboardLayout(tid) & 0xFFFF
             buf = ctypes.create_unicode_buffer(9)
             if k32.GetLocaleInfoW(lid, 0x59, buf, 9):            # LOCALE_SISO639LANGNAME
@@ -738,8 +738,44 @@ class DockApi:
         self._keys(0x5B, 0x4E)            # Win+N: notifications and calendar
         return True
 
+    def _user_window(self):
+        """The window the user is working in (not the dock itself, which takes the focus when it is clicked)."""
+        fg = u32.GetForegroundWindow()
+        pid = wt.DWORD(); u32.GetWindowThreadProcessId(fg, ctypes.byref(pid))
+        if fg and pid.value != os.getpid():
+            self._last_fg = fg
+        return getattr(self, "_last_fg", 0) or fg
+
     def switch_lang(self):
-        self._keys(0x5B, 0x20)            # Win+Space: next keyboard language
+        """Next keyboard language for the app the user is typing in: Windows keeps one language per app, so the
+        shortcut must reach that app, not the dock that was just clicked."""
+        import time
+        target = self._user_window()
+        if target and target != u32.GetForegroundWindow():
+            u32.keybd_event(0x12, 0, 0, 0); u32.keybd_event(0x12, 0, 2, 0)    # lets us hand the foreground back
+            u32.SetForegroundWindow(target)
+            time.sleep(0.08)
+        # the next LANGUAGE (a PC may have two Persian keyboards: Win+Space would stop on both and look broken)
+        try:
+            class GTI(ctypes.Structure):
+                _fields_ = [("cb", wt.DWORD), ("flags", wt.DWORD), ("act", wt.HWND), ("focus", wt.HWND), ("cap", wt.HWND),
+                            ("menu", wt.HWND), ("size", wt.HWND), ("caret", wt.HWND), ("rc", wt.RECT)]
+            u32.GetKeyboardLayout.restype = ctypes.c_void_p
+            tid = u32.GetWindowThreadProcessId(target, None)
+            g = GTI(); g.cb = ctypes.sizeof(g); u32.GetGUIThreadInfo(tid, ctypes.byref(g))
+            focus = g.focus or target
+            cur = u32.GetKeyboardLayout(u32.GetWindowThreadProcessId(focus, None)) or 0
+            n = u32.GetKeyboardLayoutList(0, None)
+            arr = (ctypes.c_void_p * n)(); u32.GetKeyboardLayoutList(n, arr)
+            hkls = [a or 0 for a in arr]
+            i = hkls.index(cur) if cur in hkls else -1
+            nxt = next((hkls[(i + k) % n] for k in range(1, n + 1) if (hkls[(i + k) % n] & 0xFFFF) != (cur & 0xFFFF)), None)
+            if n > 1 and nxt is not None:
+                u32.PostMessageW(focus, 0x0050, 0, ctypes.c_void_p(nxt))       # WM_INPUTLANGCHANGEREQUEST
+                return True
+        except Exception as e:
+            dlog("lang: %s" % e)
+        self._keys(0x5B, 0x20)            # Win+Space: next keyboard layout
         return True
     def app_action(self, app, action):
         """Right-click menu on a taskbar app."""
@@ -913,6 +949,8 @@ def main():
                     os.remove(cmdf)
                     if cmd == "peek":
                         api._peek = True
+                    elif cmd == "lang":
+                        api.switch_lang()
                     elif cmd.startswith("menu:"):
                         api._native = tuple((cmd[5:] + "|").split("|")[:2])
                 except Exception as e:
