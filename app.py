@@ -43,7 +43,7 @@ SETTINGS = os.path.join(DATA, "settings.json")
 PROFILES = os.path.join(RES, "profiles", "apps.json")
 DEFAULTS = {
     "theme": "aurora", "accent": "#6E73FF", "lang": "", "material": "clear", "appStyle": "bubble", "iconOpacity": 100, "glyphColor": "#FFFFFF", "sysStyle": "bubble", "sysOpacity": 100, "sysGlyphColor": "#FFFFFF", "folderColor": "#6E73FF",
-    "features": {"theme": True, "wallpaper": False, "system": True, "folders": True, "filetypes": True, "thumbs": True, "shortcuts": True,
+    "features": {"theme": True, "wallpaper": False, "system": True, "folders": True, "filetypes": True, "thumbs": False, "shortcuts": True,
                  "auto": True, "windows": False, "taskbar": False},
     "taskbarStyle": "LiquidGlass2", "windowEffect": "acrylicblur",
 }
