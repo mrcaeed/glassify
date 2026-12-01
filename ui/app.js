@@ -93,6 +93,12 @@ function applyLang() {
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
   renderLangPickers();
   renderStats(); renderRestoreChecks();
+  // parts drawn by code (lists, chips, buttons) are drawn again in the new language
+  const again = [() => renderBgCats(), () => bgTab === 'anim' ? renderAnim() : bgTab === 'live' ? renderLive() : null, () => apps && renderApps(),
+    () => $('#bkParts') && ($('#bkParts').innerHTML = BK_PARTS.map(p => `<label class="check"><input type="checkbox" value="${p}" checked><span>${tr('bk.p.' + p)}</span></label>`).join('')),
+    () => { if (bgPick && !$('#bgSet').hidden && !$('#bgSetBtn').disabled) $('#bgSetBtn').textContent = tr('bg.set'); },
+    () => renderDock(), () => bindWinGlass && $('#winGlassVal') && bindWinGlass()];
+  if (typeof bgTab !== 'undefined') again.forEach(f => { try { f(); } catch (e) { } });
 }
 
 // language picker with flags (a native <select> cannot show pictures)
@@ -333,7 +339,7 @@ async function bgApply() {
     else ok = kind === 'photo' ? await pywebview.api.bg_set_photo(value) : kind === 'video' ? await pywebview.api.bg_set_video(value) : await pywebview.api.bg_set_animated(value);
   } catch (e) { ok = false; }
   el.classList.remove('busy'); $('#bgSpin').hidden = true;
-  if (ok) { try { S.background = (await pywebview.api.get_state()).settings.background || {}; } catch (e) { }   // what Python saved (a local file, not the web address) $$('.bggrid button').forEach(x => x.classList.toggle('on', x === el)); $('#bgSetName').textContent = tr('bg.done'); $('#bgSetBtn').textContent = '✓'; }
+  if (ok) { try { S.background = (await pywebview.api.get_state()).settings.background || {}; } catch (e) { } /* what Python saved: a local file, not the web address */ $$('.bggrid button').forEach(x => x.classList.toggle('on', x === el)); $('#bgSetName').textContent = tr('bg.done'); $('#bgSetBtn').textContent = '✓'; }
   else { $('#bgSetName').textContent = tr(offline ? 'bg.offline2' : 'bg.failed'); $('#bgSetBtn').disabled = false; }
 }function bindBg() {
   $$('.bgtabs button').forEach(b => b.onclick = () => {
