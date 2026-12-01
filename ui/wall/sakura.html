@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Cherry blossom: pink petals drift on the wind across a soft spring sky
+let pe = [];
+scene(() => { pe = Array.from({ length: 140 }, () => ({ x: rnd(0, W.w), y: rnd(0, W.h), s: rnd(5, 12), r: rnd(0, 6), vr: rnd(-2, 2), v: rnd(20, 50), p: rnd(0, 6) })); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#ffd9e8'); g.addColorStop(.5, '#f7c6dc'); g.addColorStop(1, '#c7b8f2'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const sun = x.createRadialGradient(w * .2, h * .2, 0, w * .2, h * .2, h * .6); sun.addColorStop(0, 'rgba(255,255,255,.8)'); sun.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = sun; x.fillRect(0, 0, w, h);
+  for (const p of pe) {
+    p.y += p.v * dt; p.x += (Math.sin(t * .8 + p.p) * 30 + 25) * dt; p.r += p.vr * dt;
+    if (p.y > h + 20 || p.x > w + 20) { p.y = rnd(-40, 0); p.x = rnd(-w * .2, w); }
+    x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.scale(1, .6 + .4 * Math.sin(t * 3 + p.p));
+    const c = x.createRadialGradient(0, 0, 0, 0, 0, p.s); c.addColorStop(0, '#fff3f8'); c.addColorStop(1, '#f59ac0');
+    x.fillStyle = c; x.beginPath(); x.moveTo(0, -p.s); x.quadraticCurveTo(p.s, 0, 0, p.s); x.quadraticCurveTo(-p.s, 0, 0, -p.s); x.fill(); x.restore();
+  }
+});</script></body></html>

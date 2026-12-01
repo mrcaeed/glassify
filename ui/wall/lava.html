@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Lava lamp: glowing blobs rise, merge and fall in warm glass
+let bl = [];
+scene(() => { bl = Array.from({ length: 10 }, () => ({ x: rnd(.15, .85), y: rnd(0, 1), r: rnd(.06, .14), v: rnd(.02, .06) * (Math.random() < .5 ? 1 : -1), p: rnd(0, 6) })); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a0630'); g.addColorStop(1, '#5b0f2c'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.filter = 'blur(18px) contrast(1.2)';
+  for (const b of bl) {
+    b.y += b.v * dt; if (b.y < -.1 || b.y > 1.1) b.v *= -1; const cx = w * (b.x + Math.sin(t * .2 + b.p) * .05), cy = h * b.y, r = Math.min(w, h) * b.r * (1 + .1 * Math.sin(t + b.p));
+    const c = x.createRadialGradient(cx, cy, 0, cx, cy, r); c.addColorStop(0, '#ffcf6e'); c.addColorStop(.6, '#ff5a3c'); c.addColorStop(1, 'rgba(255,60,80,0)'); x.fillStyle = c; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+  }
+  x.filter = 'none';
+});</script></body></html>

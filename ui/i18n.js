@@ -9,6 +9,7 @@ const LOCALES = { en: 'en-GB', fa: 'fa-IR', tr: 'tr-TR', ar: 'ar', az: 'az-Latn-
 
 const I18N = {
 tr: {
+  'bg.c.all': 'Tümü', 'bg.c.night': 'Gece', 'bg.c.rain': 'Yağmur', 'bg.c.underwater': 'Deniz altı', 'bg.c.city': 'Şehir', 'bg.c.abstract': 'Soyut', 'bg.c.glass': 'Cam', 'bg.search': 'Ara: yağmur, gece, deniz…', 'bg.none': 'Hiçbir şey bulunamadı.',
   'tb.hide': 'Bir pencere görev çubuğunun üstündeyken', 'tb.hSmart': 'Akıllı gizle', 'tb.hAlways': 'Hep gizle', 'tb.hNever': 'Yer ayır',
   'st.instant': 'Bu sayfadaki her seçim tıkladığın anda uygulanır.',
   'dn.btn': 'Bağış yap', 'dn.title': 'Glassify\'ı destekle', 'dn.lead': 'Glassify ücretsizdir. Beğendiysen her miktar yardımcı olur (1 dolardan). Göndereceğin coin\'i ve ağı seç.', 'dn.warn': 'Bu adrese yalnızca {net} ağında {coin} gönder. Başka coin ya da ağ sonsuza dek kaybolur.', 'dn.copy': 'Adresi kopyala', 'dn.copied': 'Kopyalandı ✓',
@@ -43,6 +44,7 @@ tr: {
   'st.uac': 'Windows izin isteyecek: Evet\'i seç.',
 },
 ar: {
+  'bg.c.all': 'الكل', 'bg.c.night': 'ليل', 'bg.c.rain': 'مطر', 'bg.c.underwater': 'تحت البحر', 'bg.c.city': 'مدينة', 'bg.c.abstract': 'تجريدي', 'bg.c.glass': 'زجاج', 'bg.search': 'ابحث: مطر، ليل، بحر…', 'bg.none': 'لم يُعثر على شيء.',
   'tb.hide': 'عندما تكون نافذة فوق شريط المهام', 'tb.hSmart': 'إخفاء ذكي', 'tb.hAlways': 'إخفاء دائمًا', 'tb.hNever': 'احجز مكانًا',
   'st.instant': 'كل اختيار في هذه الصفحة يُطبَّق فور النقر عليه.',
   'dn.btn': 'تبرّع', 'dn.title': 'ادعم Glassify', 'dn.lead': 'Glassify مجاني. إن أعجبك فأي مبلغ يساعد (من 1 دولار). اختر العملة والشبكة التي سترسل منها.', 'dn.warn': 'أرسل {coin} فقط على شبكة {net} إلى هذا العنوان. أي عملة أو شبكة أخرى ستضيع إلى الأبد.', 'dn.copy': 'نسخ العنوان', 'dn.copied': 'تم النسخ ✓',
@@ -77,6 +79,7 @@ ar: {
   'st.uac': 'سيطلب ويندوز الإذن: اختر نعم.',
 },
 az: {
+  'bg.c.all': 'Hamısı', 'bg.c.night': 'Gecə', 'bg.c.rain': 'Yağış', 'bg.c.underwater': 'Dəniz altı', 'bg.c.city': 'Şəhər', 'bg.c.abstract': 'Abstrakt', 'bg.c.glass': 'Şüşə', 'bg.search': 'Axtar: yağış, gecə, dəniz…', 'bg.none': 'Heç nə tapılmadı.',
   'tb.hide': 'Pəncərə tapşırıq panelinin üstündə olanda', 'tb.hSmart': 'Ağıllı gizlət', 'tb.hAlways': 'Həmişə gizlət', 'tb.hNever': 'Yer saxla',
   'st.instant': 'Bu səhifədəki hər seçim klik etdiyin anda tətbiq olunur.',
   'dn.btn': 'İanə et', 'dn.title': 'Glassify-a dəstək ol', 'dn.lead': 'Glassify pulsuzdur. Xoşuna gəldisə, istənilən məbləğ kömək edir (1 dollardan). Göndərəcəyin koini və şəbəkəni seç.', 'dn.warn': 'Bu ünvana yalnız {net} şəbəkəsində {coin} göndər. Başqa koin və ya şəbəkə həmişəlik itəcək.', 'dn.copy': 'Ünvanı kopyala', 'dn.copied': 'Kopyalandı ✓',
@@ -111,6 +114,7 @@ az: {
   'st.uac': 'Windows icazə istəyəcək: Bəli seç.',
 },
 es: {
+  'bg.c.all': 'Todo', 'bg.c.night': 'Noche', 'bg.c.rain': 'Lluvia', 'bg.c.underwater': 'Bajo el mar', 'bg.c.city': 'Ciudad', 'bg.c.abstract': 'Abstracto', 'bg.c.glass': 'Cristal', 'bg.search': 'Buscar: lluvia, noche, mar…', 'bg.none': 'No se encontró nada.',
   'tb.hide': 'Cuando una ventana tapa la barra', 'tb.hSmart': 'Ocultar inteligente', 'tb.hAlways': 'Ocultar siempre', 'tb.hNever': 'Reservar espacio',
   'st.instant': 'Todo lo de esta página se aplica en cuanto haces clic.',
   'dn.btn': 'Donar', 'dn.title': 'Apoya Glassify', 'dn.lead': 'Glassify es gratis. Si te gusta, cualquier cantidad ayuda (desde 1 $). Elige la moneda y la red desde la que envías.', 'dn.warn': 'Envía solo {coin} en la red {net} a esta dirección. Otras monedas o redes se perderán para siempre.', 'dn.copy': 'Copiar dirección', 'dn.copied': 'Copiado ✓',
@@ -145,6 +149,7 @@ es: {
   'st.uac': 'Windows pedirá permiso: elige Sí.',
 },
 it: {
+  'bg.c.all': 'Tutti', 'bg.c.night': 'Notte', 'bg.c.rain': 'Pioggia', 'bg.c.underwater': 'Sott\'acqua', 'bg.c.city': 'Città', 'bg.c.abstract': 'Astratto', 'bg.c.glass': 'Vetro', 'bg.search': 'Cerca: pioggia, notte, mare…', 'bg.none': 'Nessun risultato.',
   'tb.hide': 'Quando una finestra copre la barra', 'tb.hSmart': 'Nascondi smart', 'tb.hAlways': 'Nascondi sempre', 'tb.hNever': 'Riserva spazio',
   'st.instant': 'Tutto in questa pagina si applica appena fai clic.',
   'dn.btn': 'Dona', 'dn.title': 'Sostieni Glassify', 'dn.lead': 'Glassify è gratuito. Se ti piace, qualsiasi importo aiuta (da 1 $). Scegli la moneta e la rete da cui invii.', 'dn.warn': 'Invia solo {coin} sulla rete {net} a questo indirizzo. Altre monete o reti andranno perse per sempre.', 'dn.copy': 'Copia indirizzo', 'dn.copied': 'Copiato ✓',
@@ -179,6 +184,7 @@ it: {
   'st.uac': 'Windows chiederà il permesso: scegli Sì.',
 },
 pt: {
+  'bg.c.all': 'Todos', 'bg.c.night': 'Noite', 'bg.c.rain': 'Chuva', 'bg.c.underwater': 'Fundo do mar', 'bg.c.city': 'Cidade', 'bg.c.abstract': 'Abstrato', 'bg.c.glass': 'Vidro', 'bg.search': 'Pesquisar: chuva, noite, mar…', 'bg.none': 'Nada encontrado.',
   'tb.hide': 'Quando uma janela cobre a barra', 'tb.hSmart': 'Ocultar inteligente', 'tb.hAlways': 'Sempre ocultar', 'tb.hNever': 'Reservar espaço',
   'st.instant': 'Tudo nesta página é aplicado assim que você clica.',
   'dn.btn': 'Doar', 'dn.title': 'Apoie o Glassify', 'dn.lead': 'O Glassify é gratuito. Se você gosta, qualquer valor ajuda (a partir de US$ 1). Escolha a moeda e a rede de onde vai enviar.', 'dn.warn': 'Envie apenas {coin} na rede {net} para este endereço. Outras moedas ou redes serão perdidas para sempre.', 'dn.copy': 'Copiar endereço', 'dn.copied': 'Copiado ✓',
@@ -213,6 +219,7 @@ pt: {
   'st.uac': 'O Windows vai pedir permissão: escolha Sim.',
 },
 de: {
+  'bg.c.all': 'Alle', 'bg.c.night': 'Nacht', 'bg.c.rain': 'Regen', 'bg.c.underwater': 'Unterwasser', 'bg.c.city': 'Stadt', 'bg.c.abstract': 'Abstrakt', 'bg.c.glass': 'Glas', 'bg.search': 'Suchen: Regen, Nacht, Meer…', 'bg.none': 'Nichts gefunden.',
   'tb.hide': 'Wenn ein Fenster über der Taskleiste liegt', 'tb.hSmart': 'Intelligent ausblenden', 'tb.hAlways': 'Immer ausblenden', 'tb.hNever': 'Platz freihalten',
   'st.instant': 'Alles auf dieser Seite wirkt sofort beim Klicken.',
   'dn.btn': 'Spenden', 'dn.title': 'Glassify unterstützen', 'dn.lead': 'Glassify ist kostenlos. Wenn es dir gefällt, hilft jeder Betrag (ab 1 $). Wähle die Coin und das Netzwerk, von dem du sendest.', 'dn.warn': 'Sende nur {coin} im {net}-Netzwerk an diese Adresse. Andere Coins oder Netzwerke gehen für immer verloren.', 'dn.copy': 'Adresse kopieren', 'dn.copied': 'Kopiert ✓',
@@ -247,6 +254,7 @@ de: {
   'st.uac': 'Windows fragt nach Erlaubnis: Wähle Ja.',
 },
 fr: {
+  'bg.c.all': 'Tout', 'bg.c.night': 'Nuit', 'bg.c.rain': 'Pluie', 'bg.c.underwater': 'Sous la mer', 'bg.c.city': 'Ville', 'bg.c.abstract': 'Abstrait', 'bg.c.glass': 'Verre', 'bg.search': 'Rechercher : pluie, nuit, mer…', 'bg.none': 'Rien trouvé.',
   'tb.hide': 'Quand une fenêtre couvre la barre', 'tb.hSmart': 'Masquage intelligent', 'tb.hAlways': 'Toujours masquer', 'tb.hNever': 'Réserver la place',
   'st.instant': 'Tout sur cette page s\'applique dès que vous cliquez.',
   'dn.btn': 'Faire un don', 'dn.title': 'Soutenir Glassify', 'dn.lead': 'Glassify est gratuit. Si vous l\'aimez, tout montant aide (dès 1 $). Choisissez la crypto et le réseau d\'envoi.', 'dn.warn': 'Envoyez uniquement des {coin} sur le réseau {net} à cette adresse. Toute autre crypto ou réseau sera perdu pour toujours.', 'dn.copy': 'Copier l\'adresse', 'dn.copied': 'Copié ✓',

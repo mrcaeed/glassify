@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Moonlit sea: a full moon draws a shimmering path of light on calm night waves
+scene(null, () => {
+  const x = W.x, w = W.w, h = W.h, t = W.t, hz = h * .55;
+  const g = x.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#030818'); g.addColorStop(1, '#152a52'); x.fillStyle = g; x.fillRect(0, 0, w, hz);
+  const m = x.createRadialGradient(w * .5, h * .25, 0, w * .5, h * .25, h * .3); m.addColorStop(0, '#fffbe8'); m.addColorStop(.12, '#fff6d8'); m.addColorStop(.14, 'rgba(180,200,255,.3)'); m.addColorStop(1, 'rgba(60,90,160,0)'); x.fillStyle = m; x.fillRect(0, 0, w, hz);
+  const s = x.createLinearGradient(0, hz, 0, h); s.addColorStop(0, '#0c1a36'); s.addColorStop(1, '#02060f'); x.fillStyle = s; x.fillRect(0, hz, w, h - hz);
+  for (let y = hz; y < h; y += 3) {
+    const k = (y - hz) / (h - hz), spread = 30 + k * w * .25;
+    for (let i = 0; i < 6; i++) { const ox = Math.sin(y * .08 + t * 1.5 + i * 2) * spread; const a = (1 - k * .6) * .5 * Math.max(0, Math.sin(y * .3 + t * 3 + i)); x.fillStyle = `rgba(255,245,210,${a})`; x.fillRect(w / 2 + ox - 6 - k * 10, y, 12 + k * 20, 1.5); }
+  }
+});</script></body></html>

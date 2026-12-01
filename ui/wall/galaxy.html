@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Spiral galaxy: millions of stars (well, a few thousand) turn slowly around a bright core
+let st = [];
+scene(() => { st = Array.from({ length: 2600 }, () => { const arm = Math.random() < .5 ? 0 : Math.PI, d = Math.pow(Math.random(), 1.6); return { d, a: arm + d * 7 + rnd(-.5, .5) * (1 - d * .6), c: Math.random() }; }); }, () => {
+  const x = W.x, w = W.w, h = W.h, t = W.t, R = Math.min(w, h) * .55;
+  x.fillStyle = 'rgba(1,2,10,1)'; x.fillRect(0, 0, w, h);
+  const core = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, R * .45); core.addColorStop(0, 'rgba(255,230,200,.9)'); core.addColorStop(.2, 'rgba(255,170,220,.35)'); core.addColorStop(1, 'rgba(80,60,200,0)'); x.fillStyle = core; x.fillRect(0, 0, w, h);
+  for (const s of st) {
+    const a = s.a + t * .03 * (1.2 - s.d), r = s.d * R;
+    const px = w / 2 + Math.cos(a) * r * 1.5, py = h / 2 + Math.sin(a) * r * .6;
+    x.fillStyle = s.c < .5 ? 'rgba(180,200,255,.8)' : s.c < .8 ? 'rgba(255,200,240,.7)' : 'rgba(255,255,255,.9)'; x.fillRect(px, py, 1.4, 1.4);
+  }
+});</script></body></html>

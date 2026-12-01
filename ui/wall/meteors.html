@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Meteor shower over the desert: shooting stars streak across a sky full of stars
+let st = [], ms = [];
+scene(() => { st = Array.from({ length: 500 }, () => [rnd(0, W.w), rnd(0, W.h * .8), rnd(.4, 1.5), rnd(0, 6)]); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#030617'); g.addColorStop(.7, '#1a1440'); g.addColorStop(1, '#3a1f3a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (const s of st) { x.globalAlpha = .5 + .5 * Math.sin(t * 2 + s[3]) ** 2; x.fillStyle = '#fff'; x.fillRect(s[0], s[1], s[2], s[2]); }
+  x.globalAlpha = 1;
+  if (Math.random() < .03) ms.push({ x: rnd(w * .2, w), y: rnd(0, h * .3), l: 0 });
+  for (const m of ms) { m.x -= 700 * dt; m.y += 350 * dt; m.l += dt;
+    const gr = x.createLinearGradient(m.x, m.y, m.x + 160, m.y - 80); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(160,200,255,0)');
+    x.strokeStyle = gr; x.lineWidth = 2; x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(m.x + 160, m.y - 80); x.stroke(); }
+  ms = ms.filter(m => m.l < 1.5);
+  x.fillStyle = '#120a18'; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 8) x.lineTo(i, h * .84 + Math.sin(i * .003) * 30 + Math.sin(i * .009 + 1) * 12); x.lineTo(w, h); x.fill();
+});</script></body></html>

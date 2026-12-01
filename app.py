@@ -43,7 +43,7 @@ SETTINGS = os.path.join(DATA, "settings.json")
 PROFILES = os.path.join(RES, "profiles", "apps.json")
 DEFAULTS = {
     "theme": "aurora", "accent": "#6E73FF", "lang": "", "material": "clear", "appStyle": "bubble", "iconOpacity": 100, "glyphColor": "#FFFFFF", "sysStyle": "bubble", "sysOpacity": 100, "sysGlyphColor": "#FFFFFF", "folderColor": "#6E73FF",
-    "features": {"theme": True, "wallpaper": False, "system": True, "folders": True, "filetypes": True, "shortcuts": True,
+    "features": {"theme": True, "wallpaper": False, "system": True, "folders": True, "filetypes": True, "thumbs": True, "shortcuts": True,
                  "auto": True, "windows": False, "taskbar": False},
     "taskbarStyle": "LiquidGlass2", "windowEffect": "acrylicblur",
 }
@@ -475,13 +475,17 @@ class Api:
     def bg_photos(self, cat, cont=""):
         """High-quality free photos (Wikimedia Commons featured pictures, free licences): wide ones only."""
         import urllib.request, urllib.parse
-        src = self._BG_CATS.get(cat) or self.get_catalog()["photoCategories"].get(cat)
+        if cat.startswith("q:"):                       # the search box: words, among all featured pictures
+            words = "".join(ch for ch in cat[2:] if ch.isalnum() or ch in " -")[:60].strip()
+            src = ("search:" + words) if words else None
+        else:
+            src = self._BG_CATS.get(cat) or self.get_catalog()["photoCategories"].get(cat)
         if not src:
             return {"items": [], "cont": ""}
         q = {"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": "480",
              "iiextmetadatafilter": "Artist|LicenseShortName"}
         if src.startswith("search:"):
-            q.update(generator="search", gsrsearch="incategory:Featured_pictures " + src[7:], gsrnamespace="6", gsrlimit="40")
+            q.update(generator="search", gsrsearch=src[7:] + " incategory:Featured_pictures_on_Wikimedia_Commons filetype:bitmap", gsrnamespace="6", gsrlimit="40")
             if cont:
                 q["gsroffset"] = cont
         else:

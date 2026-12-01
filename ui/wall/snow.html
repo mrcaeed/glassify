@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Snowy night: soft snowflakes drift over a quiet blue night with a glowing moon
+let fl = [];
+scene(() => { fl = Array.from({ length: 420 }, () => ({ x: rnd(0, W.w), y: rnd(0, W.h), r: rnd(.6, 3.2), v: rnd(15, 60), p: rnd(0, 6) })); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1430'); g.addColorStop(1, '#2a3a63'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const m = x.createRadialGradient(w * .78, h * .2, 0, w * .78, h * .2, h * .3); m.addColorStop(0, 'rgba(255,255,240,1)'); m.addColorStop(.12, 'rgba(255,255,230,.9)'); m.addColorStop(.14, 'rgba(200,220,255,.25)'); m.addColorStop(1, 'rgba(120,150,220,0)'); x.fillStyle = m; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#0d1630'; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 10) x.lineTo(i, h * .86 - Math.sin(i * .004) * 30 - Math.sin(i * .013) * 12); x.lineTo(w, h); x.fill();
+  x.fillStyle = '#fff';
+  for (const f of fl) { f.y += f.v * dt; f.x += Math.sin(t + f.p) * .4; if (f.y > h) { f.y = -5; f.x = rnd(0, w); } x.globalAlpha = .4 + f.r / 5; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+});</script></body></html>

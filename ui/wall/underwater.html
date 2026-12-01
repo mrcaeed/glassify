@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Under the sea: rays of light from the surface, drifting particles and rising bubbles
+let bb = [], pt = [];
+scene(() => { bb = Array.from({ length: 40 }, () => ({ x: rnd(0, W.w), y: rnd(0, W.h), r: rnd(2, 7), v: rnd(20, 60) })); pt = Array.from({ length: 200 }, () => [rnd(0, W.w), rnd(0, W.h), rnd(.5, 1.6)]); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a6a8f'); g.addColorStop(.5, '#063f63'); g.addColorStop(1, '#021a30'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++) {
+    const cx = w * (i / 8) + Math.sin(t * .3 + i) * 60, sp = 60 + 40 * Math.sin(t * .4 + i * 2);
+    const gr = x.createLinearGradient(0, 0, 0, h * .9); gr.addColorStop(0, 'rgba(180,240,255,.22)'); gr.addColorStop(1, 'rgba(180,240,255,0)');
+    x.fillStyle = gr; x.beginPath(); x.moveTo(cx - 20, 0); x.lineTo(cx + 20, 0); x.lineTo(cx + sp * 2.5, h * .9); x.lineTo(cx - sp * 1.5, h * .9); x.fill();
+  }
+  x.globalCompositeOperation = 'source-over';
+  x.fillStyle = 'rgba(200,240,255,.5)'; for (const p of pt) { p[1] += Math.sin(t + p[0]) * .1; x.fillRect(p[0] + Math.sin(t * .5 + p[1]) * 6, p[1], p[2], p[2]); }
+  for (const b of bb) { b.y -= b.v * dt; b.x += Math.sin(t * 2 + b.r) * .4; if (b.y < -10) { b.y = h + 10; b.x = rnd(0, w); } x.strokeStyle = 'rgba(220,250,255,.7)'; x.lineWidth = 1; x.beginPath(); x.arc(b.x, b.y, b.r, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.arc(b.x - b.r * .3, b.y - b.r * .3, b.r * .25, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(2,20,30,.9)'; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 14) x.lineTo(i, h * .93 - Math.abs(Math.sin(i * .01)) * 30); x.lineTo(w, h); x.fill();
+});</script></body></html>

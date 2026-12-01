@@ -300,3 +300,19 @@ select.langsel.big { padding: 8px 30px 8px 12px; border-radius: 10px; border: 1p
 .qr { display: grid; place-items: center; } .qr img { width: 220px; height: 220px; border-radius: 16px; image-rendering: pixelated; }
 .addr { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); font: 13px Consolas, monospace; word-break: break-all; text-align: center; user-select: all; }
 #dnCopy { width: 100%; }
+
+/* backgrounds: two big tabs, search bar, pages */
+.bgtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 12px; }
+.bgtabs button { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border-radius: 16px; cursor: pointer; color: inherit; font: inherit; font-size: 15px;
+  border: 1px solid var(--stroke); background: var(--glass); transition: .2s; }
+.bgtabs button span { font-size: 18px; opacity: .8; }
+.bgtabs button.on { border-color: var(--accent2); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, transparent), color-mix(in srgb, var(--accent2) 20%, transparent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent2) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
+.bgbar { display: flex; flex-direction: column; gap: 10px; }
+.bgbar input[type=search] { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--stroke); background: rgba(255,255,255,.06); color: inherit; font: inherit; outline: none; }
+.bgbar input[type=search]:focus { border-color: var(--accent2); }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 14px 0 6px; }
+.pager button { min-width: 34px; height: 32px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--stroke); background: var(--glass); color: inherit; cursor: pointer; font: inherit; }
+.pager button.on { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 28%, transparent); font-weight: 600; }
+.pager button:disabled { opacity: .3; cursor: default; }
+.pager span { opacity: .5; }

@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Neon city: a glowing skyline with flickering windows under a synth sunset
+let bl = [];
+scene(() => { bl = []; let px = 0; while (px < W.w) { const bw = rnd(40, 120); bl.push([px, bw, rnd(.2, .6), Math.random()]); px += bw + rnd(2, 10); } }, () => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#120428'); g.addColorStop(.55, '#6a1b6e'); g.addColorStop(.75, '#ff6a6a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const sun = x.createRadialGradient(w / 2, h * .62, 0, w / 2, h * .62, h * .25); sun.addColorStop(0, '#ffe36e'); sun.addColorStop(.6, '#ff4fa3'); sun.addColorStop(1, 'rgba(255,79,163,0)'); x.fillStyle = sun; x.fillRect(0, 0, w, h);
+  for (const [bx, bw, bh, c] of bl) {
+    const top = h * (1 - bh); x.fillStyle = '#0c0418'; x.fillRect(bx, top, bw, h - top);
+    for (let yy = top + 10; yy < h - 10; yy += 14) for (let xx = bx + 6; xx < bx + bw - 6; xx += 12) {
+      const on = Math.sin(xx * 12.9 + yy * 78.2 + Math.floor(t * .5 + c * 10)) > .3; if (on) { x.fillStyle = c > .5 ? 'rgba(80,230,255,.8)' : 'rgba(255,120,220,.8)'; x.fillRect(xx, yy, 5, 6); } }
+  }
+  x.strokeStyle = 'rgba(255,80,200,.5)'; x.lineWidth = 1; for (let i = 0; i < 12; i++) { const yy = h * .92 + i * i * 2; x.beginPath(); x.moveTo(0, yy); x.lineTo(w, yy); x.stroke(); }
+});</script></body></html>

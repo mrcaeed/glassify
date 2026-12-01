@@ -37,7 +37,7 @@ const T = {
     'look.material': 'نوع شیشه', 'look.materialHint': 'کریستال شفاف پشتش کاملاً دیده می‌شود؛ مات، شیری و نرم است.', 'look.clear': 'کریستال شفاف', 'look.frosted': 'مات',
     'f.wallpaper': 'والپیپر شیشه‌ای', 'f.wallpaperHint': 'یک والپیپر شفق‌گون با تکه‌های شیشهٔ شناور، به رنگ تم تو. والپیپر فعلی‌ات با «بازگردانی» برمی‌گردد.',
     'nav.settings': 'تنظیمات', 'ab.powered': 'قدرت گرفته از', 'ab.dev': 'سازنده', 'tb.title': 'تسک‌بار شیشه‌ای', 'tb.lead': 'تسک‌بار مخصوص Glassify: برنامه‌های پین‌شده و پنجره‌های باز روی شیشهٔ واقعاً شفاف. تا وقتی روشنه تسک‌بار ویندوز مخفی می‌شه و با خاموش کردنش برمی‌گرده.',
-    'tb.pick': 'روی هر طرح بزنی همون لحظه روی تسک‌بارت میاد. برای برگشت به تسک‌بار معمولی، «تسک‌بار ویندوز» رو بزن. برای آیکون‌های کنار ساعت ویندوز، روی ساعتِ تسک‌بار Glassify بزن.', 'tb.autohide': 'مخفی‌شدن خودکار (با بردن موس به پایین صفحه برمی‌گرده)', 'tb.compact': 'جمع‌وجور (کوچک‌تر و فشرده‌تر)', 'f.thumbs': 'آیکون شیشه‌ای برای عکس، موزیک و ویدیو', 'f.thumbsHint': 'عکس‌ها، آهنگ‌ها و ویدیوها به‌جای عکس یا کاور خودشان یک آیکون شیشه‌ای نشان می‌دهند تا دسکتاپ مرتب بماند. با «برگرداندن» عکس‌ها برمی‌گردند.', 'f.short.thumbs': 'عکس و موزیک', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'st.instant': 'هر انتخابی در این صفحه همان لحظه اعمال می‌شود.', 'dn.btn': 'حمایت مالی', 'dn.title': 'حمایت از Glassify', 'dn.lead': 'Glassify رایگان است. اگر دوستش داری، هر مبلغی کمک است (از ۱ دلار). ارز و شبکه‌ای را که از آن می‌فرستی انتخاب کن.', 'dn.warn': 'فقط {coin} را روی شبکه {net} به این آدرس بفرست. ارز یا شبکه دیگر برای همیشه از دست می‌رود.', 'dn.copy': 'کپی آدرس', 'dn.copied': 'کپی شد ✓', 'nav.bg': 'بک‌گراند', 'bg.title': 'بک‌گراند', 'bg.lead': 'صحنه‌های شیشه‌ای متحرک و عکس‌های فوق‌العاده برای دسکتاپ. روی هر کدام بزنی همان لحظه روی دسکتاپت می‌آید.', 'bg.own': 'عکس یا ویدیوی خودت', 'bg.ownHint': 'هر عکس، گیف یا ویدیویی که دوست داری (بازی، فیلم، عکس خودت). ویدیوها پشت آیکون‌ها پخش می‌شوند و موقع بازی متوقف می‌شوند.', 'bg.ownBtn': 'انتخاب فایل…', 'bg.back': 'والپیپر قبلی‌ام', 'bg.animated': 'متحرک', 'bg.animHint': 'زنده و سبک پشت آیکون‌ها کشیده می‌شوند و وقتی بازی یا ویدیوی تمام‌صفحه باز است خودشان متوقف می‌شوند.', 'bg.photos': 'عکس‌ها', 'bg.more': 'بیشتر', 'bg.credit': 'عکس‌ها: عکس‌های برگزیده Wikimedia Commons با مجوز آزاد. نام عکاس و مجوز با بردن موس روی عکس دیده می‌شود.', 'bg.offline': 'الان به سرور عکس‌ها وصل نشد. اینترنت را چک کن و دوباره امتحان کن.', 'bg.c.nature': 'طبیعت', 'bg.c.mountains': 'کوهستان', 'bg.c.sea': 'دریا', 'bg.c.flowers': 'گل', 'bg.c.plants': 'گیاه', 'bg.c.animals': 'حیوانات', 'bg.c.cities': 'شهرها', 'bg.c.space': 'فضا', 'bg.c.beaches': 'ساحل', 'bg.c.waterfalls': 'آبشار', 'look.win': 'File Explorer و منوهای شیشه‌ای', 'look.winHint': 'پنجره‌های File Explorer و منوی راست‌کلیک شفاف می‌شوند. چیزی نصب نمی‌شود و به خود Explorer دست نمی‌زنیم: خاموشش کنی همه پنجره‌ها عادی می‌شوند.', 'look.winExp': 'File Explorer', 'look.winMenu': 'منوی راست‌کلیک', 'look.off': 'خاموش', 'tb.round': 'آیکون‌های دایره‌ای', 'tb.off': 'تسک‌بار ویندوز', 'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'تار کردن پشت (مات)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
+    'tb.pick': 'روی هر طرح بزنی همون لحظه روی تسک‌بارت میاد. برای برگشت به تسک‌بار معمولی، «تسک‌بار ویندوز» رو بزن. برای آیکون‌های کنار ساعت ویندوز، روی ساعتِ تسک‌بار Glassify بزن.', 'tb.autohide': 'مخفی‌شدن خودکار (با بردن موس به پایین صفحه برمی‌گرده)', 'tb.compact': 'جمع‌وجور (کوچک‌تر و فشرده‌تر)', 'f.thumbs': 'آیکون شیشه‌ای برای عکس، موزیک و ویدیو', 'f.thumbsHint': 'عکس‌ها، آهنگ‌ها و ویدیوها به‌جای عکس یا کاور خودشان یک آیکون شیشه‌ای نشان می‌دهند تا دسکتاپ مرتب بماند. با «برگرداندن» عکس‌ها برمی‌گردند.', 'f.short.thumbs': 'عکس و موزیک', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'st.instant': 'هر انتخابی در این صفحه همان لحظه اعمال می‌شود.', 'dn.btn': 'حمایت مالی', 'dn.title': 'حمایت از Glassify', 'dn.lead': 'Glassify رایگان است. اگر دوستش داری، هر مبلغی کمک است (از ۱ دلار). ارز و شبکه‌ای را که از آن می‌فرستی انتخاب کن.', 'dn.warn': 'فقط {coin} را روی شبکه {net} به این آدرس بفرست. ارز یا شبکه دیگر برای همیشه از دست می‌رود.', 'dn.copy': 'کپی آدرس', 'dn.copied': 'کپی شد ✓', 'nav.bg': 'بک‌گراند', 'bg.title': 'بک‌گراند', 'bg.lead': 'صحنه‌های شیشه‌ای متحرک و عکس‌های فوق‌العاده برای دسکتاپ. روی هر کدام بزنی همان لحظه روی دسکتاپت می‌آید.', 'bg.own': 'عکس یا ویدیوی خودت', 'bg.ownHint': 'هر عکس، گیف یا ویدیویی که دوست داری (بازی، فیلم، عکس خودت). ویدیوها پشت آیکون‌ها پخش می‌شوند و موقع بازی متوقف می‌شوند.', 'bg.ownBtn': 'انتخاب فایل…', 'bg.back': 'والپیپر قبلی‌ام', 'bg.animated': 'متحرک', 'bg.animHint': 'زنده و سبک پشت آیکون‌ها کشیده می‌شوند و وقتی بازی یا ویدیوی تمام‌صفحه باز است خودشان متوقف می‌شوند.', 'bg.photos': 'عکس‌ها', 'bg.more': 'بیشتر', 'bg.credit': 'عکس‌ها: عکس‌های برگزیده Wikimedia Commons با مجوز آزاد. نام عکاس و مجوز با بردن موس روی عکس دیده می‌شود.', 'bg.offline': 'الان به سرور عکس‌ها وصل نشد. اینترنت را چک کن و دوباره امتحان کن.', 'bg.c.nature': 'طبیعت', 'bg.c.mountains': 'کوهستان', 'bg.c.sea': 'دریا', 'bg.c.flowers': 'گل', 'bg.c.plants': 'گیاه', 'bg.c.animals': 'حیوانات', 'bg.c.cities': 'شهرها', 'bg.c.space': 'فضا', 'bg.c.all': 'همه', 'bg.c.night': 'شب', 'bg.c.rain': 'باران', 'bg.c.sea': 'دریا', 'bg.c.underwater': 'زیر دریا', 'bg.c.city': 'شهر', 'bg.c.abstract': 'انتزاعی', 'bg.c.glass': 'شیشه‌ای', 'bg.search': 'جستجو: باران، شب، دریا…', 'bg.none': 'چیزی پیدا نشد.', 'bg.c.beaches': 'ساحل', 'bg.c.waterfalls': 'آبشار', 'look.win': 'File Explorer و منوهای شیشه‌ای', 'look.winHint': 'پنجره‌های File Explorer و منوی راست‌کلیک شفاف می‌شوند. چیزی نصب نمی‌شود و به خود Explorer دست نمی‌زنیم: خاموشش کنی همه پنجره‌ها عادی می‌شوند.', 'look.winExp': 'File Explorer', 'look.winMenu': 'منوی راست‌کلیک', 'look.off': 'خاموش', 'tb.round': 'آیکون‌های دایره‌ای', 'tb.off': 'تسک‌بار ویندوز', 'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'تار کردن پشت (مات)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
     'set.autostart': 'اجرا با ویندوز', 'set.autostartHint': 'موقع ورود به ویندوز آرام کنار ساعت باز می‌شود.', 'set.pause': 'توقف حالت خودکار',
     'set.updates': 'آپدیت خودکار', 'set.updatesHint': 'نسخه‌های جدید بی‌صدا در پس‌زمینه دانلود می‌شوند و وقتی آماده شد نوتیفیکیشن می‌گیری.',
     'set.version': 'نسخه', 'set.check': 'بررسی آپدیت', 'set.install': 'به‌روزرسانی', 'upd.latest': 'آخرین نسخه را داری.', 'upd.ready': 'نسخهٔ {v} آماده نصب است.',
@@ -49,7 +49,7 @@ const T = {
     'st.ready': 'Ready', 'st.done': 'Done! Windows is glass now.', 'st.restored': 'Everything is back.', 'st.fail': 'Something went wrong, see the log.',
     'st.admin': 'Run Glassify as administrator for the system parts.', apply: 'Apply glass', applying: 'Applying…',
     'f.short.theme': 'Colours', 'f.short.system': 'System icons', 'f.short.folders': 'Folders', 'f.short.filetypes': 'File types', 'f.short.shortcuts': 'Apps',
-    'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar', 'tb.off': 'Windows taskbar', 'st.instant': 'Everything on this page takes effect as soon as you click it.', 'dn.warn': 'Send only {coin} on the {net} network to this address. Other coins or networks will be lost forever.', 'dn.copied': 'Copied ✓', 'bg.offline': 'Could not reach the photo server right now. Check the internet and try again.', 'bg.c.nature': 'Nature', 'bg.c.mountains': 'Mountains', 'bg.c.sea': 'Sea', 'bg.c.flowers': 'Flowers', 'bg.c.plants': 'Plants', 'bg.c.animals': 'Animals', 'bg.c.cities': 'Cities', 'bg.c.space': 'Space', 'bg.c.beaches': 'Beaches', 'bg.c.waterfalls': 'Waterfalls', 'f.short.thumbs': 'Photos & music',
+    'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar', 'tb.off': 'Windows taskbar', 'st.instant': 'Everything on this page takes effect as soon as you click it.', 'dn.warn': 'Send only {coin} on the {net} network to this address. Other coins or networks will be lost forever.', 'dn.copied': 'Copied ✓', 'bg.offline': 'Could not reach the photo server right now. Check the internet and try again.', 'bg.c.nature': 'Nature', 'bg.c.mountains': 'Mountains', 'bg.c.sea': 'Sea', 'bg.c.flowers': 'Flowers', 'bg.c.plants': 'Plants', 'bg.c.animals': 'Animals', 'bg.c.cities': 'Cities', 'bg.c.space': 'Space', 'bg.c.all': 'All', 'bg.c.night': 'Night', 'bg.c.rain': 'Rain', 'bg.c.underwater': 'Under the sea', 'bg.c.city': 'City', 'bg.c.abstract': 'Abstract', 'bg.c.glass': 'Glass', 'bg.none': 'Nothing found.', 'bg.c.beaches': 'Beaches', 'bg.c.waterfalls': 'Waterfalls', 'f.short.thumbs': 'Photos & music',
     'apps.default': 'Default', 'apps.off': 'Keep original', 'style.crystal': 'Crystal', 'style.bubble': 'Bubble', 'style.liquid': 'Liquid', 'style.neon': 'Neon', 'style.lens': 'Lens', 'style.fade': 'Fade (no glass)',
     custom: 'Your colour', 'custom.wait': 'Building…', 'upd.latest': 'You have the latest version.', 'upd.ready': 'Version {v} is ready to install.',
     'upd.downloading': 'Downloading version {v}…', 'upd.offline': 'Could not reach the update server right now; it will try again later.', 'upd.checking': 'Checking…', 'f.short.wallpaper': 'Wallpaper', 'st.uac': 'Windows will ask for permission: choose Yes.',
@@ -272,36 +272,95 @@ function pvDock() {
   else f.contentWindow && f.contentWindow.postMessage({ cfg: want, play: true }, '*');
 }
 // ------------------------------------------------------------------ backgrounds page
-const BG_ANIM = [['aurora', 'Aurora'], ['liquid', 'Liquid glass'], ['bubbles', 'Glass bubbles'], ['ocean', 'Ocean dusk'], ['rain', 'Rain on glass'], ['starfield', 'Deep space'], ['particles', 'Neural light']];
+// [file, name, categories]
+const BG_ANIM = [
+  ['aurora', 'Aurora', 'night sky nature'], ['galaxy', 'Spiral galaxy', 'space night'], ['starfield', 'Deep space', 'space night'],
+  ['meteors', 'Meteor shower', 'space night nature'], ['rain', 'Rain on glass', 'rain night city'], ['storm', 'Thunderstorm', 'rain night nature'],
+  ['snow', 'Snowy night', 'night nature winter'], ['fireflies', 'Fireflies', 'nature night forest'], ['sakura', 'Cherry blossom', 'nature flowers spring'],
+  ['leaves', 'Autumn leaves', 'nature autumn'], ['ocean', 'Ocean dusk', 'sea nature sunset'], ['moonsea', 'Moonlit sea', 'sea night'],
+  ['underwater', 'Under the sea', 'underwater sea'], ['jellyfish', 'Glass jellyfish', 'underwater sea'], ['bubbles', 'Glass bubbles', 'abstract glass underwater'],
+  ['liquid', 'Liquid glass', 'abstract glass'], ['prisms', 'Glass prisms', 'abstract glass'], ['waves', 'Silk waves', 'abstract'],
+  ['lava', 'Lava lamp', 'abstract'], ['particles', 'Neural light', 'abstract space'], ['neoncity', 'Neon city', 'city night abstract'],
+];
+const BG_ANIM_CATS = ['all', 'night', 'rain', 'space', 'nature', 'sea', 'underwater', 'city', 'abstract', 'glass'];
 const BG_CATS = ['nature', 'mountains', 'sea', 'beaches', 'waterfalls', 'flowers', 'plants', 'animals', 'cities', 'space'];
-let bgCat = 'nature', bgCont = '', bgLoaded = false;
+const PER_PAGE = 20;
+let bgTab = 'anim', bgAnimCat = 'all', bgCat = 'nature', bgQuery = '', bgLoaded = false;
+let photoList = [], photoCont = '', photoDone = false, photoPage = 1, photoKey = '';
 function bindBg() {
-  const cur = (S.background || {});
-  $('#bgAnim').innerHTML = BG_ANIM.map(([k, n]) => `<button data-v="${k}" class="${cur.kind === 'animated' && cur.value === k ? 'on' : ''}"><div class="frame"><iframe src="wall/${k}.html?preview=1" loading="lazy" tabindex="-1"></iframe></div><b>${n}</b></button>`).join('');
-  $$('#bgAnim button').forEach(b => { const fr = b.querySelector('iframe'); b.onmouseenter = () => fr.contentWindow && fr.contentWindow.postMessage({ play: true }, '*'); b.onmouseleave = () => fr.contentWindow && fr.contentWindow.postMessage({ play: false }, '*'); });
-  $$('#bgAnim button').forEach(b => b.onclick = async () => {
-    $$('.bggrid button').forEach(x => x.classList.toggle('on', x === b));
-    await pywebview.api.bg_set_animated(b.dataset.v); S.background = { kind: 'animated', value: b.dataset.v };
+  $$('.bgtabs button').forEach(b => b.onclick = () => {
+    bgTab = b.dataset.t; $$('.bgtabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('#bgAnimCard').hidden = bgTab !== 'anim'; $('#bgPhotoCard').hidden = bgTab !== 'photo';
+    $('#bgSearch').value = bgQuery = ''; renderBgCats();
+    if (bgTab === 'photo') openPhotos(); else renderAnim();
   });
-  $('#bgCats').innerHTML = BG_CATS.map(c => `<button data-v="${c}" class="${c === bgCat ? 'on' : ''}">${tr('bg.c.' + c)}</button>`).join('');
-  $$('#bgCats button').forEach(b => b.onclick = () => { bgCat = b.dataset.v; $$('#bgCats button').forEach(x => x.classList.toggle('on', x === b)); bgCont = ''; $('#bgPhotos').innerHTML = ''; loadPhotos(); });
-  $('#bgMore').onclick = loadPhotos;
+  let tm = 0;
+  $('#bgSearch').oninput = () => { clearTimeout(tm); tm = setTimeout(() => { bgQuery = $('#bgSearch').value.trim(); bgTab === 'anim' ? renderAnim() : openPhotos(); }, bgTab === 'anim' ? 50 : 500); };
   $('#bgOwn').onclick = async () => { if (await pywebview.api.bg_pick_file()) $$('.bggrid button').forEach(x => x.classList.remove('on')); };
   $('#bgBack').onclick = async () => { await pywebview.api.bg_restore(); S.background = {}; $$('.bggrid button').forEach(x => x.classList.remove('on')); };
+  renderBgCats(); renderAnim();
 }
-async function loadPhotos() {
-  const grid = $('#bgPhotos'); $('#bgMore').hidden = true;
-  grid.insertAdjacentHTML('beforeend', '<p class="muted loading">…</p>');
-  const r = await pywebview.api.bg_photos(bgCat, bgCont);
-  grid.querySelectorAll('.loading').forEach(x => x.remove());
-  if (r.error && !r.items.length) { grid.insertAdjacentHTML('beforeend', `<p class="muted">${tr('bg.offline')}</p>`); return; }
-  grid.insertAdjacentHTML('beforeend', r.items.map(p => `<button data-url="${p.url}" title="${(p.title + '\n' + p.credit).replace(/"/g, '&quot;')}"><div class="frame"><img src="${p.thumb}" loading="lazy" decoding="async"></div></button>`).join(''));
-  grid.querySelectorAll('button:not([data-b])').forEach(b => { b.dataset.b = 1; b.onclick = async () => {
+function renderBgCats() {
+  const list = bgTab === 'anim' ? BG_ANIM_CATS : BG_CATS, cur = bgTab === 'anim' ? bgAnimCat : bgCat;
+  $('#bgCats').innerHTML = list.map(c => `<button data-v="${c}" class="${c === cur && !bgQuery ? 'on' : ''}">${tr('bg.c.' + c)}</button>`).join('');
+  $$('#bgCats button').forEach(b => b.onclick = () => {
+    $('#bgSearch').value = bgQuery = ''; $$('#bgCats button').forEach(x => x.classList.toggle('on', x === b));
+    if (bgTab === 'anim') { bgAnimCat = b.dataset.v; renderAnim(); } else { bgCat = b.dataset.v; openPhotos(); }
+  });
+}
+function renderAnim() {
+  const q = bgQuery.toLowerCase(), cur = S.background || {};
+  const list = BG_ANIM.filter(([k, n, tags]) => q ? (n + ' ' + tags + ' ' + tr('bg.c.' + tags.split(' ')[0])).toLowerCase().includes(q) || tags.split(' ').some(tg => tr('bg.c.' + tg).toLowerCase().includes(q))
+                                                 : bgAnimCat === 'all' || tags.split(' ').includes(bgAnimCat));
+  $('#bgAnim').innerHTML = list.length ? list.map(([k, n]) => `<button data-v="${k}" class="${cur.kind === 'animated' && cur.value === k ? 'on' : ''}"><div class="frame"><iframe src="wall/${k}.html?preview=1" loading="lazy" tabindex="-1"></iframe></div><b>${n}</b></button>`).join('')
+                                   : `<p class="muted">${tr('bg.none')}</p>`;
+  $$('#bgAnim button').forEach(b => {
+    const fr = b.querySelector('iframe');
+    b.onmouseenter = () => fr.contentWindow && fr.contentWindow.postMessage({ play: true }, '*');
+    b.onmouseleave = () => fr.contentWindow && fr.contentWindow.postMessage({ play: false }, '*');
+    b.onclick = async () => { $$('.bggrid button').forEach(x => x.classList.toggle('on', x === b)); await pywebview.api.bg_set_animated(b.dataset.v); S.background = { kind: 'animated', value: b.dataset.v }; };
+  });
+}
+// photos: fetched 40 at a time from Wikimedia, shown 20 per page; numbers, and jumps of 5 and 10 pages
+function openPhotos() {
+  photoKey = bgQuery ? 'q:' + bgQuery : bgCat; photoList = []; photoCont = ''; photoDone = false; photoPage = 1;
+  showPhotoPage(1);
+}
+async function ensurePhotos(n) {
+  const key = photoKey;
+  while (photoList.length < n && !photoDone) {
+    const r = await pywebview.api.bg_photos(key, photoCont);
+    if (key !== photoKey) return false;                      // the user moved on meanwhile
+    photoList.push(...r.items); photoCont = r.cont; if (!r.cont) photoDone = true;
+    if (r.error && !r.items.length) { photoDone = true; if (!photoList.length) return 'error'; }
+  }
+  return true;
+}
+async function showPhotoPage(p) {
+  const grid = $('#bgPhotos'); grid.innerHTML = '<p class="muted loading">…</p>'; $('#bgPager').innerHTML = '';
+  const ok = await ensurePhotos(p * PER_PAGE + 1);            // one extra so we know whether a next page exists
+  if (ok === false) return;
+  if (ok === 'error') { grid.innerHTML = `<p class="muted">${tr('bg.offline')}</p>`; return; }
+  const pages = Math.max(1, Math.ceil(photoList.length / PER_PAGE)); photoPage = Math.min(p, pages);
+  const items = photoList.slice((photoPage - 1) * PER_PAGE, photoPage * PER_PAGE);
+  grid.innerHTML = items.length ? items.map(ph => `<button data-url="${ph.url}" title="${(ph.title + '\n' + ph.credit).replace(/"/g, '&quot;')}"><div class="frame"><img src="${ph.thumb}" loading="lazy" decoding="async"></div></button>`).join('') : `<p class="muted">${tr('bg.none')}</p>`;
+  grid.querySelectorAll('button').forEach(b => b.onclick = async () => {
     $$('.bggrid button').forEach(x => x.classList.toggle('on', x === b)); b.classList.add('busy');
-    const ok = await pywebview.api.bg_set_photo(b.dataset.url); b.classList.remove('busy');
-    if (ok) S.background = { kind: 'photo', value: b.dataset.url };
-  }; });
-  bgCont = r.cont; $('#bgMore').hidden = !bgCont;
+    const ok2 = await pywebview.api.bg_set_photo(b.dataset.url); b.classList.remove('busy');
+    if (ok2) S.background = { kind: 'photo', value: b.dataset.url };
+  });
+  renderPager(pages);
+}
+function renderPager(pages) {
+  const p = photoPage, more = !photoDone, last = pages + (more ? 1 : 0);
+  const btn = (to, label, cls = '') => `<button data-p="${to}" class="${cls}" ${to < 1 || (to > pages && !more) ? 'disabled' : ''}>${label}</button>`;
+  let nums = '';
+  const from = Math.max(1, p - 3), to = Math.min(last, p + 3);
+  if (from > 1) nums += btn(1, 1) + (from > 2 ? '<span>…</span>' : '');
+  for (let i = from; i <= to; i++) nums += btn(i, i, i === p ? 'on' : '');
+  if (more) nums += '<span>…</span>';
+  $('#bgPager').innerHTML = btn(p - 10, '«10') + btn(p - 5, '‹5') + btn(p - 1, '‹') + nums + btn(p + 1, '›') + btn(p + 5, '5›') + btn(p + 10, '10»');
+  $$('#bgPager button').forEach(b => b.onclick = () => { showPhotoPage(Math.max(1, +b.dataset.p)); $('#page-bg').scrollIntoView({ block: 'start' }); });
 }// ------------------------------------------------------------------ donate
 // addresses checked against Saeed's wallet screenshots and their checksums (EIP-55, base58check, bech32, TON CRC16)
 const DONATE = [
@@ -461,7 +520,7 @@ async function init() {
     $$('.nav a').forEach(x => x.classList.toggle('active', x === a));
     $$('.page').forEach(p => p.classList.toggle('show', p.id === 'page-' + a.dataset.page));
     if (curPage === 'apps') { if (!stylesLoaded) loadStyles(); if (!apps) loadApps(); }
-    if (curPage === 'bg' && !bgLoaded) { bgLoaded = true; loadPhotos(); }
+    if (curPage === 'bg' && !bgLoaded) { bgLoaded = true; }
     // pages whose choices take effect on click have no "Apply glass" button
     const instant = ['bg', 'windows', 'settings', 'about', 'restore'].includes(curPage);
     $('#applyBtn').hidden = instant;

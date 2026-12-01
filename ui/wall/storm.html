@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Thunderstorm: heavy rain, rolling clouds and flashes of lightning
+let rain = [], flash = 0, bolt = null;
+scene(() => { rain = Array.from({ length: 700 }, () => [rnd(0, W.w), rnd(0, W.h), rnd(500, 900)]); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b0f1a'); g.addColorStop(1, '#1c2333'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) { const cx = (i * w / 5 + t * 15) % (w + 400) - 200, cy = h * .12 + Math.sin(i) * 40; const c = x.createRadialGradient(cx, cy, 0, cx, cy, 320); c.addColorStop(0, 'rgba(70,80,100,.55)'); c.addColorStop(1, 'rgba(40,45,60,0)'); x.fillStyle = c; x.fillRect(cx - 320, cy - 320, 640, 640); }
+  if (Math.random() < .006) { flash = 1; bolt = [rnd(w * .2, w * .8)]; for (let y = 0; y < h * .7; y += 30) bolt.push(bolt[bolt.length - 1] + rnd(-40, 40)); }
+  if (flash > 0) { x.fillStyle = `rgba(200,210,255,${flash * .35})`; x.fillRect(0, 0, w, h);
+    if (bolt) { x.strokeStyle = `rgba(230,235,255,${flash})`; x.lineWidth = 2.5; x.shadowColor = '#aab8ff'; x.shadowBlur = 20; x.beginPath(); bolt.forEach((bx, i) => i ? x.lineTo(bx, (i - 1) * 30) : x.moveTo(bx, 0)); x.stroke(); x.shadowBlur = 0; }
+    flash -= dt * 2.5; }
+  x.strokeStyle = 'rgba(170,190,230,.35)'; x.lineWidth = 1;
+  x.beginPath(); for (const r of rain) { r[1] += r[2] * dt; r[0] -= r[2] * dt * .15; if (r[1] > h) { r[1] = -20; r[0] = rnd(0, w * 1.2); } x.moveTo(r[0], r[1]); x.lineTo(r[0] + 4, r[1] - 22); } x.stroke();
+});</script></body></html>

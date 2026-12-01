@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Autumn: golden leaves fall in warm evening light
+let lv = [];
+scene(() => { lv = Array.from({ length: 70 }, () => ({ x: rnd(0, W.w), y: rnd(0, W.h), s: rnd(8, 18), r: rnd(0, 6), vr: rnd(-2, 2), v: rnd(25, 60), p: rnd(0, 6), c: ['#e9892b', '#d4541c', '#f2b33d', '#b8401a'][Math.random() * 4 | 0] })); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3b1d0c'); g.addColorStop(.5, '#a3501f'); g.addColorStop(1, '#f0a14a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const s = x.createRadialGradient(w * .7, h * .7, 0, w * .7, h * .7, h); s.addColorStop(0, 'rgba(255,220,150,.6)'); s.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = s; x.fillRect(0, 0, w, h);
+  for (const l of lv) {
+    l.y += l.v * dt; l.x += Math.sin(t + l.p) * 40 * dt; l.r += l.vr * dt; if (l.y > h + 20) { l.y = -20; l.x = rnd(0, w); }
+    x.save(); x.translate(l.x, l.y); x.rotate(l.r); x.scale(1, .5 + .5 * Math.abs(Math.sin(t * 2 + l.p)));
+    x.fillStyle = l.c; x.beginPath(); x.ellipse(0, 0, l.s, l.s * .55, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(80,30,10,.5)'; x.beginPath(); x.moveTo(-l.s, 0); x.lineTo(l.s, 0); x.stroke(); x.restore();
+  }
+});</script></body></html>
