@@ -1,5 +1,5 @@
 ﻿; Glassify installer (Inno Setup 6)
-#define AppVer "1.1.1"
+#define AppVer "1.1.2"
 
 [Setup]
 AppId={{6B7F2C1E-4A57-4C1B-9D57-2F1E0C9A7B31}

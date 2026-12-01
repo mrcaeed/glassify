@@ -752,30 +752,44 @@ class DockApi:
         import time
         target = self._user_window()
         if target and target != u32.GetForegroundWindow():
-            u32.keybd_event(0x12, 0, 0, 0); u32.keybd_event(0x12, 0, 2, 0)    # lets us hand the foreground back
-            u32.SetForegroundWindow(target)
-            time.sleep(0.08)
-        # the next LANGUAGE (a PC may have two Persian keyboards: Win+Space would stop on both and look broken)
+            # hand the foreground back to that app (the click gave it to the dock); joining the input of the two
+            # threads for a moment is what lets Windows accept the switch
+            fg = u32.GetForegroundWindow()
+            a = u32.GetWindowThreadProcessId(fg, None); b = k32.GetCurrentThreadId()
+            u32.AttachThreadInput(b, a, True)
+            u32.keybd_event(0x12, 0, 0, 0); u32.keybd_event(0x12, 0, 2, 0)
+            u32.SetForegroundWindow(target); u32.BringWindowToTop(target)
+            u32.AttachThreadInput(b, a, False)
+            for _ in range(10):
+                if u32.GetForegroundWindow() == target:
+                    break
+                time.sleep(0.03)
+            time.sleep(0.05)
+        # the next LANGUAGE: a PC may have two keyboards of one language (two Persian ones here), and Win+Space stops
+        # on each; so press it until the language really changes. (Posting WM_INPUTLANGCHANGEREQUEST is ignored by
+        # Chrome, Electron and many other apps, Win+Space works everywhere.)
+        class GTI(ctypes.Structure):
+            _fields_ = [("cb", wt.DWORD), ("flags", wt.DWORD), ("act", wt.HWND), ("focus", wt.HWND), ("cap", wt.HWND),
+                        ("menu", wt.HWND), ("size", wt.HWND), ("caret", wt.HWND), ("rc", wt.RECT)]
+
+        def lang_now():
+            g = GTI(); g.cb = ctypes.sizeof(g)
+            u32.GetGUIThreadInfo(0, ctypes.byref(g))
+            return u32.GetKeyboardLayout(u32.GetWindowThreadProcessId(g.focus or u32.GetForegroundWindow(), None)) & 0xFFFF
         try:
-            class GTI(ctypes.Structure):
-                _fields_ = [("cb", wt.DWORD), ("flags", wt.DWORD), ("act", wt.HWND), ("focus", wt.HWND), ("cap", wt.HWND),
-                            ("menu", wt.HWND), ("size", wt.HWND), ("caret", wt.HWND), ("rc", wt.RECT)]
-            u32.GetKeyboardLayout.restype = ctypes.c_void_p
-            tid = u32.GetWindowThreadProcessId(target, None)
-            g = GTI(); g.cb = ctypes.sizeof(g); u32.GetGUIThreadInfo(tid, ctypes.byref(g))
-            focus = g.focus or target
-            cur = u32.GetKeyboardLayout(u32.GetWindowThreadProcessId(focus, None)) or 0
-            n = u32.GetKeyboardLayoutList(0, None)
-            arr = (ctypes.c_void_p * n)(); u32.GetKeyboardLayoutList(n, arr)
-            hkls = [a or 0 for a in arr]
-            i = hkls.index(cur) if cur in hkls else -1
-            nxt = next((hkls[(i + k) % n] for k in range(1, n + 1) if (hkls[(i + k) % n] & 0xFFFF) != (cur & 0xFFFF)), None)
-            if n > 1 and nxt is not None:
-                u32.PostMessageW(focus, 0x0050, 0, ctypes.c_void_p(nxt))       # WM_INPUTLANGCHANGEREQUEST
-                return True
+            n = max(1, u32.GetKeyboardLayoutList(0, None))
+            start = lang_now()
+            for _ in range(n):
+                self._keys(0x5B, 0x20)            # Win+Space: next keyboard layout
+                for _ in range(10):
+                    time.sleep(0.05)
+                    if lang_now() != start:
+                        dlog("lang %s -> %s" % (hex(start), hex(lang_now())))
+                        return True
+            dlog("lang: no change from %s" % hex(start))
         except Exception as e:
             dlog("lang: %s" % e)
-        self._keys(0x5B, 0x20)            # Win+Space: next keyboard layout
+            self._keys(0x5B, 0x20)
         return True
     def app_action(self, app, action):
         """Right-click menu on a taskbar app."""
@@ -941,6 +955,7 @@ def main():
             except Exception:
                 continue
             u32.GetCursorPos(ctypes.byref(pt))
+            api._user_window()                                  # remember the app the user works in
             cmdf = os.path.join(DATA, "dock.cmd")              # test hook: "peek" or "menu:<name>|<exe>"
             if os.path.exists(cmdf):
                 try:
