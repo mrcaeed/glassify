@@ -15,7 +15,7 @@
       <div class="brand-text"><b>Glassify</b><small data-i18n="tagline">Make Windows look like glass</small></div>
     </div>
     <div class="title-actions">
-      <select class="chip langsel" id="langBtn" title="Language"></select>
+      <div class="langpick chip" id="langBtn"></div>
       <button class="winbtn" onclick="pywebview.api.window_action('min')" aria-label="Minimize">&#xE921;</button>
       <button class="winbtn close" onclick="pywebview.api.window_action('close')" aria-label="Close">&#xE8BB;</button>
     </div>
@@ -183,7 +183,7 @@
         <div class="card row"><div><h3 data-i18n="set.version">Version</h3><p id="updStatus"></p></div>
           <div style="display:flex;gap:8px"><button class="btn ghost" id="checkUpd" data-i18n="set.check">Check now</button><button class="btn primary" id="installUpd" style="display:none" data-i18n="set.install">Update now</button></div></div>
         <div class="card row"><div><h3 data-i18n="set.lang">Language</h3></div>
-          <select class="langsel big" id="langSeg"></select></div>
+          <div class="langpick big" id="langSeg"></div></div>
       </section>
 
       <section class="page" id="page-about">

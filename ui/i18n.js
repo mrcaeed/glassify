@@ -5,6 +5,19 @@ const LANGS = [
   ['es', 'Español'], ['it', 'Italiano'], ['pt', 'Português (Brasil)'], ['de', 'Deutsch'], ['fr', 'Français'],
 ];
 const RTL = ['fa', 'ar'];
+// small flags drawn in SVG (Windows has no colour flag emoji), simplified
+const FLAGS = {
+  en: '<svg viewBox="0 0 60 30"><clipPath id="u"><path d="M0 0v30h60V0z"/></clipPath><g clip-path="url(#u)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" stroke="#C8102E" stroke-width="3"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
+  fa: '<svg viewBox="0 0 63 36"><rect width="63" height="12" fill="#239f40"/><rect y="12" width="63" height="12" fill="#fff"/><rect y="24" width="63" height="12" fill="#da0000"/><circle cx="31.5" cy="18" r="3.4" fill="none" stroke="#da0000" stroke-width="1.4"/></svg>',
+  tr: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.3" cy="10" r="4" fill="#e30a17"/><path d="M15.5 10l3.9-1.3-2.4 3.3V8l2.4 3.3z" fill="#fff"/></svg>',
+  ar: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#006c35"/><path d="M8 8.5h14M8 10.5h14" stroke="#fff" stroke-width="1"/><path d="M9 14h12" stroke="#fff" stroke-width="1.2"/></svg>',
+  az: '<svg viewBox="0 0 30 15"><rect width="30" height="5" fill="#00b5e2"/><rect y="5" width="30" height="5" fill="#ef3340"/><rect y="10" width="30" height="5" fill="#509e2f"/><circle cx="14.3" cy="7.5" r="2.2" fill="#fff"/><circle cx="14.9" cy="7.5" r="1.8" fill="#ef3340"/><circle cx="16.9" cy="7.5" r=".8" fill="#fff"/></svg>',
+  es: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg>',
+  it: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
+  pt: '<svg viewBox="0 0 30 21"><rect width="30" height="21" fill="#009c3b"/><path d="M15 2.5L27 10.5 15 18.5 3 10.5z" fill="#ffdf00"/><circle cx="15" cy="10.5" r="4.6" fill="#002776"/><path d="M10.6 9.6c3-.6 6.2-.2 8.9 1.2" stroke="#fff" stroke-width=".8" fill="none"/></svg>',
+  de: '<svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>',
+  fr: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg>',
+};
 const LOCALES = { en: 'en-GB', fa: 'fa-IR', tr: 'tr-TR', ar: 'ar', az: 'az-Latn-AZ', es: 'es-ES', it: 'it-IT', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR' };
 
 const I18N = {

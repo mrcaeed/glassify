@@ -91,11 +91,21 @@ function applyLang() {
   document.documentElement.dir = RTL.includes(S.lang) ? 'rtl' : 'ltr';
   $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
-  $$('.langsel').forEach(s => { if (!s.options.length) s.innerHTML = LANGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); s.value = S.lang; });
+  renderLangPickers();
   renderStats(); renderRestoreChecks();
 }
 
-function save() { pywebview.api.save_settings(S); }
+// language picker with flags (a native <select> cannot show pictures)
+function renderLangPickers() {
+  const cur = LANGS.find(l => l[0] === S.lang) || LANGS[0];
+  $$('.langpick').forEach(box => {
+    box.innerHTML = `<button class="lp-cur"><i class="flag">${FLAGS[cur[0]] || ''}</i><span>${cur[1]}</span><b>&#x25BE;</b></button>
+      <div class="lp-menu">${LANGS.map(([k, n]) => `<button data-v="${k}" class="${k === S.lang ? 'on' : ''}"><i class="flag">${FLAGS[k] || ''}</i><span>${n}</span></button>`).join('')}</div>`;
+    box.querySelector('.lp-cur').onclick = e => { e.stopPropagation(); $$('.langpick').forEach(o => o !== box && o.classList.remove('open')); box.classList.toggle('open'); };
+    box.querySelectorAll('.lp-menu button').forEach(b => b.onclick = () => { S.lang = b.dataset.v; box.classList.remove('open'); applyLang(); save(); });
+  });
+}
+document.addEventListener('click', () => $$('.langpick').forEach(o => o.classList.remove('open')));function save() { pywebview.api.save_settings(S); }
 
 function setAccent(hex) {
   document.documentElement.style.setProperty('--accent', hex);
@@ -600,8 +610,8 @@ async function init() {
   };
   $('#appsApply').onclick = async () => { await pywebview.api.save_settings(S); if (await pywebview.api.run('apps')) { busy(true); onProgress(5, tr('applying')); } };
   // settings page
-  const syncSettings = () => $$('.langsel').forEach(s => s.value = S.lang);
-  $$('.langsel').forEach(s => s.onchange = () => { S.lang = s.value; applyLang(); syncSettings(); save(); });
+  const syncSettings = () => renderLangPickers();
+
   $('#autostart').checked = !!state.autostart;
   $('#paused').checked = !!state.paused;
   $('#autostart').onchange = async e => { e.target.checked = await pywebview.api.set_autostart(e.target.checked); };

@@ -348,3 +348,19 @@ select.langsel.big { padding: 8px 30px 8px 12px; border-radius: 10px; border: 1p
 .bkreport .bad { color: #ff8a8a; font-weight: 600; }
 .bkreport .warnline { color: #ffc46e; margin: 10px 0 4px; }
 .bkreport ul { margin: 0 0 8px; padding-inline-start: 20px; font-size: 12.5px; }
+
+/* language picker with flags */
+.langpick { position: relative; padding: 0 !important; background: none !important; border: 0 !important; }
+.lp-cur { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; cursor: pointer; color: inherit; font: inherit;
+  border: 1px solid var(--stroke); background: rgba(255,255,255,.08); }
+.langpick.big .lp-cur { padding: 9px 14px; border-radius: 12px; min-width: 220px; }
+.lp-cur b { margin-inline-start: auto; opacity: .7; font-size: 11px; }
+.flag { display: inline-grid; width: 22px; height: 15px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.25); flex: none; }
+.flag svg { width: 100%; height: 100%; display: block; }
+.lp-menu { display: none; position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 60; min-width: 220px; padding: 6px; border-radius: 14px;
+  background: rgba(24,26,42,.97); border: 1px solid var(--stroke); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+.langpick.big .lp-menu { inset-inline-start: 0; inset-inline-end: auto; }
+.langpick.open .lp-menu { display: block; }
+.lp-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: #fff; font: inherit; cursor: pointer; text-align: start; }
+.lp-menu button:hover { background: rgba(255,255,255,.1); }
+.lp-menu button.on { background: color-mix(in srgb, var(--accent2) 25%, transparent); }
