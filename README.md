@@ -1,67 +1,62 @@
-<p align="center"><img src="build/glassify.png" width="120" alt="Glassify logo"></p>
+<p align="center"><img src="docs/logo-full.png" width="260" alt="Glassy"></p>
 
-<h1 align="center">Glassify</h1>
-<p align="center"><b>Make Windows 11 look like glass, in one click, and put it back in one click.</b></p>
+<h1 align="center">Glassy</h1>
+<p align="center"><b>Make Windows 11 look like glass: glass icons, a glass taskbar and living wallpapers. Free and open source.</b></p>
 
-Glassify turns your whole desktop into frosted, coloured glass: every folder, drive and system icon, the icons of
-**your own apps**, file types, File Explorer, right-click menus, the taskbar and Start. New apps and new folders
-turn to glass by themselves.
+<p align="center">
+  <a href="../../releases/latest"><img alt="Download" src="https://img.shields.io/github/v/release/mrcaeed/glassify?label=Download&style=for-the-badge&color=8A5CFF"></a>
+  <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-2FC8FF?style=for-the-badge">
+  <img alt="License" src="https://img.shields.io/github/license/mrcaeed/glassify?style=for-the-badge&color=FF5FBF">
+</p>
 
-## Highlights
+<p align="center"><img src="docs/app.png" width="860" alt="The Glassy app"></p>
 
-- **Icons drawn by code.** About 30 system and folder icons are drawn on your PC in the theme you pick, so no image packs are downloaded.
-- **Your apps in glass.** Glassify makes a glass version of each app's own icon, which covers apps that no icon pack lists. You get four styles: *Crystal*, *Tile*, *Bubble* and *Frost*. You can pick a style for each app, or keep an app as it is.
-- **Themes.** Five themes come with it (Aurora Ice, Black Gold, Emerald, Rose Quartz and Frost). You can also pick any colour of your own, and the whole icon set is drawn again in that colour.
-- **Smart folders.** Folders get a glyph that matches what is inside them, such as film, music, games, code or pictures. Folders you customised before become glass too.
-- **Glass windows and menus.** This part is optional. File Explorer, classic windows, context menus, the taskbar and Start get real blur through [Windhawk](https://windhawk.net) and four of its open-source mods. Games and anti-cheat launchers are excluded.
-- **Automatic mode.** A small helper glasses new apps within seconds of installing them, and new desktop folders once they have content.
-- **Exact restore.** Every registry value, `desktop.ini` file and shortcut is written to a journal before Glassify changes it. You can restore everything or only some parts. Uninstalling also restores everything.
-- **Live preview.** The preview shows your own wallpaper with your choices before you apply anything.
-- English and Persian (فارسی) interface.
+## What it does
+
+- **Glass icons for everything.** Folders, This PC, the Recycle Bin, drives, file types and the icons of **your own apps** are redrawn as glass on your PC, in the colour you pick. There are six styles: Bubble, Liquid, Crystal, Neon, Lens and Fade.
+- **A glass taskbar with 55+ designs.** These include crystal, liquid glass, neon, aurora, prism, galaxy and LED, plus curved and floating designs. You can choose round icons and smart hide. It keeps the real Windows features: right-click an app and you get its own jump list, and the clock, Wi-Fi, sound, language, touch keyboard and hidden-icons buttons all work.
+- **Living wallpapers.** Glassy has 21 animated glass scenes of its own, plus live cameras from around the world sorted by country. It can also play hundreds of free-licence videos and 4K photos from Wikimedia Commons, in 23 categories, or any video or picture of your own. Moving wallpapers pause by themselves during games and full-screen video.
+- **Stars & fandom.** Football players and clubs, anime, games and films open on the sites that publish them as live wallpapers. When you download one there, Glassy offers to set it at once.
+- **Live preview.** The preview shows your own wallpaper and your choices before anything is changed.
+- **Exact undo.** Every change is written to a journal first, so you can restore all of it or only some parts. Uninstalling restores everything. You can also back up your setup to a `.glassify` file.
+- **10 languages.** English, فارسی, Türkçe, العربية, Azərbaycan, Español, Italiano, Português (Brasil), Deutsch and Français.
+- **App designs.** The app itself comes in Prism, Aurora, Noir Gold, Liquid and Neon.
+
+<p align="center"><img src="docs/docks.png" width="860" alt="Some of the taskbar designs"></p>
 
 ## Install
 
-Download `Glassify-Setup.exe` from [Releases](../../releases) and run it. Glassify needs Windows 11 (22H2 or newer) and asks for administrator rights, because it changes system icons.
+1. Download **`Glassify-Setup-1.1.0.exe`** from [Releases](../../releases/latest).
+2. Run it. Glassy needs Windows 11 (22H2 or newer).
 
-## Safety
+The installer is not code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"*. Click **More info**, then **Run anyway**. The full source is in this repository, and every release lists the SHA-256 of the installer.
 
-- Glassify changes only icons and appearance settings, and each change goes into the journal first, so it can be undone.
-- Glassify never follows hard links, symlinks or junctions when it writes files. A file planted in a user folder therefore can't turn an elevated write into a change to a system file.
-- The installed helper never reads programs or paths from environment variables. Its scripts live in `Program Files`, which only administrators can change.
-- Windhawk is installed only when you turn on glass windows. Before that, Glassify creates a system restore point.
+Glassy updates itself: when a new version is ready, it asks you before it installs it.
+
+## Safe by design
+
+- Glassy only changes icons and appearance settings. Each change is journaled before it is made, so it can always be undone.
+- It never injects code into Explorer or other apps, and it does not install third-party system tools.
+- Elevated writes never follow links or junctions, and its scripts live in `Program Files`.
+- Online content (new taskbar designs, news) may only add CSS and plain text. Anything else is refused.
 
 ## Build from source
 
 ```powershell
-pip install pillow pywebview pyyaml pyinstaller
-./build.ps1
+pip install pillow pywebview pystray pyinstaller
+./build.ps1 -Python python
 ```
 
-`app.py` is the window (HTML UI in `ui/`), `engine/` is the icon renderer, and `scripts/` makes the system changes and restores them.
+`app.py` is the window (HTML UI in `ui/`), `dock.py` the taskbar, `wall.py` the moving wallpaper, `engine/` the icon renderer, and `scripts/` the system changes and their undo.
+
+## Support
+
+Glassy is free. If you like it, you can support development with crypto from the **Donate** button in the app.
+
+## Licence
+
+[MIT](LICENSE). Photos and videos from Wikimedia Commons keep their own free licences; the author and licence show in the app. Brand symbols come from [Simple Icons](https://simpleicons.org) (CC0).
 
 ---
 
-<div dir="rtl">
-
-### فارسی
-
-Glassify کل ویندوز ۱۱ را با یک کلیک شیشه‌ای می‌کند و با یک کلیک هم برمی‌گرداند. پوشه‌ها، درایوها، آیکون برنامه‌های خودت، انواع فایل، File Explorer، منوی راست‌کلیک، تسک‌بار و استارت همه شیشه‌ای می‌شوند.
-
-- پنج تم آماده دارد و هر رنگی هم که بخواهی می‌توانی انتخاب کنی.
-- برای آیکون برنامه‌ها چهار طرح دارد، و برای هر برنامه می‌توانی جدا طرح انتخاب کنی.
-- برنامه‌ها و پوشه‌های جدید خودکار شیشه‌ای می‌شوند.
-- قبل از هر تغییر، حالت قبلی ثبت می‌شود و همه‌چیز دقیقاً به حالت قبل برمی‌گردد.
-
-</div>
-
-## Credits
-
-Glass windows use Windhawk by Ramen Software and the mods *Translucent Windows* (Undisputed00x), *Windows 11 File Explorer Styler*, *Taskbar Styler* and *Start Menu Styler* (m417z and contributors). App icons belong to their owners. Glassify only restyles them on your own PC.
-
-## Developer
-
-Made by [@mrcaeed](https://t.me/mrcaeed) · Powered by [naviruvpn.com](https://naviruvpn.com)
-
-## License
-
-MIT
+<p align="center"><b>Glassy</b> · شیشه‌ای کردن ویندوز ۱۱ · آیکون‌ها، تسکبار و والپیپر زنده · رایگان و متن‌باز</p>

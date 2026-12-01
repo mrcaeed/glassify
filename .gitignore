@@ -9,3 +9,11 @@ vendor/*.tgz
 icon-*.png
 dock-preview*.png
 shot-*.png
+
+TODO-saeed.md
+build/logo-options*/
+build/skins-*.png
+build/*-app.png
+build/apply-box.png
+build/after-fix.png
+
