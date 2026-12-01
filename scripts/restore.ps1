@@ -114,12 +114,14 @@ try {
 [DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
 [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
 [DllImport("user32.dll")] public static extern bool SetLayeredWindowAttributes(IntPtr h, uint k, byte a, uint f);
+[DllImport("user32.dll")] public static extern IntPtr GetWindowLongPtr(IntPtr h, int i);
+[DllImport("user32.dll")] public static extern IntPtr SetWindowLongPtr(IntPtr h, int i, IntPtr v);
 [StructLayout(LayoutKind.Sequential)] public struct ABD { public int cb; public IntPtr h; public uint msg; public uint edge; public int l, t, r, b; public IntPtr lp; }
 [DllImport("shell32.dll")] public static extern IntPtr SHAppBarMessage(uint m, ref ABD d);
 "@
     foreach ($c in 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd') {
         $h = [IntPtr]::Zero
-        while (($h = [GF.Tb]::FindWindowEx([IntPtr]::Zero, $h, $c, $null)) -ne [IntPtr]::Zero) { [void][GF.Tb]::SetLayeredWindowAttributes($h, 0, 255, 2); [void][GF.Tb]::ShowWindow($h, 5) }
+        while (($h = [GF.Tb]::FindWindowEx([IntPtr]::Zero, $h, $c, $null)) -ne [IntPtr]::Zero) { [void][GF.Tb]::SetLayeredWindowAttributes($h, 0, 255, 2); $x = [GF.Tb]::GetWindowLongPtr($h, -20).ToInt64(); [void][GF.Tb]::SetWindowLongPtr($h, -20, [IntPtr]($x -band (-bnot 0x80020))); [void][GF.Tb]::ShowWindow($h, 5) }
     }
     $st = Join-Path $env:LOCALAPPDATA 'Glassify\dock-taskbar.json'
     if (Test-Path -LiteralPath $st) {

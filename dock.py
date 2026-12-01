@@ -144,12 +144,12 @@ def ghost_taskbar(on):
         return
     ex = u32.GetWindowLongPtrW(h, -20)
     if on:
-        u32.SetWindowLongPtrW(h, -20, ex | 0x80000)
+        u32.SetWindowLongPtrW(h, -20, ex | 0x80000 | 0x20)       # layered + click-through: the mouse never reaches it
         u32.SetLayeredWindowAttributes(h, 0, 1, 2)                # 1/255: invisible, but Windows still builds its buttons
         u32.ShowWindow(h, 8)                                      # SW_SHOWNA
     elif ex & 0x80000:
         u32.SetLayeredWindowAttributes(h, 0, 255, 2)
-        u32.SetWindowLongPtrW(h, -20, ex & ~0x80000)
+        u32.SetWindowLongPtrW(h, -20, ex & ~0x80000 & ~0x20)
 
 
 OPEN_TRAY = r"""
