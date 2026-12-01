@@ -668,7 +668,7 @@ class Api:
             if w < 1280 or w < h * 1.3:
                 continue
             ders = {d.get("transcodekey"): d.get("src") for d in vi.get("derivatives") or []}
-            src = ders.get("1080p.vp9.webm") or ders.get("720p.vp9.webm") or ders.get("720p.webm")
+            src = ders.get("720p.vp9.webm") or ders.get("720p.webm") or ders.get("480p.vp9.webm") or ders.get("1080p.vp9.webm")
             if not src or not vi.get("thumburl"):
                 continue
             md = vi.get("extmetadata") or {}
@@ -699,9 +699,9 @@ class Api:
             m = re.match(r"(https://upload\.wikimedia\.org/wikipedia/commons/)transcoded/(\w/\w\w/)([^/]+)/[^/]+$", url)
             if m:
                 base = url[:url.rfind("/") + 1] + m.group(3)
-                tries = [base + "." + k for k in ("720p.vp9.webm", "1080p.vp9.webm", "720p.webm", "480p.vp9.webm")]
+                tries = [base + "." + k for k in ("720p.vp9.webm", "720p.webm", "480p.vp9.webm", "1080p.vp9.webm", "480p.webm")]
             if url not in tries:
-                tries.insert(0, url)
+                tries.append(url)
             tmp = out + ".part"
             for u in tries:
                 if job != self._dl_id:
@@ -710,6 +710,8 @@ class Api:
                     req = urllib.request.Request(u, headers={"User-Agent": WIKI_UA})
                     with urllib.request.urlopen(req, timeout=25) as r, open(tmp, "wb") as fh:
                         total = int(r.headers.get("Content-Length") or 0)
+                        if total > 450 * 1024 * 1024:                # a very long film: try a smaller copy instead
+                            raise ValueError("too large (%d MB)" % (total >> 20))
                         got, last = 0, 0
                         while True:
                             chunk = r.read(256 * 1024)
@@ -718,7 +720,7 @@ class Api:
                             if job != self._dl_id:
                                 raise InterruptedError
                             fh.write(chunk); got += len(chunk)
-                            if got > 300 * 1024 * 1024:
+                            if got > 450 * 1024 * 1024:
                                 raise ValueError("too large")
                             if time.time() - last > 0.3:
                                 last = time.time()

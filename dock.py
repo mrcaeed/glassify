@@ -145,7 +145,7 @@ def ghost_taskbar(on):
     ex = u32.GetWindowLongPtrW(h, -20)
     if on:
         u32.SetWindowLongPtrW(h, -20, ex | 0x80000)
-        u32.SetLayeredWindowAttributes(h, 0, 0, 2)
+        u32.SetLayeredWindowAttributes(h, 0, 1, 2)                # 1/255: invisible, but Windows still builds its buttons
         u32.ShowWindow(h, 8)                                      # SW_SHOWNA
     elif ex & 0x80000:
         u32.SetLayeredWindowAttributes(h, 0, 255, 2)
@@ -177,10 +177,10 @@ while ($true) {
         $best = @($tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c) | Where-Object { $_.Current.AutomationId -eq 'SystemTrayIcon' } | Sort-Object { $_.Current.BoundingRectangle.X }) | Select-Object -First 1
         if (-not $best) { Start-Sleep -Milliseconds 80 }
       }
-      if ($best) { ($best.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke(); [Console]::Out.WriteLine('ok') } else { [Console]::Out.WriteLine('no') }
+      if ($best) { ($best.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke(); [Console]::Out.WriteLine('ok') } else { $all = $tb.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition).Count; [Console]::Out.WriteLine('no ' + $all) }
       [Console]::Out.Flush(); continue
     }
-    for ($i = 0; $i -lt 15 -and -not $best; $i++) {
+    for ($i = 0; $i -lt 50 -and -not $best; $i++) {
       $btns = @($tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c) | Where-Object { "$($_.Current.AutomationId)".StartsWith('Appid:') })
       # the app's own name first (web apps share chrome.exe), then its program file
       if ($want) { $best = $btns | Where-Object { $n = $_.Current.Name; $n -eq $want -or $n.StartsWith($want + ' - ') } | Select-Object -First 1 }
@@ -200,13 +200,28 @@ while ($true) {
 _menu_helper = None
 
 
+def dlog(msg):
+    """A short diagnostics log (%LOCALAPPDATA%\\Glassify\\dock.log), kept under 200 KB."""
+    try:
+        p = os.path.join(DATA, "dock.log")
+        if os.path.exists(p) and os.path.getsize(p) > 200_000:
+            os.replace(p, p + ".old")
+        import time
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(time.strftime("%H:%M:%S ") + str(msg) + "\n")
+    except Exception:
+        pass
+
+
 def native_menu_helper():
     """One PowerShell kept waiting in the background (started once), so a right-click opens the menu at once."""
     global _menu_helper
     if _menu_helper is None or _menu_helper.poll() is not None:
+        err = open(os.path.join(DATA, "dock-helper.log"), "a", encoding="utf-8", errors="replace")
         _menu_helper = subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", NATIVE_MENU],
-                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, text=True, bufsize=1,
                                         creationflags=CREATE_NO_WINDOW)
+        dlog("helper started pid %s" % _menu_helper.pid)
     return _menu_helper
 
 # the touch keyboard button of the Windows tray (2nd tray button on Windows 11); falls back to the On-Screen Keyboard
@@ -878,6 +893,18 @@ def main():
             except Exception:
                 continue
             u32.GetCursorPos(ctypes.byref(pt))
+            cmdf = os.path.join(DATA, "dock.cmd")              # test hook: "peek" or "menu:<name>|<exe>"
+            if os.path.exists(cmdf):
+                try:
+                    with open(cmdf, encoding="utf-8") as fh:
+                        cmd = fh.read().strip()
+                    os.remove(cmdf)
+                    if cmd == "peek":
+                        api._peek = True
+                    elif cmd.startswith("menu:"):
+                        api._native = tuple((cmd[5:] + "|").split("|")[:2])
+                except Exception as e:
+                    dlog("cmd: %s" % e)
             # 1) clock clicked: show the Windows taskbar until the mouse has left it for a moment
             if api._peek:
                 api._peek, peek_until = False, now + 10
@@ -886,7 +913,8 @@ def main():
                 try:
                     hp = native_menu_helper()
                     hp.stdin.write("%d|__tray__|\n" % tb); hp.stdin.flush()
-                    if hp.stdout.readline().strip() != "ok":
+                    ans = hp.stdout.readline().strip(); dlog("tray -> %r" % ans)
+                    if ans != "ok":
                         raise RuntimeError("tray button not found")
                 except Exception as e:
                     print("tray:", e)
@@ -900,8 +928,10 @@ def main():
                     hp = native_menu_helper()
                     hp.stdin.write("%d|%s|%s\n" % (tb, name.replace("|", " "), exe.replace("|", " ")))
                     hp.stdin.flush()
-                    r = 0 if hp.stdout.readline().strip() == "ok" else 1
-                except Exception:
+                    ans = hp.stdout.readline().strip(); dlog("menu %r %r -> %r" % (name, exe, ans))
+                    r = 0 if ans == "ok" else 1
+                except Exception as e:
+                    dlog("menu error: %s" % e)
                     r = 1
                 if r == 0:
                     peek_until = time.time() + 12            # keep the (invisible) taskbar while the menu is open
