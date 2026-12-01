@@ -245,9 +245,21 @@ def show_taskbar(show):
         _TB.update(list=taskbars(), at=time.time())
     if show:
         ghost_taskbar(False)
+        for h in _TB["list"]:
+            if not u32.IsWindowVisible(h):
+                u32.ShowWindow(h, 5)                  # SW_SHOW
+        return
+    # while the dock runs, the main Windows taskbar stays present but invisible and click-through ("ghost"): Windows
+    # keeps its buttons ready, so the hidden-icons button and the apps' own right-click menus answer at once.
+    # Taskbars on other screens are simply hidden.
+    main = u32.FindWindowW("Shell_TrayWnd", None)
     for h in _TB["list"]:
-        if bool(u32.IsWindowVisible(h)) != bool(show):
-            u32.ShowWindow(h, 5 if show else 0)       # SW_SHOW / SW_HIDE
+        if h == main:
+            ex = u32.GetWindowLongPtrW(h, -20)
+            if (ex & 0x80020) != 0x80020 or not u32.IsWindowVisible(h):
+                ghost_taskbar(True)
+        elif u32.IsWindowVisible(h):
+            u32.ShowWindow(h, 0)                      # SW_HIDE
 
 
 # ------------------------------------------------------------------ open windows
@@ -910,6 +922,7 @@ def main():
                 api._peek, peek_until = False, now + 10
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
+                u32.SetForegroundWindow(tb)                  # slides the (auto-hide, invisible) taskbar in: Windows builds its buttons
                 try:
                     hp = native_menu_helper()
                     hp.stdin.write("%d|__tray__|\n" % tb); hp.stdin.flush()
@@ -924,6 +937,7 @@ def main():
                 name, exe = api._native
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
+                u32.SetForegroundWindow(tb)                  # slides the (auto-hide, invisible) taskbar in: Windows builds its buttons
                 try:
                     hp = native_menu_helper()
                     hp.stdin.write("%d|%s|%s\n" % (tb, name.replace("|", " "), exe.replace("|", " ")))
@@ -936,20 +950,19 @@ def main():
                 if r == 0:
                     peek_until = time.time() + 12            # keep the (invisible) taskbar while the menu is open
                 else:
-                    ghost_taskbar(False)
                     api._native_failed = True
                 api._native = None
             if getattr(api, "_kbd", False):
                 api._kbd, peek_until = False, now + 4
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
+                u32.SetForegroundWindow(tb)                  # slides the (auto-hide, invisible) taskbar in: Windows builds its buttons
                 subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", OPEN_KEYBOARD % tb],
                                  creationflags=CREATE_NO_WINDOW)
             if peek_until:
                 if now < peek_until:
                     continue
                 peek_until = 0
-                ghost_taskbar(False)
             show_taskbar(False)
             # 2) how the dock shares the bottom of the screen:
             #    "smart"  (default) programs use the whole screen; the dock slides away only while a window covers it
