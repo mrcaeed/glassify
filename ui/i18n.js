@@ -9,6 +9,7 @@ const LOCALES = { en: 'en-GB', fa: 'fa-IR', tr: 'tr-TR', ar: 'ar', az: 'az-Latn-
 
 const I18N = {
 tr: {
+  'tb.hide': 'Bir pencere görev çubuğunun üstündeyken', 'tb.hSmart': 'Akıllı gizle', 'tb.hAlways': 'Hep gizle', 'tb.hNever': 'Yer ayır',
   'st.instant': 'Bu sayfadaki her seçim tıkladığın anda uygulanır.',
   'dn.btn': 'Bağış yap', 'dn.title': 'Glassify\'ı destekle', 'dn.lead': 'Glassify ücretsizdir. Beğendiysen her miktar yardımcı olur (1 dolardan). Göndereceğin coin\'i ve ağı seç.', 'dn.warn': 'Bu adrese yalnızca {net} ağında {coin} gönder. Başka coin ya da ağ sonsuza dek kaybolur.', 'dn.copy': 'Adresi kopyala', 'dn.copied': 'Kopyalandı ✓',
   'bg.c.beaches': 'Plajlar', 'bg.c.waterfalls': 'Şelaleler',
@@ -42,6 +43,7 @@ tr: {
   'st.uac': 'Windows izin isteyecek: Evet\'i seç.',
 },
 ar: {
+  'tb.hide': 'عندما تكون نافذة فوق شريط المهام', 'tb.hSmart': 'إخفاء ذكي', 'tb.hAlways': 'إخفاء دائمًا', 'tb.hNever': 'احجز مكانًا',
   'st.instant': 'كل اختيار في هذه الصفحة يُطبَّق فور النقر عليه.',
   'dn.btn': 'تبرّع', 'dn.title': 'ادعم Glassify', 'dn.lead': 'Glassify مجاني. إن أعجبك فأي مبلغ يساعد (من 1 دولار). اختر العملة والشبكة التي سترسل منها.', 'dn.warn': 'أرسل {coin} فقط على شبكة {net} إلى هذا العنوان. أي عملة أو شبكة أخرى ستضيع إلى الأبد.', 'dn.copy': 'نسخ العنوان', 'dn.copied': 'تم النسخ ✓',
   'bg.c.beaches': 'شواطئ', 'bg.c.waterfalls': 'شلالات',
@@ -75,6 +77,7 @@ ar: {
   'st.uac': 'سيطلب ويندوز الإذن: اختر نعم.',
 },
 az: {
+  'tb.hide': 'Pəncərə tapşırıq panelinin üstündə olanda', 'tb.hSmart': 'Ağıllı gizlət', 'tb.hAlways': 'Həmişə gizlət', 'tb.hNever': 'Yer saxla',
   'st.instant': 'Bu səhifədəki hər seçim klik etdiyin anda tətbiq olunur.',
   'dn.btn': 'İanə et', 'dn.title': 'Glassify-a dəstək ol', 'dn.lead': 'Glassify pulsuzdur. Xoşuna gəldisə, istənilən məbləğ kömək edir (1 dollardan). Göndərəcəyin koini və şəbəkəni seç.', 'dn.warn': 'Bu ünvana yalnız {net} şəbəkəsində {coin} göndər. Başqa koin və ya şəbəkə həmişəlik itəcək.', 'dn.copy': 'Ünvanı kopyala', 'dn.copied': 'Kopyalandı ✓',
   'bg.c.beaches': 'Çimərliklər', 'bg.c.waterfalls': 'Şəlalələr',
@@ -108,6 +111,7 @@ az: {
   'st.uac': 'Windows icazə istəyəcək: Bəli seç.',
 },
 es: {
+  'tb.hide': 'Cuando una ventana tapa la barra', 'tb.hSmart': 'Ocultar inteligente', 'tb.hAlways': 'Ocultar siempre', 'tb.hNever': 'Reservar espacio',
   'st.instant': 'Todo lo de esta página se aplica en cuanto haces clic.',
   'dn.btn': 'Donar', 'dn.title': 'Apoya Glassify', 'dn.lead': 'Glassify es gratis. Si te gusta, cualquier cantidad ayuda (desde 1 $). Elige la moneda y la red desde la que envías.', 'dn.warn': 'Envía solo {coin} en la red {net} a esta dirección. Otras monedas o redes se perderán para siempre.', 'dn.copy': 'Copiar dirección', 'dn.copied': 'Copiado ✓',
   'bg.c.beaches': 'Playas', 'bg.c.waterfalls': 'Cascadas',
@@ -141,6 +145,7 @@ es: {
   'st.uac': 'Windows pedirá permiso: elige Sí.',
 },
 it: {
+  'tb.hide': 'Quando una finestra copre la barra', 'tb.hSmart': 'Nascondi smart', 'tb.hAlways': 'Nascondi sempre', 'tb.hNever': 'Riserva spazio',
   'st.instant': 'Tutto in questa pagina si applica appena fai clic.',
   'dn.btn': 'Dona', 'dn.title': 'Sostieni Glassify', 'dn.lead': 'Glassify è gratuito. Se ti piace, qualsiasi importo aiuta (da 1 $). Scegli la moneta e la rete da cui invii.', 'dn.warn': 'Invia solo {coin} sulla rete {net} a questo indirizzo. Altre monete o reti andranno perse per sempre.', 'dn.copy': 'Copia indirizzo', 'dn.copied': 'Copiato ✓',
   'bg.c.beaches': 'Spiagge', 'bg.c.waterfalls': 'Cascate',
@@ -174,6 +179,7 @@ it: {
   'st.uac': 'Windows chiederà il permesso: scegli Sì.',
 },
 pt: {
+  'tb.hide': 'Quando uma janela cobre a barra', 'tb.hSmart': 'Ocultar inteligente', 'tb.hAlways': 'Sempre ocultar', 'tb.hNever': 'Reservar espaço',
   'st.instant': 'Tudo nesta página é aplicado assim que você clica.',
   'dn.btn': 'Doar', 'dn.title': 'Apoie o Glassify', 'dn.lead': 'O Glassify é gratuito. Se você gosta, qualquer valor ajuda (a partir de US$ 1). Escolha a moeda e a rede de onde vai enviar.', 'dn.warn': 'Envie apenas {coin} na rede {net} para este endereço. Outras moedas ou redes serão perdidas para sempre.', 'dn.copy': 'Copiar endereço', 'dn.copied': 'Copiado ✓',
   'bg.c.beaches': 'Praias', 'bg.c.waterfalls': 'Cachoeiras',
@@ -207,6 +213,7 @@ pt: {
   'st.uac': 'O Windows vai pedir permissão: escolha Sim.',
 },
 de: {
+  'tb.hide': 'Wenn ein Fenster über der Taskleiste liegt', 'tb.hSmart': 'Intelligent ausblenden', 'tb.hAlways': 'Immer ausblenden', 'tb.hNever': 'Platz freihalten',
   'st.instant': 'Alles auf dieser Seite wirkt sofort beim Klicken.',
   'dn.btn': 'Spenden', 'dn.title': 'Glassify unterstützen', 'dn.lead': 'Glassify ist kostenlos. Wenn es dir gefällt, hilft jeder Betrag (ab 1 $). Wähle die Coin und das Netzwerk, von dem du sendest.', 'dn.warn': 'Sende nur {coin} im {net}-Netzwerk an diese Adresse. Andere Coins oder Netzwerke gehen für immer verloren.', 'dn.copy': 'Adresse kopieren', 'dn.copied': 'Kopiert ✓',
   'bg.c.beaches': 'Strände', 'bg.c.waterfalls': 'Wasserfälle',
@@ -240,6 +247,7 @@ de: {
   'st.uac': 'Windows fragt nach Erlaubnis: Wähle Ja.',
 },
 fr: {
+  'tb.hide': 'Quand une fenêtre couvre la barre', 'tb.hSmart': 'Masquage intelligent', 'tb.hAlways': 'Toujours masquer', 'tb.hNever': 'Réserver la place',
   'st.instant': 'Tout sur cette page s\'applique dès que vous cliquez.',
   'dn.btn': 'Faire un don', 'dn.title': 'Soutenir Glassify', 'dn.lead': 'Glassify est gratuit. Si vous l\'aimez, tout montant aide (dès 1 $). Choisissez la crypto et le réseau d\'envoi.', 'dn.warn': 'Envoyez uniquement des {coin} sur le réseau {net} à cette adresse. Toute autre crypto ou réseau sera perdu pour toujours.', 'dn.copy': 'Copier l\'adresse', 'dn.copied': 'Copié ✓',
   'bg.c.beaches': 'Plages', 'bg.c.waterfalls': 'Cascades',

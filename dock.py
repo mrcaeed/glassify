@@ -77,6 +77,25 @@ def appbar(hwnd, reserve):
     _appbar["h"] = reserve
 
 
+_IGNORE = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Windows.UI.Core.CoreWindow", "NotifyIconOverflowWindow",
+           "TopLevelWindowForOverflowXamlIsland", "XamlExplorerHostIslandWindow", "#32768"}
+
+
+def dock_covered(own, left, right, top):
+    """True when the active window reaches down over the dock (a maximised or tall window)."""
+    fg = u32.GetForegroundWindow()
+    if not fg or fg == own:
+        return False
+    c = ctypes.create_unicode_buffer(64)
+    u32.GetClassNameW(fg, c, 64)
+    if c.value in _IGNORE or u32.IsIconic(fg) or not u32.IsWindowVisible(fg):
+        return False
+    r = wt.RECT()
+    if dwm.DwmGetWindowAttribute(fg, 9, ctypes.byref(r), ctypes.sizeof(r)) != 0:   # DWMWA_EXTENDED_FRAME_BOUNDS (no shadow)
+        u32.GetWindowRect(fg, ctypes.byref(r))
+    return r.bottom > top + 2 and r.right > left and r.left < right
+
+
 def taskbars():
     """The Windows taskbar on every screen."""
     found = []
@@ -419,7 +438,8 @@ class DockApi:
         s = load_settings()
         return {"style": s.get("dockStyle", "clear"), "opacity": s.get("dockOpacity", 35), "size": s.get("dockSize", 40),
                 "lang": s.get("lang", "en"), "accent": s.get("accent", "#6E73FF"), "blur": bool(s.get("dockBlur", False)),
-                "compact": bool(s.get("dockCompact", False)), "autohide": bool(s.get("dockAutoHide", False))}
+                "compact": bool(s.get("dockCompact", False)), "autohide": bool(s.get("dockAutoHide", False)),
+                "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart")}
 
     def peek(self):
         """Clock clicked: hand the bottom of the screen to the Windows taskbar for a moment (tray icons, Wi-Fi, sound)."""
@@ -731,32 +751,36 @@ def main():
                 peek_until = 0
                 ghost_taskbar(False)
             show_taskbar(False)
-            # 2) without auto-hide the dock keeps its own strip of the screen, so it never covers a program
-            # the reserved strip depends only on icon size / compact, never on the design, so switching designs
-            # does not make Windows re-arrange every maximised window (that was the "freeze" when changing design)
-            x, y, w, hh = api._rect
-            if not cfg.get("autohide"):
-                k = u32.GetDpiForWindow(h) / 96.0 if hasattr(u32, "GetDpiForWindow") else 1.0
+            # 2) how the dock shares the bottom of the screen:
+            #    "smart"  (default) programs use the whole screen; the dock slides away only while a window covers it
+            #    "always" slides away whenever the mouse leaves it
+            #    "never"  keeps its own strip, like the Windows taskbar (maximised windows stop above it)
+            mode = cfg.get("hide", "smart")
+            k = u32.GetDpiForWindow(h) / 96.0 if hasattr(u32, "GetDpiForWindow") else 1.0
+            if mode == "never":
                 size = int(cfg.get("size", 40))
                 appbar(h, int((size + (22 if cfg.get("compact") else 34)) * k))
             else:
                 appbar(h, 0)
-            # 3) auto-hide: slide away, come back when the mouse touches the bottom edge
-            if cfg.get("autohide"):
-                x, y, w, hh = api._rect
-                over = pt.y >= sh - 2 or (not hidden and pt.y >= sh - height + y and x <= pt.x <= x + w)
-                if over and hidden:
+            if mode == "never":
+                if hidden:
                     slide(h, False); hidden = False
-                elif not over and not hidden:
-                    if not getattr(api, "_away", 0):
-                        api._away = now
-                    elif now - api._away > 0.8:
-                        slide(h, True); hidden = True; api._away = 0
-                if over:
-                    api._away = 0
-            elif hidden:
-                slide(h, False); hidden = False
-
+                continue
+            x, y, w, hh = api._rect
+            top = sh - height + y + 64 * k                     # the dock's own top edge on the screen
+            at_edge = pt.y >= sh - 2
+            on_dock = not hidden and pt.y >= top - 8 and x <= pt.x <= x + w
+            covered = mode == "always" or dock_covered(h, x, x + w, top)
+            want = at_edge or on_dock or not covered
+            if want and hidden:
+                slide(h, False); hidden = False; api._away = 0
+            elif not want and not hidden:
+                if not getattr(api, "_away", 0):
+                    api._away = now
+                elif now - api._away > (0.8 if mode == "always" else 0.35):
+                    slide(h, True); hidden = True; api._away = 0
+            if want:
+                api._away = 0
     def slide(h, away):
         import time
         sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
