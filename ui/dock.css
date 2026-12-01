@@ -402,7 +402,7 @@ body.pedestal .item.active::before { background: linear-gradient(color-mix(in sr
 body.constellation .item.active img { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px rgba(160,210,255,.9)); }
 
 /* the preview cards inside Glassify: no live tray, keep them small */
-body.demo .tray .tb:not(.clock) { display: none; }
+body.demo #lang { display: none; }
 
 /* preview cards: stand still until the mouse is on them (dozens of cards would otherwise animate at once) */
 body.demo:not(.play) *, body.demo:not(.play) *::before, body.demo:not(.play) *::after { animation-play-state: paused !important; }
@@ -413,3 +413,53 @@ body.demo:not(.play) *, body.demo:not(.play) *::before, body.demo:not(.play) *::
 .tb svg.kb path { stroke-width: 2.2; }
 #kbd:hover svg.kb rect { fill: rgba(255,255,255,.3); }
 #kbd:hover svg.kb path { stroke: #bfe8ff; filter: drop-shadow(0 0 3px #7fd4ff); }
+
+/* ===================== tray buttons wear the design too ===================== */
+.tb { border-radius: var(--tb-r, 10px); background: var(--tb-bg, transparent); box-shadow: var(--tb-sh, none); }
+.tb svg { stroke: var(--tb-ic, #fff); filter: var(--tb-f, drop-shadow(0 1px 2px rgba(0,0,0,.5))); }
+.tb svg circle { fill: var(--tb-ic, #fff); }
+.tb.lang, .clock.tb { color: var(--tb-ic, #fff); }
+.tb:hover { background: var(--tb-hbg, rgba(255,255,255,.16)); box-shadow: var(--tb-hsh, inset 0 0 0 1px rgba(255,255,255,.25)); }
+.tb:hover svg { filter: var(--tb-hf, drop-shadow(0 0 4px rgba(255,255,255,.7))); }
+
+/* round glass bubbles: bubbles, orbit, rings, curves, glow, pedestal, constellation */
+body.bubbles, body.orbit, body.rings, body.arc, body.smile, body.wavy, body.vee, body.peak, body.stairs, body.zigzag, body.ripple, body.hill, body.sway,
+body.glow, body.pedestal, body.constellation, body.floating {
+  --tb-r: 999px; --tb-bg: radial-gradient(circle at 35% 28%, rgba(255,255,255,.45), rgba(255,255,255,.08) 60%);
+  --tb-sh: inset 0 0 0 1px rgba(255,255,255,.45), 0 4px 10px rgba(0,0,0,.25); --tb-hbg: radial-gradient(circle at 35% 28%, rgba(255,255,255,.7), rgba(255,255,255,.18) 60%); }
+body.bubbles .tray .tb:not(.clock), body.orbit .tray .tb:not(.clock), body.rings .tray .tb:not(.clock) { min-width: calc(var(--size) * .8); justify-content: center; }
+body.rings { --tb-bg: transparent; --tb-sh: inset 0 0 0 1.5px rgba(255,255,255,.45); --tb-hsh: inset 0 0 0 1.5px var(--accent2), 0 0 10px var(--accent2); }
+/* neon family: glowing outlines in the accent colour */
+body.neon, body.cyber, body.rgb, body.led, body.pulse, body.halo {
+  --tb-ic: var(--accent2); --tb-f: drop-shadow(0 0 3px var(--accent2)) drop-shadow(0 0 8px color-mix(in srgb, var(--accent2) 60%, transparent));
+  --tb-hbg: color-mix(in srgb, var(--accent2) 18%, transparent); --tb-hsh: inset 0 0 0 1px var(--accent2), 0 0 12px var(--accent2); --tb-hf: drop-shadow(0 0 6px var(--accent2)); }
+body.cyber { --tb-ic: #ff2bd6; --tb-f: drop-shadow(0 0 4px #ff2bd6) drop-shadow(2px 2px 0 #00f0ff); --tb-r: 2px; }
+body.rgb .tray .tb:hover svg { animation: hue 2s linear infinite; }
+@keyframes hue { to { filter: hue-rotate(360deg) drop-shadow(0 0 6px #fff); } }
+/* warm lights: lamp, lantern, stage, spotlight, sunset */
+body.lamp, body.lantern, body.stage, body.spotlight, body.sunset {
+  --tb-ic: #ffe3a8; --tb-f: drop-shadow(0 0 4px rgba(255,190,90,.9)); --tb-hbg: radial-gradient(ellipse at 50% 100%, rgba(255,200,110,.45), transparent 70%); --tb-hsh: none;
+  --tb-hf: drop-shadow(0 0 8px rgba(255,200,110,1)); }
+body.lamp .tray .tb::after, body.lantern .tray .tb::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: -3px; height: 3px; border-radius: 50%;
+  background: radial-gradient(#fff6d0, #ffbf47 50%, transparent 75%); box-shadow: 0 0 8px 2px rgba(255,190,70,.6); }
+.tb { position: relative; }
+/* colourful glass: aurora, prism, holo, galaxy, underglow */
+body.aurora, body.prism, body.holo, body.galaxy, body.underglow {
+  --tb-ic: #e8f3ff; --tb-f: drop-shadow(0 0 4px rgba(150,170,255,.9)) drop-shadow(0 0 8px rgba(240,120,220,.5));
+  --tb-hbg: linear-gradient(120deg, rgba(110,115,255,.35), rgba(110,220,255,.35), rgba(240,120,220,.35)); --tb-hsh: inset 0 0 0 1px rgba(255,255,255,.4); }
+body.prism .tray .tb:hover { box-shadow: 0 0 0 1.5px transparent, inset 0 0 0 1.5px rgba(255,255,255,.6), 0 0 12px rgba(255,120,200,.5); }
+/* glass tiles: crystal, clear, frosted, liquid, ice, aqua, tube, smoke, mirror */
+body.crystal, body.clear, body.frosted, body.liquid, body.ice, body.aqua, body.tube, body.smoke, body.mirror {
+  --tb-bg: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.04)); --tb-sh: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.18);
+  --tb-hbg: linear-gradient(rgba(255,255,255,.32), rgba(255,255,255,.1)); }
+body.ice, body.aqua { --tb-ic: #dff4ff; --tb-f: drop-shadow(0 0 4px rgba(130,200,255,.9)); --tb-r: 12px; }
+body.liquid, body.tube { --tb-r: 999px; }
+body.smoke { --tb-bg: rgba(0,0,0,.25); }
+/* 3D: tilt, cube, coverflow, shelf: little raised keys */
+body.tilt3d, body.cube, body.coverflow, body.shelf, body.pebbles, body.capsule {
+  --tb-r: 9px; --tb-bg: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,.06)); --tb-sh: 0 3px 0 rgba(255,255,255,.18), 0 5px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
+  --tb-hsh: 0 1px 0 rgba(255,255,255,.18), 0 2px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6); }
+body.tilt3d .tray .tb:active, body.cube .tray .tb:active { transform: translateY(2px); }
+/* quiet: minimal, island, split, fullbar, drawer, wave */
+body.island { --tb-ic: #fff; --tb-r: 999px; --tb-hbg: rgba(255,255,255,.12); }
+body.minimal { --tb-f: none; --tb-r: 6px; }
