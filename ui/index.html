@@ -34,7 +34,8 @@
       <a data-page="settings"><i>&#xE713;</i><span data-i18n="nav.settings">Settings</span></a>
       <a data-page="about"><i>&#xE946;</i><span data-i18n="nav.about">About</span></a>
       <div class="nav-foot">
-        <div class="sys" id="sysInfo"></div>
+        <button class="donate" id="donateBtn"><span>&#x2665;</span> <b data-i18n="dn.btn">Donate</b></button>
+      <div class="sys" id="sysInfo"></div>
       </div>
     </nav>
 
@@ -200,7 +201,22 @@
     <button class="btn primary" id="applyBtn"><span data-i18n="apply">Apply glass</span></button>
   </footer>
 </div>
-<script src="i18n.js"></script>
+  <!-- donate -->
+  <div class="modal" id="donate" hidden>
+    <div class="mbox">
+      <div class="mhead"><button class="back" id="dnBack" hidden>&#x2190;</button><h2 data-i18n="dn.title">Support Glassify</h2><button class="x" id="dnClose">&#x2715;</button></div>
+      <div id="dnList">
+        <p class="muted" data-i18n="dn.lead">Glassify is free. If you like it, any amount helps (from $1). Pick the coin and network you send from.</p>
+        <div class="coins" id="dnCoins"></div>
+      </div>
+      <div id="dnOne" hidden>
+        <div class="warn" id="dnWarn"></div>
+        <div class="qr"><img id="dnQr" alt="QR"></div>
+        <div class="addr" id="dnAddr"></div>
+        <button class="btn" id="dnCopy" data-i18n="dn.copy">Copy address</button>
+      </div>
+    </div>
+  </div><script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -280,3 +280,23 @@ select.langsel.big { padding: 8px 30px 8px 12px; border-radius: 10px; border: 1p
 .seg.wrap { flex-wrap: wrap; }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
 .small { font-size: 11.5px; }
+
+/* donate */
+.donate { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; cursor: pointer; color: #fff;
+  border: 1px solid rgba(255,140,190,.45); background: linear-gradient(135deg, rgba(255,90,160,.28), rgba(140,110,255,.22)); font: inherit; transition: transform .15s, box-shadow .2s; }
+.donate span { color: #ff7ab8; font-size: 15px; }
+.donate:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,90,160,.3); }
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(5,6,15,.55); backdrop-filter: blur(6px); }
+.modal[hidden] { display: none; }
+.mbox { width: min(460px, 92vw); max-height: 88vh; overflow: auto; padding: 18px 20px 20px; border-radius: 20px; background: var(--panel, rgba(30,32,50,.92)); border: 1px solid var(--stroke); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.mhead { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.mhead h2 { flex: 1; margin: 0; font-size: 18px; }
+.mhead button { border: 0; background: rgba(255,255,255,.08); color: inherit; width: 30px; height: 30px; border-radius: 9px; cursor: pointer; font-size: 15px; }
+.coins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.coins button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--stroke); background: var(--glass); color: inherit; cursor: pointer; font: inherit; text-align: start; }
+.coins button:hover { border-color: var(--accent2); }
+.coins b { font-size: 14px; } .coins small { color: var(--muted); font-size: 11.5px; }
+.warn { margin: 8px 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,170,60,.14); border: 1px solid rgba(255,170,60,.4); font-size: 12.5px; }
+.qr { display: grid; place-items: center; } .qr img { width: 220px; height: 220px; border-radius: 16px; image-rendering: pixelated; }
+.addr { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); font: 13px Consolas, monospace; word-break: break-all; text-align: center; user-select: all; }
+#dnCopy { width: 100%; }

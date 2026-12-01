@@ -456,6 +456,13 @@ class Api:
                 "beaches": "Category:Featured_pictures_of_beaches", "waterfalls": "Category:Featured_pictures_of_waterfalls"}
     ANIMATED = ["aurora", "liquid", "bubbles", "ocean", "rain", "starfield", "particles"]
 
+    def copy_text(self, text):
+        """Clipboard fallback for the donate addresses (plain ASCII)."""
+        if not all(32 < ord(c) < 127 for c in text):
+            return False
+        subprocess.run(["clip"], input=text.encode("ascii"), creationflags=CREATE_NO_WINDOW)
+        return True
+
     def get_catalog(self):
         """New designs and photo categories published after this version (see catalog.py)."""
         try:

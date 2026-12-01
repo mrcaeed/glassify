@@ -37,7 +37,7 @@ const T = {
     'look.material': 'نوع شیشه', 'look.materialHint': 'کریستال شفاف پشتش کاملاً دیده می‌شود؛ مات، شیری و نرم است.', 'look.clear': 'کریستال شفاف', 'look.frosted': 'مات',
     'f.wallpaper': 'والپیپر شیشه‌ای', 'f.wallpaperHint': 'یک والپیپر شفق‌گون با تکه‌های شیشهٔ شناور، به رنگ تم تو. والپیپر فعلی‌ات با «بازگردانی» برمی‌گردد.',
     'nav.settings': 'تنظیمات', 'ab.powered': 'قدرت گرفته از', 'ab.dev': 'سازنده', 'tb.title': 'تسک‌بار شیشه‌ای', 'tb.lead': 'تسک‌بار مخصوص Glassify: برنامه‌های پین‌شده و پنجره‌های باز روی شیشهٔ واقعاً شفاف. تا وقتی روشنه تسک‌بار ویندوز مخفی می‌شه و با خاموش کردنش برمی‌گرده.',
-    'tb.pick': 'روی هر طرح بزنی همون لحظه روی تسک‌بارت میاد. برای برگشت به تسک‌بار معمولی، «تسک‌بار ویندوز» رو بزن. برای آیکون‌های کنار ساعت ویندوز، روی ساعتِ تسک‌بار Glassify بزن.', 'tb.autohide': 'مخفی‌شدن خودکار (با بردن موس به پایین صفحه برمی‌گرده)', 'tb.compact': 'جمع‌وجور (کوچک‌تر و فشرده‌تر)', 'f.thumbs': 'آیکون شیشه‌ای برای عکس، موزیک و ویدیو', 'f.thumbsHint': 'عکس‌ها، آهنگ‌ها و ویدیوها به‌جای عکس یا کاور خودشان یک آیکون شیشه‌ای نشان می‌دهند تا دسکتاپ مرتب بماند. با «برگرداندن» عکس‌ها برمی‌گردند.', 'f.short.thumbs': 'عکس و موزیک', 'nav.bg': 'بک‌گراند', 'bg.title': 'بک‌گراند', 'bg.lead': 'صحنه‌های شیشه‌ای متحرک و عکس‌های فوق‌العاده برای دسکتاپ. روی هر کدام بزنی همان لحظه روی دسکتاپت می‌آید.', 'bg.own': 'عکس یا ویدیوی خودت', 'bg.ownHint': 'هر عکس، گیف یا ویدیویی که دوست داری (بازی، فیلم، عکس خودت). ویدیوها پشت آیکون‌ها پخش می‌شوند و موقع بازی متوقف می‌شوند.', 'bg.ownBtn': 'انتخاب فایل…', 'bg.back': 'والپیپر قبلی‌ام', 'bg.animated': 'متحرک', 'bg.animHint': 'زنده و سبک پشت آیکون‌ها کشیده می‌شوند و وقتی بازی یا ویدیوی تمام‌صفحه باز است خودشان متوقف می‌شوند.', 'bg.photos': 'عکس‌ها', 'bg.more': 'بیشتر', 'bg.credit': 'عکس‌ها: عکس‌های برگزیده Wikimedia Commons با مجوز آزاد. نام عکاس و مجوز با بردن موس روی عکس دیده می‌شود.', 'bg.offline': 'الان به سرور عکس‌ها وصل نشد. اینترنت را چک کن و دوباره امتحان کن.', 'bg.c.nature': 'طبیعت', 'bg.c.mountains': 'کوهستان', 'bg.c.sea': 'دریا', 'bg.c.flowers': 'گل', 'bg.c.plants': 'گیاه', 'bg.c.animals': 'حیوانات', 'bg.c.cities': 'شهرها', 'bg.c.space': 'فضا', 'bg.c.beaches': 'ساحل', 'bg.c.waterfalls': 'آبشار', 'look.win': 'File Explorer و منوهای شیشه‌ای', 'look.winHint': 'پنجره‌های File Explorer و منوی راست‌کلیک شفاف می‌شوند. چیزی نصب نمی‌شود و به خود Explorer دست نمی‌زنیم: خاموشش کنی همه پنجره‌ها عادی می‌شوند.', 'look.winExp': 'File Explorer', 'look.winMenu': 'منوی راست‌کلیک', 'look.off': 'خاموش', 'tb.round': 'آیکون‌های دایره‌ای', 'tb.off': 'تسک‌بار ویندوز', 'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'تار کردن پشت (مات)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
+    'tb.pick': 'روی هر طرح بزنی همون لحظه روی تسک‌بارت میاد. برای برگشت به تسک‌بار معمولی، «تسک‌بار ویندوز» رو بزن. برای آیکون‌های کنار ساعت ویندوز، روی ساعتِ تسک‌بار Glassify بزن.', 'tb.autohide': 'مخفی‌شدن خودکار (با بردن موس به پایین صفحه برمی‌گرده)', 'tb.compact': 'جمع‌وجور (کوچک‌تر و فشرده‌تر)', 'f.thumbs': 'آیکون شیشه‌ای برای عکس، موزیک و ویدیو', 'f.thumbsHint': 'عکس‌ها، آهنگ‌ها و ویدیوها به‌جای عکس یا کاور خودشان یک آیکون شیشه‌ای نشان می‌دهند تا دسکتاپ مرتب بماند. با «برگرداندن» عکس‌ها برمی‌گردند.', 'f.short.thumbs': 'عکس و موزیک', 'dn.btn': 'حمایت مالی', 'dn.title': 'حمایت از Glassify', 'dn.lead': 'Glassify رایگان است. اگر دوستش داری، هر مبلغی کمک است (از ۱ دلار). ارز و شبکه‌ای را که از آن می‌فرستی انتخاب کن.', 'dn.warn': 'فقط {coin} را روی شبکه {net} به این آدرس بفرست. ارز یا شبکه دیگر برای همیشه از دست می‌رود.', 'dn.copy': 'کپی آدرس', 'dn.copied': 'کپی شد ✓', 'nav.bg': 'بک‌گراند', 'bg.title': 'بک‌گراند', 'bg.lead': 'صحنه‌های شیشه‌ای متحرک و عکس‌های فوق‌العاده برای دسکتاپ. روی هر کدام بزنی همان لحظه روی دسکتاپت می‌آید.', 'bg.own': 'عکس یا ویدیوی خودت', 'bg.ownHint': 'هر عکس، گیف یا ویدیویی که دوست داری (بازی، فیلم، عکس خودت). ویدیوها پشت آیکون‌ها پخش می‌شوند و موقع بازی متوقف می‌شوند.', 'bg.ownBtn': 'انتخاب فایل…', 'bg.back': 'والپیپر قبلی‌ام', 'bg.animated': 'متحرک', 'bg.animHint': 'زنده و سبک پشت آیکون‌ها کشیده می‌شوند و وقتی بازی یا ویدیوی تمام‌صفحه باز است خودشان متوقف می‌شوند.', 'bg.photos': 'عکس‌ها', 'bg.more': 'بیشتر', 'bg.credit': 'عکس‌ها: عکس‌های برگزیده Wikimedia Commons با مجوز آزاد. نام عکاس و مجوز با بردن موس روی عکس دیده می‌شود.', 'bg.offline': 'الان به سرور عکس‌ها وصل نشد. اینترنت را چک کن و دوباره امتحان کن.', 'bg.c.nature': 'طبیعت', 'bg.c.mountains': 'کوهستان', 'bg.c.sea': 'دریا', 'bg.c.flowers': 'گل', 'bg.c.plants': 'گیاه', 'bg.c.animals': 'حیوانات', 'bg.c.cities': 'شهرها', 'bg.c.space': 'فضا', 'bg.c.beaches': 'ساحل', 'bg.c.waterfalls': 'آبشار', 'look.win': 'File Explorer و منوهای شیشه‌ای', 'look.winHint': 'پنجره‌های File Explorer و منوی راست‌کلیک شفاف می‌شوند. چیزی نصب نمی‌شود و به خود Explorer دست نمی‌زنیم: خاموشش کنی همه پنجره‌ها عادی می‌شوند.', 'look.winExp': 'File Explorer', 'look.winMenu': 'منوی راست‌کلیک', 'look.off': 'خاموش', 'tb.round': 'آیکون‌های دایره‌ای', 'tb.off': 'تسک‌بار ویندوز', 'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'تار کردن پشت (مات)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
     'set.autostart': 'اجرا با ویندوز', 'set.autostartHint': 'موقع ورود به ویندوز آرام کنار ساعت باز می‌شود.', 'set.pause': 'توقف حالت خودکار',
     'set.updates': 'آپدیت خودکار', 'set.updatesHint': 'نسخه‌های جدید بی‌صدا در پس‌زمینه دانلود می‌شوند و وقتی آماده شد نوتیفیکیشن می‌گیری.',
     'set.version': 'نسخه', 'set.check': 'بررسی آپدیت', 'set.install': 'به‌روزرسانی', 'upd.latest': 'آخرین نسخه را داری.', 'upd.ready': 'نسخهٔ {v} آماده نصب است.',
@@ -49,7 +49,7 @@ const T = {
     'st.ready': 'Ready', 'st.done': 'Done! Windows is glass now.', 'st.restored': 'Everything is back.', 'st.fail': 'Something went wrong, see the log.',
     'st.admin': 'Run Glassify as administrator for the system parts.', apply: 'Apply glass', applying: 'Applying…',
     'f.short.theme': 'Colours', 'f.short.system': 'System icons', 'f.short.folders': 'Folders', 'f.short.filetypes': 'File types', 'f.short.shortcuts': 'Apps',
-    'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar', 'tb.off': 'Windows taskbar', 'bg.offline': 'Could not reach the photo server right now. Check the internet and try again.', 'bg.c.nature': 'Nature', 'bg.c.mountains': 'Mountains', 'bg.c.sea': 'Sea', 'bg.c.flowers': 'Flowers', 'bg.c.plants': 'Plants', 'bg.c.animals': 'Animals', 'bg.c.cities': 'Cities', 'bg.c.space': 'Space', 'bg.c.beaches': 'Beaches', 'bg.c.waterfalls': 'Waterfalls', 'f.short.thumbs': 'Photos & music',
+    'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar', 'tb.off': 'Windows taskbar', 'dn.warn': 'Send only {coin} on the {net} network to this address. Other coins or networks will be lost forever.', 'dn.copied': 'Copied ✓', 'bg.offline': 'Could not reach the photo server right now. Check the internet and try again.', 'bg.c.nature': 'Nature', 'bg.c.mountains': 'Mountains', 'bg.c.sea': 'Sea', 'bg.c.flowers': 'Flowers', 'bg.c.plants': 'Plants', 'bg.c.animals': 'Animals', 'bg.c.cities': 'Cities', 'bg.c.space': 'Space', 'bg.c.beaches': 'Beaches', 'bg.c.waterfalls': 'Waterfalls', 'f.short.thumbs': 'Photos & music',
     'apps.default': 'Default', 'apps.off': 'Keep original', 'style.crystal': 'Crystal', 'style.bubble': 'Bubble', 'style.liquid': 'Liquid', 'style.neon': 'Neon', 'style.lens': 'Lens', 'style.fade': 'Fade (no glass)',
     custom: 'Your colour', 'custom.wait': 'Building…', 'upd.latest': 'You have the latest version.', 'upd.ready': 'Version {v} is ready to install.',
     'upd.downloading': 'Downloading version {v}…', 'upd.offline': 'Could not reach the update server right now; it will try again later.', 'upd.checking': 'Checking…', 'f.short.wallpaper': 'Wallpaper', 'st.uac': 'Windows will ask for permission: choose Yes.',
@@ -302,6 +302,39 @@ async function loadPhotos() {
     if (ok) S.background = { kind: 'photo', value: b.dataset.url };
   }; });
   bgCont = r.cont; $('#bgMore').hidden = !bgCont;
+}// ------------------------------------------------------------------ donate
+// addresses checked against Saeed's wallet screenshots and their checksums (EIP-55, base58check, bech32, TON CRC16)
+const DONATE = [
+  ['USDT', 'TRC20 · Tron', 'TWrVfWKndQ7JhH5R61HiE9v3hjrrVfMRhc', 'trx', 'Tron (TRC20)'],
+  ['USDT', 'BEP20 · BNB Smart Chain', '0x924A270e2FE2931cC2328bd19c612f762a926c22', 'bnb', 'BNB Smart Chain (BEP20)'],
+  ['USDT', 'ERC20 · Ethereum', '0x924A270e2FE2931cC2328bd19c612f762a926c22', 'eth', 'Ethereum (ERC20)'],
+  ['USDT', 'TON', 'UQDC-BbXc3xmb4ZHSBobCKulJ0r2xyMooDUGU2qkYg6_I5qV', 'ton', 'TON'],
+  ['USDT', 'Solana', '8Zqm2pp5krBjMpAgZB3H6u6xeHXZkgTRjYdLqPBGHi6D', 'sol', 'Solana'],
+  ['TRX', 'Tron', 'TWrVfWKndQ7JhH5R61HiE9v3hjrrVfMRhc', 'trx', 'Tron (TRC20)'],
+  ['BNB', 'BNB Smart Chain', '0x924A270e2FE2931cC2328bd19c612f762a926c22', 'bnb', 'BNB Smart Chain (BEP20)'],
+  ['ETH', 'Ethereum', '0x924A270e2FE2931cC2328bd19c612f762a926c22', 'eth', 'Ethereum (ERC20)'],
+  ['TON', 'TON', 'UQDC-BbXc3xmb4ZHSBobCKulJ0r2xyMooDUGU2qkYg6_I5qV', 'ton', 'TON'],
+  ['SOL', 'Solana', '8Zqm2pp5krBjMpAgZB3H6u6xeHXZkgTRjYdLqPBGHi6D', 'sol', 'Solana'],
+  ['BTC', 'Bitcoin', 'bc1q30efkjxvtn9ck2ugwurfpgmfywzu7dacqpsugc', 'btc', 'Bitcoin'],
+];
+function bindDonate() {
+  const show = one => { $('#dnList').hidden = one; $('#dnOne').hidden = !one; $('#dnBack').hidden = !one; };
+  $('#dnCoins').innerHTML = DONATE.map((d, i) => `<button data-i="${i}"><b>${d[0]}</b><small>${d[1]}</small></button>`).join('');
+  $$('#dnCoins button').forEach(b => b.onclick = () => {
+    const d = DONATE[+b.dataset.i];
+    $('#dnWarn').textContent = tr('dn.warn').replace('{coin}', d[0]).replace('{net}', d[4]);
+    $('#dnQr').src = `img/donate/${d[3]}.png`; $('#dnAddr').textContent = d[2];
+    $('#dnCopy').textContent = tr('dn.copy');
+    $('#dnCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(d[2]); } catch (e) { pywebview.api.copy_text && pywebview.api.copy_text(d[2]); }
+      $('#dnCopy').textContent = tr('dn.copied'); setTimeout(() => $('#dnCopy').textContent = tr('dn.copy'), 1800);
+    };
+    show(true);
+  });
+  $('#donateBtn').onclick = () => { show(false); $('#donate').hidden = false; };
+  $('#dnBack').onclick = () => show(false);
+  $('#dnClose').onclick = () => $('#donate').hidden = true;
+  $('#donate').onclick = e => { if (e.target.id === 'donate') $('#donate').hidden = true; };
 }function bindWinGlass() {
   // 0 = off; otherwise how solid the window stays (lower = more see-through). Applied live, nothing to install.
   const pair = [['#winGlass', 'winGlass'], ['#menuGlass', 'menuGlass']];
@@ -416,7 +449,7 @@ async function init() {
   S = state.settings;
   if (S.theme.startsWith('custom-')) { try { await loadCustom('#' + S.theme.slice(7)); } catch (e) { S.theme = 'aurora'; } }
   setAccent(S.accent || (state.themes[S.theme] || {}).accent || '#6E73FF');
-  applyLang(); bindFeatures(); renderThemes(); renderIconSet(); renderStyles(); renderPreview(); bindDock(); bindWinGlass(); bindBg(); bindSys(); loadCatalog(); refreshPreviewIcons();
+  applyLang(); bindFeatures(); renderThemes(); renderIconSet(); renderStyles(); renderPreview(); bindDock(); bindWinGlass(); bindBg(); bindDonate(); bindSys(); loadCatalog(); refreshPreviewIcons();
   $('#sysInfo').innerHTML = `Windows build ${state.build}<br>${state.admin ? '✓ Administrator' : '⚠ ' + tr('st.admin')}<br>v${state.version}`;
   $('#aboutVer').textContent = 'Version ' + state.version;
   userWall = await pywebview.api.get_wallpaper();
