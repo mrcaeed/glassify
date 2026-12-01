@@ -94,6 +94,34 @@ def taskbars():
 
 
 _TB = {"list": [], "at": 0}
+u32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
+u32.SetWindowLongPtrW.argtypes = [wt.HWND, ctypes.c_int, ctypes.c_ssize_t]
+
+
+def ghost_taskbar(on):
+    """An invisible (alpha 0) but present Windows taskbar: its tray can open the hidden-icons panel without the
+    taskbar itself ever showing. Always switched back to fully opaque before it is shown or hidden for real."""
+    h = u32.FindWindowW("Shell_TrayWnd", None)
+    if not h:
+        return
+    ex = u32.GetWindowLongPtrW(h, -20)
+    if on:
+        u32.SetWindowLongPtrW(h, -20, ex | 0x80000)
+        u32.SetLayeredWindowAttributes(h, 0, 0, 2)
+        u32.ShowWindow(h, 8)                                      # SW_SHOWNA
+    elif ex & 0x80000:
+        u32.SetLayeredWindowAttributes(h, 0, 255, 2)
+        u32.SetWindowLongPtrW(h, -20, ex & ~0x80000)
+
+
+OPEN_TRAY = r"""
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$tb = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]%d)
+$c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty, 'SystemTrayIcon')
+foreach ($b in $tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c)) {
+  if ($b.Current.ControlType -eq [Windows.Automation.ControlType]::Button) {
+    ($b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke(); break } }
+"""
 
 
 def show_taskbar(show):
@@ -102,6 +130,8 @@ def show_taskbar(show):
     import time
     if show or time.time() - _TB["at"] > 3:
         _TB.update(list=taskbars(), at=time.time())
+    if show:
+        ghost_taskbar(False)
     for h in _TB["list"]:
         if bool(u32.IsWindowVisible(h)) != bool(show):
             u32.ShowWindow(h, 5 if show else 0)       # SW_SHOW / SW_HIDE
@@ -667,23 +697,16 @@ def main():
             u32.GetCursorPos(ctypes.byref(pt))
             # 1) clock clicked: show the Windows taskbar until the mouse has left it for a moment
             if api._peek:
-                api._peek, peek_until = False, now + 6
-                u32.ShowWindow(h, 0)
-                show_taskbar(True)
+                api._peek, peek_until = False, now + 10
+                ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
-                if tb:
-                    u32.SetForegroundWindow(tb)
-                    time.sleep(0.25)
-                    api._keys(0x5B, 0x42)                    # Win+B: focus the tray's "show hidden icons" arrow
-                    time.sleep(0.15)
-                    api._keys(0x0D)                          # Enter: open it
+                subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", OPEN_TRAY % tb],
+                                 creationflags=CREATE_NO_WINDOW)
             if peek_until:
-                if pt.y >= sh - 60:
-                    peek_until = max(peek_until, now + 1.5)
                 if now < peek_until:
                     continue
                 peek_until = 0
-                u32.ShowWindow(h, 4)                       # SW_SHOWNOACTIVATE
+                ghost_taskbar(False)
             show_taskbar(False)
             # 2) without auto-hide the dock keeps its own strip of the screen, so it never covers a program
             # the reserved strip depends only on icon size / compact, never on the design, so switching designs
@@ -748,6 +771,7 @@ def main():
         set_taskbar_state((before | ABS_AUTOHIDE))
 
     def closing():
+        ghost_taskbar(False)
         try:
             appbar(win.native.Handle.ToInt32(), 0)
         except Exception:

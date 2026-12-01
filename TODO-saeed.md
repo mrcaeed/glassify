@@ -25,3 +25,4 @@
    - (17:47) Backgrounds must be very high quality.
 16. (17:47 UTC) Taskbar design gallery cards: draw each design over the user's ACTUAL current wallpaper (not the generic gradient), so they see exactly how it looks.
 17. (17:49 UTC) Very thorough bug check + optimisation before release. GitHub: Saeed knows nothing about it; we do everything (repo, README with GIF, releases, topics, launch posts) but SHOW him name/text before anything goes public.
+18. (18:23 UTC) Animated wallpapers with Magnific (free in web app): give Saeed one image prompt + Kling 2.6 image-to-video prompt at a time; he sends the video; make it loop seamlessly (crossfade), add to Backgrounds. Sent #1 Glass Aurora. Next ideas: liquid glass, glass city rain, crystal ocean, glass bubbles, glass mountains.
