@@ -171,6 +171,15 @@ while ($true) {
   $p = $line.Split('|'); $want = $p[1]; $exe = $p[2]; $best = $null
   try {
     $tb = [Windows.Automation.AutomationElement]::FromHandle([IntPtr][int64]$p[0])
+    if ($want -eq '__tray__') {
+      # the ^ button (hidden icons): the left-most tray button; the taskbar needs a moment to build its buttons
+      for ($i = 0; $i -lt 50 -and -not $best; $i++) {
+        $best = @($tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c) | Where-Object { $_.Current.AutomationId -eq 'SystemTrayIcon' } | Sort-Object { $_.Current.BoundingRectangle.X }) | Select-Object -First 1
+        if (-not $best) { Start-Sleep -Milliseconds 80 }
+      }
+      if ($best) { ($best.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke(); [Console]::Out.WriteLine('ok') } else { [Console]::Out.WriteLine('no') }
+      [Console]::Out.Flush(); continue
+    }
     for ($i = 0; $i -lt 15 -and -not $best; $i++) {
       $btns = @($tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c) | Where-Object { "$($_.Current.AutomationId)".StartsWith('Appid:') })
       # the app's own name first (web apps share chrome.exe), then its program file
@@ -874,8 +883,15 @@ def main():
                 api._peek, peek_until = False, now + 10
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
-                subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", OPEN_TRAY % tb],
-                                 creationflags=CREATE_NO_WINDOW)
+                try:
+                    hp = native_menu_helper()
+                    hp.stdin.write("%d|__tray__|\n" % tb); hp.stdin.flush()
+                    if hp.stdout.readline().strip() != "ok":
+                        raise RuntimeError("tray button not found")
+                except Exception as e:
+                    print("tray:", e)
+                    subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", OPEN_TRAY % tb],
+                                     creationflags=CREATE_NO_WINDOW)
             if getattr(api, "_native", None):
                 name, exe = api._native
                 ghost_taskbar(True)

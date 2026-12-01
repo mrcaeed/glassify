@@ -545,3 +545,36 @@ body.skin-prism .pv-desk, body.skin-prism #desk { border-radius: 20px; box-shado
 body.skin-prism .chip { border-radius: 999px; background: rgba(255,255,255,.1); }
 body.skin-prism .loading .lring { border-top-color: #FF5FBF; }
 .sw-prism { background: radial-gradient(circle at 20% 30%, #5B2CFF, transparent 60%), radial-gradient(circle at 85% 20%, #FF2FA0, transparent 60%), radial-gradient(circle at 70% 95%, #00C2FF, transparent 60%), #0b0820; }
+/* "Set as background" bar: a thin progress line while a video downloads */
+.bgsetbar { display: none; flex: 0 0 120px; height: 6px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; position: relative; }
+#bgSet.working .bgsetbar { display: block; }
+.bgsetbar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 9px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s; }
+.bgsetbar.indet i { width: 35%; animation: indet 1.2s ease-in-out infinite; }
+/* preview: the real moving background behind the icons */
+#desk { isolation: isolate; position: relative; }
+#desk iframe.pvbg { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: -1; pointer-events: none; border-radius: inherit; }
+/* ---------------------------------------------------------------- glass loading: light runs across the glass panes */
+.loading .lring { display: none !important; }
+.lbox { width: 320px !important; padding: 34px 26px 24px !important; border-radius: 28px !important;
+  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04)) !important; border: 1px solid rgba(255,255,255,.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.45) !important; overflow: hidden; }
+.lbox::before { content: ""; position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.16) 50%, transparent 58%);
+  animation: sweep 2.4s ease-in-out infinite; pointer-events: none; }
+.lgem { width: 104px !important; height: 104px !important; }
+.lgem img { animation: breathe 2.4s ease-in-out infinite !important; filter: drop-shadow(0 0 18px rgba(80,170,255,.55)); }
+.lgem::after { content: ""; position: absolute; inset: 0; -webkit-mask: url(img/logo.png) center/contain no-repeat; mask: url(img/logo.png) center/contain no-repeat;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.95) 48%, rgba(190,235,255,.6) 52%, transparent 65%) 0 0/300% 100%;
+  animation: glint 1.8s ease-in-out infinite; mix-blend-mode: screen; }
+.lbar { height: 10px !important; border-radius: 10px !important; margin-top: 14px; background: rgba(255,255,255,.08) !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.14); }
+.lbar i { border-radius: 10px !important; background: linear-gradient(90deg, #5B8CFF, #9F7BFF, #FF7AD0) !important; position: relative;
+  box-shadow: 0 0 14px rgba(150,140,255,.6), inset 0 1px 0 rgba(255,255,255,.55); }
+.lbar i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent) 0 0/40% 100% no-repeat;
+  animation: shine 1.4s linear infinite; }
+#loadMsg { margin-top: 14px; }
+@keyframes sweep { from { transform: translateX(-35%); } to { transform: translateX(35%); } }
+@keyframes glint { 0% { background-position: 100% 0; } 60%, 100% { background-position: -100% 0; } }
+@keyframes breathe { 50% { transform: translateY(-4px) scale(1.03); filter: drop-shadow(0 0 28px rgba(255,120,220,.55)); } }
+@keyframes shine { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+/* the start-of-dock and title logo: just the glass mark, no tile */
+.logo-img { border-radius: 0 !important; }

@@ -680,55 +680,100 @@ class Api:
         return {"items": items, "cont": str(c.get("gsroffset") or "")}
 
     def bg_set_video(self, url):
-        """Download the web version once (usually 10-60 MB), then play it behind the icons.
-        If that copy is missing or Wikimedia asks us to slow down, the other sizes are tried (and once more after a pause)."""
-        import urllib.request, urllib.error, hashlib, time, re
-        if not url.startswith("https://upload.wikimedia.org/"):
+        """Start downloading the web version (in the background) and play it behind the icons when it is done.
+        The page gets bgProgress(percent) while it downloads and bgDone(ok) at the end; the app stays usable."""
+        if not isinstance(url, str) or not url.startswith("https://upload.wikimedia.org/"):
             return False
+        self._dl_id = getattr(self, "_dl_id", 0) + 1
+        threading.Thread(target=self._video_job, args=(url, self._dl_id), daemon=True).start()
+        return True
+
+    def _video_job(self, url, job):
+        import urllib.request, hashlib, re, time
         d = os.path.join(DATA, "backgrounds"); os.makedirs(d, exist_ok=True)
         out = os.path.join(d, "v-" + hashlib.md5(url.encode()).hexdigest()[:16] + ".webm")
-        if not os.path.exists(out):
-            tries = [url]
+        ok = os.path.exists(out)
+        if not ok:
+            # smaller copies first: they arrive much faster and look the same behind the icons
+            tries = []
             m = re.match(r"(https://upload\.wikimedia\.org/wikipedia/commons/)transcoded/(\w/\w\w/)([^/]+)/[^/]+$", url)
             if m:
                 base = url[:url.rfind("/") + 1] + m.group(3)
-                for k in ("1080p.vp9.webm", "720p.vp9.webm", "720p.webm", "480p.vp9.webm"):
-                    u = base + "." + k
-                    if u not in tries:
-                        tries.append(u)
-                if m.group(3).lower().endswith(".webm"):
-                    tries.append(m.group(1) + m.group(2) + m.group(3))      # the original file
-            tmp, last = out + ".part", None
-            for attempt in range(2):
-                for u in tries:
-                    try:
-                        req = urllib.request.Request(u, headers={"User-Agent": WIKI_UA})
-                        with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
-                            while True:
-                                chunk = r.read(1 << 20)
-                                if not chunk:
-                                    break
-                                f.write(chunk)
-                                if f.tell() > 300 * 1024 * 1024:        # never more than 300 MB
-                                    raise ValueError("too large")
-                        os.replace(tmp, out)
-                        last = None
-                        break
-                    except Exception as e:
-                        last = e
-                        self.log("video %s: %s" % (u[-60:], e))
-                        if isinstance(e, urllib.error.HTTPError) and e.code == 429:
-                            time.sleep(3)
-                if last is None:
-                    break
-                time.sleep(4)
-            if last is not None:
+                tries = [base + "." + k for k in ("720p.vp9.webm", "1080p.vp9.webm", "720p.webm", "480p.vp9.webm")]
+            if url not in tries:
+                tries.insert(0, url)
+            tmp = out + ".part"
+            for u in tries:
+                if job != self._dl_id:
+                    return                                    # the user picked another one
                 try:
-                    os.remove(tmp)
-                except OSError:
-                    pass
-                raise last
-        return self.bg_set_animated(out)
+                    req = urllib.request.Request(u, headers={"User-Agent": WIKI_UA})
+                    with urllib.request.urlopen(req, timeout=25) as r, open(tmp, "wb") as fh:
+                        total = int(r.headers.get("Content-Length") or 0)
+                        got, last = 0, 0
+                        while True:
+                            chunk = r.read(256 * 1024)
+                            if not chunk:
+                                break
+                            if job != self._dl_id:
+                                raise InterruptedError
+                            fh.write(chunk); got += len(chunk)
+                            if got > 300 * 1024 * 1024:
+                                raise ValueError("too large")
+                            if time.time() - last > 0.3:
+                                last = time.time()
+                                pct = int(got * 100 / total) if total else -1
+                                self._js("bgProgress(%d, %d)" % (pct, got // (1024 * 1024)))
+                    if total and got < total:
+                        raise IOError("incomplete")
+                    os.replace(tmp, out)
+                    ok = True
+                    break
+                except InterruptedError:
+                    break
+                except Exception as e:
+                    self.log("video %s: %s" % (u[-50:], e))
+                    if getattr(e, "code", 0) == 429:
+                        time.sleep(3)
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+        if job != self._dl_id:
+            return
+        if ok:
+            ok = self.bg_set_animated(out)
+        self._js("bgDone(%s)" % ("true" if ok else "false"))
+
+    # ---------------------------------------------------------------- live preview of the real background
+    def _media_server(self):
+        """A tiny web server on this PC only (127.0.0.1) for the backgrounds folder, so the preview on the right can
+        show exactly the page the desktop shows: the same video, scene or camera."""
+        if getattr(self, "_media_port", 0):
+            return self._media_port
+        import http.server, functools
+        d = os.path.join(DATA, "backgrounds"); os.makedirs(d, exist_ok=True)
+
+        class Quiet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=d))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self._media_port = srv.server_address[1]
+        return self._media_port
+
+    def bg_preview(self):
+        """What the desktop shows now: {"kind": "page", "url": ...} for a moving background, else {"kind": "picture"}."""
+        bg = load_settings().get("background") or {}
+        try:
+            import wall
+            if bg.get("kind") in ("animated", "live") and wall.is_running():
+                arg = ("live:" + bg["value"]) if bg["kind"] == "live" else bg["value"]
+                page, _ = wall.page_for(arg)
+                return {"kind": "page", "url": "http://127.0.0.1:%d/%s?t=%d" % (self._media_server(), os.path.basename(page), int(time_ms()))}
+        except Exception as e:
+            self.log("preview: %s" % e)
+        return {"kind": "picture", "wall": self.get_wallpaper()}
 
     def bg_photos(self, cat, cont=""):
         """High-quality free photos (Wikimedia Commons featured pictures, free licences): wide ones only."""
@@ -807,7 +852,7 @@ class Api:
         if not os.path.exists(out):
             req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
             tmp = out + ".part"
-            with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+            with urllib.request.urlopen(req, timeout=40) as r, open(tmp, "wb") as f:
                 f.write(r.read())
             os.replace(tmp, out)
         self.bg_stop()
