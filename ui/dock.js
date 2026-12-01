@@ -7,6 +7,7 @@ const LOC = { en: 'en-GB', fa: 'fa-IR', tr: 'tr-TR', ar: 'ar', az: 'az-Latn-AZ',
 const TXT = {
   peek: { en: 'Hidden icons', fa: 'آیکون‌های پنهان', tr: 'Gizli simgeler', ar: 'الأيقونات المخفية', az: 'Gizli ikonlar', es: 'Iconos ocultos', it: 'Icone nascoste', pt: 'Ícones ocultos', de: 'Ausgeblendete Symbole', fr: 'Icônes masquées' },
   quick: { en: 'Wi-Fi, Bluetooth, sound', fa: 'وای‌فای، بلوتوث، صدا', tr: 'Wi-Fi, Bluetooth, ses', ar: 'Wi-Fi، بلوتوث، الصوت', az: 'Wi-Fi, Bluetooth, səs', es: 'Wi-Fi, Bluetooth, sonido', it: 'Wi-Fi, Bluetooth, audio', pt: 'Wi-Fi, Bluetooth, som', de: 'WLAN, Bluetooth, Ton', fr: 'Wi-Fi, Bluetooth, son' },
+  kbd: { en: 'Touch keyboard', fa: 'کیبورد مجازی', tr: 'Dokunmatik klavye', ar: 'لوحة المفاتيح اللمسية', az: 'Toxunma klaviaturası', es: 'Teclado táctil', it: 'Tastiera virtuale', pt: 'Teclado virtual', de: 'Bildschirmtastatur', fr: 'Clavier tactile' },
   lang: { en: 'Keyboard language', fa: 'زبان کیبورد', tr: 'Klavye dili', ar: 'لغة لوحة المفاتيح', az: 'Klaviatura dili', es: 'Idioma del teclado', it: 'Lingua tastiera', pt: 'Idioma do teclado', de: 'Tastatursprache', fr: 'Langue du clavier' },
   clock: { en: 'Notifications and calendar', fa: 'اعلان‌ها و تقویم', tr: 'Bildirimler ve takvim', ar: 'الإشعارات والتقويم', az: 'Bildirişlər və təqvim', es: 'Notificaciones y calendario', it: 'Notifiche e calendario', pt: 'Notificações e calendário', de: 'Benachrichtigungen und Kalender', fr: 'Notifications et calendrier' },
 };
@@ -80,8 +81,9 @@ function bind() {
   $('#peek').onclick = () => pywebview.api.peek();
   $('#quick').onclick = () => pywebview.api.quick_settings();
   $('#lang').onclick = () => pywebview.api.switch_lang();
+  $('#kbd').onclick = () => pywebview.api.keyboard();
   $('#clock').onclick = () => pywebview.api.notifications();
-  [['#peek', 'peek'], ['#quick', 'quick'], ['#lang', 'lang'], ['#clock', 'clock']].forEach(([s, k]) => {
+  [['#peek', 'peek'], ['#kbd', 'kbd'], ['#quick', 'quick'], ['#lang', 'lang'], ['#clock', 'clock']].forEach(([s, k]) => {
     $(s).onmouseenter = e => tip(t(k), e.currentTarget); $(s).onmouseleave = () => $('#tip').style.opacity = 0;
   });
 }
@@ -202,7 +204,7 @@ if (demo) {
   cfg = { style: demo, opacity: +(q.get('a') || 35), size: +(q.get('s') || 48), compact: q.get('c') === '1', lang: q.get('l') || 'en', accent: q.get('accent') || '#6E73FF' };
   const names = ['this-pc', 'folder', 'music', 'film', 'games', 'apps', 'code', 'downloads'];
   apps = names.map((n, i) => ({ id: n, name: n, icon: 'img/themes/aurora/' + n + '.png', windows: i < 3 ? [{ title: n }] : [], active: i === 1 }));
-  window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, quick_settings() {}, notifications() {}, switch_lang() {} } };
+  window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, keyboard() {}, quick_settings() {}, notifications() {}, switch_lang() {} } };
   applyCfg(); render(); bind(); tick();
   if (demo === 'drawer') document.body.classList.add('open');
   addEventListener('resize', fit); addEventListener('load', fit);

@@ -406,3 +406,10 @@ body.demo .tray .tb:not(.clock) { display: none; }
 
 /* preview cards: stand still until the mouse is on them (dozens of cards would otherwise animate at once) */
 body.demo:not(.play) *, body.demo:not(.play) *::before, body.demo:not(.play) *::after { animation-play-state: paused !important; }
+
+/* touch keyboard button: a little glass keyboard with lit keys */
+.tb svg.kb { width: 18px; height: 18px; }
+.tb svg.kb rect { fill: rgba(255,255,255,.14); }
+.tb svg.kb path { stroke-width: 2.2; }
+#kbd:hover svg.kb rect { fill: rgba(255,255,255,.3); }
+#kbd:hover svg.kb path { stroke: #bfe8ff; filter: drop-shadow(0 0 3px #7fd4ff); }

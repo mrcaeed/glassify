@@ -123,6 +123,18 @@ foreach ($b in $tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c)) {
     ($b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke(); break } }
 """
 
+# the touch keyboard button of the Windows tray (2nd tray button on Windows 11); falls back to the On-Screen Keyboard
+OPEN_KEYBOARD = r"""
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$tb = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]%d)
+$c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty, 'SystemTrayIcon')
+$hit = $false
+foreach ($b in $tb.FindAll([Windows.Automation.TreeScope]::Descendants, $c)) {
+  if ($b.Current.Name -match 'Touch keyboard|keyboard|صفحه.?کلید|Klavye|Tastatur|clavier|teclado|tastiera|لوحة') {
+    ($b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke(); $hit = $true; break } }
+if (-not $hit) { Start-Process osk.exe }
+"""
+
 
 def show_taskbar(show):
     """Auto-hide alone still lets the Windows taskbar slide up under the dock, so it is hidden fully while the dock runs.
@@ -560,6 +572,11 @@ class DockApi:
         self._keys(0x5B, 0x41)            # Win+A: Wi-Fi, Bluetooth, sound, brightness
         return True
 
+    def keyboard(self):
+        """The Windows touch keyboard, opened through the (invisible) Windows tray so the taskbar never shows."""
+        self._kbd = True
+        return True
+
     def notifications(self):
         self._keys(0x5B, 0x4E)            # Win+N: notifications and calendar
         return True
@@ -701,6 +718,12 @@ def main():
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
                 subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", OPEN_TRAY % tb],
+                                 creationflags=CREATE_NO_WINDOW)
+            if getattr(api, "_kbd", False):
+                api._kbd, peek_until = False, now + 4
+                ghost_taskbar(True)
+                tb = u32.FindWindowW("Shell_TrayWnd", None)
+                subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", OPEN_KEYBOARD % tb],
                                  creationflags=CREATE_NO_WINDOW)
             if peek_until:
                 if now < peek_until:
