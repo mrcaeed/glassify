@@ -3,7 +3,7 @@ const T = {
   fa: {
     tagline: 'ویندوزت را شیشه‌ای کن', 'nav.look': 'ظاهر و تم', 'nav.icons': 'آیکون‌ها', 'nav.windows': 'پنجره‌ها و منوها', 'nav.auto': 'خودکار',
     'nav.restore': 'پشتیبان و بازگردانی', 'nav.about': 'درباره', 'nav.apps': 'برنامه‌ها',
-    'apps.title': 'برنامه‌های تو', 'apps.lead': 'یک طرح شیشه برای همهٔ برنامه‌ها انتخاب کن، بعد هر برنامه را جدا عوض کن یا دست‌نخورده نگه دار.',
+    'apps.title': 'برنامه‌های تو', 'apps.lead': 'روی هر طرح بزنی همه برنامه‌ها همان لحظه به آن طرح درمی‌آیند. اگر می‌خواهی برنامه‌ای عوض نشود، در لیست پایین روی «دست‌نخورده» بگذارش.',
     'apps.style': 'طرح همهٔ برنامه‌ها', 'apps.all': 'همه', 'apps.glass': 'شیشه‌ای', 'apps.plain': 'هنوز شیشه‌ای نشده', 'apps.search': 'جستجو',
     'apps.apply': 'اعمال روی برنامه‌ها', 'apps.loading': 'در حال پیدا کردن برنامه‌هایت…', 'apps.default': 'طرح کلی', 'apps.off': 'دست‌نخورده',
     'style.crystal': 'کریستال', 'style.bubble': 'حباب آیفونی', 'style.liquid': 'شیشهٔ مایع', 'style.neon': 'نئون', 'style.lens': 'عدسی', 'style.fade': 'بدون شیشه (فقط کم‌رنگ)', 'apps.opacity': 'پررنگی آیکون', 'apps.color': 'رنگ نماد', 'apps.all2': 'اعمال روی همه', 'look.sys': 'پوشه‌ها و آیکون‌های سیستم', 'look.sysHint': 'پوشه‌ها، This PC، سطل زباله، درایوها و انواع فایل، با همون سبک‌های برنامه‌ها.', 'look.folderColor': 'رنگ پوشه', 'custom': 'رنگ دلخواه', 'custom.wait': 'در حال ساخت…',
@@ -143,7 +143,13 @@ async function loadStyles() {
   stylesLoaded = true;
   const cur = S.appStyle || 'bubble';
   $('#appStyles').innerHTML = ICON_STYLES.map(st => `<button data-v="${st}" class="${cur === st ? 'on' : ''}"><div class="pics"><i class="muted">…</i></div><span>${tr('style.' + st)}</span></button>`).join('');
-  $$('#appStyles button').forEach(b => b.onclick = async () => { S.appStyle = b.dataset.v; $$('#appStyles button').forEach(x => x.classList.toggle('on', x === b)); syncGlyphRow(); await pywebview.api.save_settings(S); renderApps(); refreshPreviewIcons(); });
+  $$('#appStyles button').forEach(b => b.onclick = async () => {
+    // picking a style turns EVERY app into it right away; only apps set to "Keep original" stay as they are
+    S.appStyle = b.dataset.v; $$('#appStyles button').forEach(x => x.classList.toggle('on', x === b)); syncGlyphRow();
+    await pywebview.api.save_settings(S); await pywebview.api.clear_overrides(true);
+    (apps || []).forEach(a => { if (a.override !== 'off') a.override = null; }); renderApps(); refreshPreviewIcons();
+    if (await pywebview.api.run('apps')) { busy(true); onProgress(5, state.admin ? tr('applying') : tr('st.uac')); }
+  });
   const op = S.iconOpacity ?? 100;
   $('#iconOpacity').value = op; $('#iconOpacityVal').textContent = op + '%';
   $('#iconOpacity').oninput = e => { $('#iconOpacityVal').textContent = e.target.value + '%'; $('#desk').style.setProperty('--appop', e.target.value / (S.iconOpacity ?? 100)); };
@@ -356,7 +362,7 @@ async function init() {
   $('#appSearch').oninput = renderApps;
   $('#appsAll').onclick = async () => {
     // one style for every app: drop all single-app choices, then apply
-    await pywebview.api.clear_overrides(); (apps || []).forEach(a => { a.override = null; }); renderApps();
+    await pywebview.api.clear_overrides(true); (apps || []).forEach(a => { if (a.override !== 'off') a.override = null; }); renderApps();
     await pywebview.api.save_settings(S);
     if (await pywebview.api.run('apps')) { busy(true); onProgress(5, state.admin ? tr('applying') : tr('st.uac')); }
   };

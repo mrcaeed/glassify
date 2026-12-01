@@ -284,8 +284,13 @@ class Api:
             out[st] = pics
         return out
 
-    def clear_overrides(self):
-        s = load_settings(); s["appOverrides"] = {}; self.save_settings(s)
+    def clear_overrides(self, keep_off=True):
+        """One style for every app: forget single-app choices, but keep the apps the user asked to leave as they are."""
+        s = load_settings()
+        ov = s.get("appOverrides") or {}
+        s["appOverrides"] = {k: v for k, v in ov.items() if keep_off and v == "off"}
+        with open(SETTINGS, "w", encoding="utf-8") as f:     # save_settings merges, so write the trimmed dict directly
+            json.dump(s, f, indent=2)
         return True
 
     _sys_keys = ["folder", "music", "film", "downloads", "documents", "pictures", "games", "code", "this-pc", "recycle-full", "network", "file-audio"]
