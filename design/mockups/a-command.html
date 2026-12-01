@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:800px;overflow:hidden;font:14px "Segoe UI Variable Text","Segoe UI",sans-serif;color:#E8F4FF;
+ background:url(../../ui/img/wallpaper-dark.jpg) center/cover}
+.win{position:absolute;inset:0;background:linear-gradient(135deg,rgba(6,14,30,.78),rgba(10,8,30,.82));backdrop-filter:blur(30px)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,220,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,220,255,.06) 1px,transparent 1px);background-size:40px 40px;mask:radial-gradient(circle at 60% 40%,#000,transparent 75%)}
+.rail{position:absolute;left:14px;top:14px;bottom:14px;width:66px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(0,220,255,.18);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:10px}
+.rail img{width:40px;height:40px;border-radius:12px;margin-bottom:12px;box-shadow:0 0 24px rgba(0,200,255,.5)}
+.ri{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#7fa3c0;font:20px "Segoe Fluent Icons"}
+.ri.on{background:linear-gradient(135deg,rgba(0,220,255,.25),rgba(110,90,255,.25));color:#fff;box-shadow:0 0 0 1px rgba(0,220,255,.5),0 0 20px rgba(0,220,255,.35)}
+.top{position:absolute;left:96px;right:14px;top:14px;height:58px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;padding:0 20px;gap:18px}
+.top h1{font:600 20px "Segoe UI Variable Display";letter-spacing:.3px}.top h1 b{color:#38E1FF}
+.crumb{color:#6f8aa5;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.sp{flex:1}.stat{display:flex;gap:8px;align-items:center;font-size:12px;color:#9fb6cc;padding:6px 12px;border-radius:999px;background:rgba(0,220,255,.08);border:1px solid rgba(0,220,255,.2)}
+.dot{width:8px;height:8px;border-radius:50%;background:#2CFF9A;box-shadow:0 0 10px #2CFF9A}
+.hero{position:absolute;left:96px;top:86px;width:720px;bottom:14px;border-radius:24px;overflow:hidden;border:1px solid rgba(0,220,255,.25);box-shadow:0 0 40px rgba(0,180,255,.15)}
+.hero .bg{position:absolute;inset:0;background:url(../../ui/img/wallpaper.jpg) center/cover}
+.hero .scan{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,220,255,.05) 50%);background-size:100% 4px}
+.corner{position:absolute;width:26px;height:26px;border:2px solid #38E1FF}.c1{left:12px;top:12px;border-right:0;border-bottom:0}.c2{right:12px;top:12px;border-left:0;border-bottom:0}.c3{left:12px;bottom:12px;border-right:0;border-top:0}.c4{right:12px;bottom:12px;border-left:0;border-top:0}
+.tag{position:absolute;left:24px;top:22px;font:600 11px Consolas;letter-spacing:2px;color:#38E1FF;background:rgba(0,0,0,.4);padding:6px 10px;border-radius:8px}
+.icons{position:absolute;left:30px;top:70px;display:grid;grid-template-columns:repeat(2,74px);gap:16px}
+.icons div{text-align:center;font-size:11px;text-shadow:0 1px 3px #000}.icons img{width:52px;height:52px;display:block;margin:0 auto 4px}
+.dock{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:10px;padding:10px 16px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px)}
+.dock i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#7fd8ff,#7a6bff)}
+.panel{position:absolute;right:14px;top:86px;width:436px;bottom:14px;display:flex;flex-direction:column;gap:12px}
+.card{border-radius:20px;padding:16px 18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.card h3{font:600 13px "Segoe UI";letter-spacing:1.5px;text-transform:uppercase;color:#8fb3d1;margin-bottom:12px;display:flex;justify-content:space-between}
+.card h3 span{color:#38E1FF;font-family:Consolas}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.st{height:78px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px}
+.st img{width:34px}.st.on{border-color:#38E1FF;box-shadow:0 0 0 1px #38E1FF inset,0 0 18px rgba(56,225,255,.3);background:rgba(56,225,255,.08)}
+.sw{display:flex;gap:10px}.sw i{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+.slider{height:6px;border-radius:9px;background:rgba(255,255,255,.1);position:relative;margin:8px 0 4px}.slider b{position:absolute;left:0;top:0;bottom:0;width:72%;border-radius:9px;background:linear-gradient(90deg,#7a6bff,#38E1FF);box-shadow:0 0 12px #38E1FF}
+.go{margin-top:auto;height:56px;border-radius:18px;border:0;font:600 16px "Segoe UI";color:#001018;background:linear-gradient(90deg,#38E1FF,#8A7BFF);box-shadow:0 10px 30px rgba(56,225,255,.35);letter-spacing:.5px}
+.lbl{position:absolute;left:18px;bottom:16px;font:700 13px Consolas;color:#38E1FF;letter-spacing:3px}
+</style></head><body><div class="win"><div class="grid"></div>
+<div class="rail"><img src="../../ui/img/logo.png"><div class="ri on">&#xE771;</div><div class="ri">&#xE8B9;</div><div class="ri">&#xE71D;</div><div class="ri">&#xE7C4;</div><div class="ri">&#xE91B;</div><div class="ri">&#xE777;</div><div class="ri" style="margin-top:auto">&#xE713;</div></div>
+<div class="top"><div><div class="crumb">Glassy / Look</div><h1>Pick your <b>glass</b></h1></div><div class="sp"></div><div class="stat"><span class="dot"></span>Live preview synced</div><div class="stat">GPU 2%</div></div>
+<div class="hero"><div class="bg"></div><div class="scan"></div><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div><div class="tag">LIVE · YOUR DESKTOP</div>
+<div class="icons"><div><img src="../../ui/img/themes/aurora/this-pc.png">This PC</div><div><img src="../../ui/img/themes/aurora/recycle-full.png">Recycle Bin</div><div><img src="../../ui/img/themes/aurora/folder.png">Projects</div><div><img src="../../ui/img/themes/aurora/music.png">Music</div><div><img src="../../ui/img/themes/aurora/games.png">Games</div><div><img src="../../ui/img/themes/aurora/pictures.png">Pictures</div></div>
+<div class="dock"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="panel"><div class="card"><h3>Icon style <span>06</span></h3><div class="styles"><div class="st on"><img src="../../ui/img/themes/aurora/folder.png">Bubble</div><div class="st"><img src="../../ui/img/themes/aurora/folder-open.png">Liquid</div><div class="st"><img src="../../ui/img/themes/aurora/drive.png">Crystal</div><div class="st"><img src="../../ui/img/themes/aurora/settings.png">Neon</div><div class="st"><img src="../../ui/img/themes/aurora/apps.png">Lens</div><div class="st"><img src="../../ui/img/themes/aurora/favorites.png">Fade</div></div></div>
+<div class="card"><h3>Glass tint <span>72%</span></h3><div class="slider"><b></b></div><div class="sw" style="margin-top:14px"><i style="background:#38E1FF"></i><i style="background:#8A7BFF"></i><i style="background:#FF5FD2"></i><i style="background:#2CFF9A"></i><i style="background:#FFC94D"></i><i style="background:#fff"></i></div></div>
+<button class="go">⚡ Apply glass</button></div>
+</div></body></html>

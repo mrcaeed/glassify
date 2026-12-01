@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:800px;overflow:hidden;font:14px "Segoe UI Variable Text","Segoe UI",sans-serif;color:#fff;background:#0b0820}
+.mesh{position:absolute;inset:-100px;background:radial-gradient(500px 400px at 15% 20%,#5b2cff,transparent 60%),radial-gradient(500px 420px at 85% 15%,#ff2fa0,transparent 60%),radial-gradient(600px 500px at 70% 90%,#00c2ff,transparent 60%),radial-gradient(400px 400px at 20% 95%,#7a00ff,transparent 60%);filter:blur(40px);opacity:.75}
+.glass{position:absolute;inset:18px;border-radius:30px;background:rgba(15,10,40,.45);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(30px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.side{position:absolute;left:36px;top:36px;bottom:36px;width:230px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.brand img{width:46px;border-radius:14px;box-shadow:0 8px 24px rgba(91,44,255,.6)}
+.brand b{font:700 22px "Segoe UI Variable Display"}.brand small{display:block;font-size:11px;opacity:.6}
+.it{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;color:rgba(255,255,255,.7);font-weight:600}
+.it i{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.08);display:grid;place-items:center;font:15px "Segoe Fluent Icons";font-style:normal}
+.it.on{background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(255,255,255,.04));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.it.on i{background:linear-gradient(135deg,#ff2fa0,#5b2cff);box-shadow:0 4px 14px rgba(255,47,160,.5)}
+.pro{margin-top:auto;padding:16px;border-radius:20px;background:linear-gradient(135deg,rgba(255,47,160,.35),rgba(91,44,255,.35));border:1px solid rgba(255,255,255,.25)}
+.pro b{display:block;font-size:15px}.pro small{opacity:.8}
+.main{position:absolute;left:290px;top:36px;right:36px;bottom:36px}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.hd h1{font:700 34px "Segoe UI Variable Display";background:linear-gradient(90deg,#fff,#c9b8ff 60%,#ff9bd6);-webkit-background-clip:text;color:transparent}
+.hd p{opacity:.7;margin-top:4px}
+.chips{display:flex;gap:8px}.chips span{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:600}
+.chips span.on{background:#fff;color:#2a1460}
+.bento{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:330px 1fr;gap:16px;height:calc(100% - 90px)}
+.b{border-radius:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:18px;position:relative;overflow:hidden}
+.b h3{font-size:14px;margin-bottom:12px;opacity:.85}
+.pv{grid-row:span 2;perspective:900px;padding:0}
+.pv .scr{position:absolute;left:40px;right:40px;top:50px;bottom:120px;border-radius:18px;background:url(../../ui/img/wallpaper-dark.jpg) center/cover;transform:rotateY(-10deg) rotateX(6deg);box-shadow:30px 30px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.25)}
+.pv .ic{position:absolute;left:18px;top:16px;display:grid;grid-template-columns:repeat(2,64px);gap:12px;font-size:10px;text-align:center}
+.pv .ic img{width:46px;display:block;margin:0 auto 3px}
+.pv .dk{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.2)}
+.pv .dk i{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#ff9bd6,#8a7bff)}
+.pv .lbl{position:absolute;left:24px;top:18px;font-weight:700}
+.pv .go{position:absolute;left:24px;right:24px;bottom:24px;height:64px;border-radius:20px;background:linear-gradient(90deg,#ff2fa0,#7a3cff 55%,#00c2ff);display:flex;align-items:center;justify-content:center;font:700 18px "Segoe UI";box-shadow:0 14px 40px rgba(255,47,160,.4)}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.st{height:110px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:600;border:1px solid transparent}
+.st img{width:46px}.st.on{border-color:rgba(255,155,214,.8);background:rgba(255,47,160,.15);box-shadow:0 0 24px rgba(255,47,160,.25)}
+.knobs{display:flex;gap:16px;align-items:center}
+.knob{width:96px;height:96px;border-radius:50%;background:conic-gradient(from 200deg,#ff2fa0,#7a3cff,#00c2ff 70%,rgba(255,255,255,.1) 70%);display:grid;place-items:center}
+.knob b{width:76px;height:76px;border-radius:50%;background:#1a1240;display:grid;place-items:center;font:700 20px "Segoe UI Variable Display"}
+.sw{display:grid;grid-template-columns:repeat(4,26px);gap:10px}.sw i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+</style></head><body><div class="mesh"></div><div class="glass"></div>
+<div class="side"><div class="brand"><img src="../../ui/img/logo.png"><div><b>Glassy</b><small>Make Windows glass</small></div></div>
+<div class="it on"><i>&#xE771;</i>Look</div><div class="it"><i>&#xE8B9;</i>Icons</div><div class="it"><i>&#xE71D;</i>Apps</div><div class="it"><i>&#xE7C4;</i>Taskbar</div><div class="it"><i>&#xE91B;</i>Backgrounds</div><div class="it"><i>&#xE895;</i>Automatic</div><div class="it"><i>&#xE777;</i>Backup</div><div class="it"><i>&#xE713;</i>Settings</div>
+<div class="pro"><b>♥ Support Glassy</b><small>Free & open source</small></div></div>
+<div class="main"><div class="hd"><div><h1>Pick your glass</h1><p>One theme drives every icon, accent and tint.</p></div><div class="chips"><span class="on">Aurora</span><span>Noir</span><span>Rose</span><span>Emerald</span></div></div>
+<div class="bento"><div class="b"><h3>Icon style</h3><div class="styles"><div class="st on"><img src="../../ui/img/themes/aurora/folder.png">Bubble</div><div class="st"><img src="../../ui/img/themes/aurora/folder-open.png">Liquid</div><div class="st"><img src="../../ui/img/themes/aurora/drive.png">Crystal</div><div class="st"><img src="../../ui/img/themes/aurora/settings.png">Neon</div><div class="st"><img src="../../ui/img/themes/aurora/apps.png">Lens</div><div class="st"><img src="../../ui/img/themes/aurora/favorites.png">Fade</div></div></div>
+<div class="b pv"><div class="lbl">Live preview</div><div class="scr"><div class="ic"><div><img src="../../ui/img/themes/aurora/this-pc.png">This PC</div><div><img src="../../ui/img/themes/aurora/recycle-full.png">Recycle</div><div><img src="../../ui/img/themes/aurora/folder.png">Projects</div><div><img src="../../ui/img/themes/aurora/music.png">Music</div></div><div class="dk"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="go">✦ Apply glass</div></div>
+<div class="b"><h3>Glass & colour</h3><div class="knobs"><div class="knob"><b>72%</b></div><div class="sw"><i style="background:#ff2fa0"></i><i style="background:#7a3cff"></i><i style="background:#00c2ff"></i><i style="background:#3dffb4"></i><i style="background:#ffd23d"></i><i style="background:#ff8a3d"></i><i style="background:#fff"></i><i style="background:#111"></i></div></div></div></div></div>
+</body></html>

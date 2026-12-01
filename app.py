@@ -605,8 +605,40 @@ class Api:
             return {"designs": [], "css": "", "photoCategories": {}}
 
     # ---------------------------------------------------------------- online moving backgrounds (free-licence videos)
-    _VID_CATS = {"rain": "rain", "sea": "sea waves ocean", "nature": "nature landscape", "forest": "forest trees", "waterfall": "waterfall",
-                 "snow": "snow falling", "clouds": "clouds timelapse", "night": "night city lights", "space": "space stars", "fire": "fire flames"}
+    _VID_CATS = {"rain": "rain", "storm": "thunderstorm lightning", "sea": "sea waves ocean", "underwater": "underwater coral fish",
+                 "nature": "nature landscape", "forest": "forest trees", "mountains": "mountains aerial", "waterfall": "waterfall",
+                 "snow": "snow falling", "clouds": "clouds timelapse", "sunset": "sunset", "aurora": "aurora borealis", "night": "night city lights",
+                 "city": "city timelapse", "space": "space stars galaxy", "earth": "earth from space ISS", "fire": "fire flames",
+                 "animals": "wildlife animals", "birds": "birds flying", "flowers": "flowers blooming", "cars": "cars driving road",
+                 "trains": "train railway", "abstract": "abstract animation"}
+
+    def bg_recent_download(self, since):
+        """The newest video saved in the Downloads folder after `since` (the Stars & fandom tab waits for it)."""
+        import time
+        try:
+            since = float(since)
+        except (TypeError, ValueError):
+            return {}
+        folders = []
+        try:
+            k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders")
+            folders.append(os.path.expandvars(winreg.QueryValueEx(k, "{374DE290-123F-4565-9164-39C4925E467B}")[0]))
+        except OSError:
+            pass
+        folders.append(os.path.join(os.path.expanduser("~"), "Downloads"))
+        best = None
+        for d in dict.fromkeys(folders):
+            try:
+                for e in os.scandir(d):
+                    if e.is_file() and e.name.lower().endswith((".mp4", ".webm", ".mov", ".mkv", ".gif")):
+                        st = e.stat()
+                        if st.st_mtime > since and st.st_size > 300_000 and (best is None or st.st_mtime > best[0]):
+                            best = (st.st_mtime, e.path, e.name, st.st_size)
+            except OSError:
+                pass
+        if not best or time.time() - best[0] < 2:          # still being written
+            return {}
+        return {"path": best[1], "name": best[2], "size": best[3]}
 
     def bg_videos(self, key, cont=""):
         """Landscape videos with free licences from Wikimedia Commons, each with a 1080p (or 720p) web version."""

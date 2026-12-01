@@ -478,3 +478,16 @@ body.skin-neon::before { background: radial-gradient(800px 500px at 0% 0%, rgba(
 body.skin-neon #glassbg { filter: blur(36px) saturate(1.8) brightness(.42) hue-rotate(-20deg); }
 body.skin-neon .card:hover { box-shadow: 0 0 0 1px rgba(0,229,255,.35), 0 0 24px rgba(255,61,203,.18); }
 body.skin-neon h1 { text-shadow: 0 0 18px rgba(255,61,203,.55); }
+/* Stars & fandom */
+.fangrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+.fan { position: relative; min-height: 112px; padding: 14px; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(135deg, hsl(var(--h) 80% 55% / .45), hsl(calc(var(--h) + 60) 80% 45% / .25)), rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.16); }
+.fan::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: hsl(var(--h) 90% 70% / .25); filter: blur(10px); }
+.fan b { font-size: 15px; position: relative; z-index: 1; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.fan div { display: flex; flex-wrap: wrap; gap: 6px; position: relative; z-index: 1; }
+.fan button { padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); font-size: 11.5px; cursor: pointer; }
+.fan button:hover { background: rgba(255,255,255,.2); }
+.fanwatch { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 22%, rgba(0,0,0,.3)); border: 1px solid var(--stroke2); }
+.fanwatch .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 0 0 var(--accent2); animation: pulse 1.4s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 10px transparent; } }
+.btn.sm { padding: 5px 12px; font-size: 12px; margin-inline-start: 8px; }

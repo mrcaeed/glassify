@@ -134,7 +134,7 @@
         <h1 data-i18n="bg.title">Backgrounds</h1>
         <p class="lead" data-i18n="bg.lead">Moving glass scenes and stunning photos for your desktop. Click one and it is on your desktop right away.</p>
         <div class="bgset" id="bgSet" hidden><span class="spin" id="bgSpin" hidden></span><span id="bgSetName"></span><button class="btn primary" id="bgSetBtn" data-i18n="bg.set">Set as background</button></div>
-        <div class="bgtabs"><button data-t="anim" class="on"><span>&#x25B6;</span> <b data-i18n="bg.animated">Animated</b></button><button data-t="live"><span class="livedot"></span> <b data-i18n="bg.live">Live cameras</b></button><button data-t="video"><span>&#x1F3AC;</span> <b data-i18n="bg.videos">Online videos</b></button><button data-t="photo"><span>&#x25A3;</span> <b data-i18n="bg.photos">Photos</b></button></div>
+        <div class="bgtabs"><button data-t="anim" class="on"><span>&#x25B6;</span> <b data-i18n="bg.animated">Animated</b></button><button data-t="live"><span class="livedot"></span> <b data-i18n="bg.live">Live cameras</b></button><button data-t="video"><span>&#x1F3AC;</span> <b data-i18n="bg.videos">Online videos</b></button><button data-t="photo"><span>&#x25A3;</span> <b data-i18n="bg.photos">Photos</b></button><button data-t="fan"><span>&#x26BD;</span> <b data-i18n="bg.fan">Stars &amp; fandom</b></button></div>
         <div class="card bgbar">
           <input type="search" id="bgSearch" data-i18n-ph="bg.search" placeholder="Search: rain, night, sea…">
           <div class="seg wrap" id="bgCats"></div>
@@ -142,6 +142,9 @@
         <div class="card" id="bgAnimCard"><p class="muted" data-i18n="bg.animHint">Drawn live behind your icons, lightly. They pause by themselves when a game or full-screen video is open.</p>
           <div class="bggrid anim" id="bgAnim"></div></div>
         <div class="card" id="bgLiveCard" hidden><p class="muted" data-i18n="bg.liveHint">Real cameras around the world, right now. They need the internet the whole time; if it drops, a calm background takes over by itself.</p><div class="bggrid" id="bgLive"></div></div>
+        <div class="card" id="bgFanCard" hidden><p class="muted" data-i18n="bg.fanHint">Players, clubs, anime, games and films. Each one opens on the site that publishes it: download the video you like there, and Glassy offers to put it on your desktop at once.</p>
+          <div class="fanwatch" id="fanWatch" hidden><span class="pulse"></span><span id="fanWatchTxt"></span></div>
+          <div class="fangrid" id="bgFan"></div></div>
         <div class="card" id="bgPhotoCard" hidden>
           <div class="bggrid" id="bgPhotos"></div>
           <div class="pager" id="bgPager"></div>
