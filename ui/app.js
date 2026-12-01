@@ -42,7 +42,7 @@ const T = {
     'set.updates': 'آپدیت خودکار', 'set.updatesHint': 'نسخه‌های جدید بی‌صدا در پس‌زمینه دانلود می‌شوند و وقتی آماده شد نوتیفیکیشن می‌گیری.',
     'set.version': 'نسخه', 'set.check': 'بررسی آپدیت', 'set.install': 'به‌روزرسانی', 'upd.latest': 'آخرین نسخه را داری.', 'upd.ready': 'نسخهٔ {v} آماده نصب است.',
     'upd.downloading': 'در حال دانلود نسخهٔ {v}…', 'upd.offline': 'الان نشد آپدیت را چک کنم؛ اینترنت را بررسی کن. خودش بعداً دوباره امتحان می‌کند.', 'upd.installing': 'نسخهٔ {v} در حال نصب است؛ برنامه چند ثانیه بسته و دوباره باز می‌شود…', 'upd.checking': 'در حال بررسی…',
-    'set.pauseHint': 'تا وقتی خاموشش نکنی، برنامه‌ها و پوشه‌های جدید دست‌نخورده می‌مانند.', 'set.lang': 'زبان', 'st.uac': 'برای اعمال، ویندوز اجازه می‌خواهد؛ «Yes» را بزن.',
+    'set.pauseHint': 'تا وقتی خاموشش نکنی، برنامه‌ها و پوشه‌های جدید دست‌نخورده می‌مانند.', 'set.lang': 'زبان', 'set.skin': 'طرح برنامه', 'set.skinHint': 'ظاهر همین پنجره. همان لحظه عوض می‌شود.', 'st.uac': 'برای اعمال، ویندوز اجازه می‌خواهد؛ «Yes» را بزن.',
   },
   en: {
     'stat.reg': 'settings', 'stat.folders': 'folders', 'stat.apps': 'apps',
@@ -334,14 +334,21 @@ async function bgApply() {
   $('#bgSetBtn').disabled = true; $('#bgSpin').hidden = false; $('#bgSetName').textContent = tr(kind === 'photo' ? 'bg.downloading' : kind === 'video' ? 'bg.dlvideo' : 'bg.setting'); el.classList.add('busy');
   let ok = false;
   let offline = false;
+  loadShow($('#bgSetName').textContent);
   try {
     if (kind === 'live') { const r = await pywebview.api.bg_set_live(value); ok = r.ok; offline = !!r.offline; }
     else ok = kind === 'photo' ? await pywebview.api.bg_set_photo(value) : kind === 'video' ? await pywebview.api.bg_set_video(value) : await pywebview.api.bg_set_animated(value);
   } catch (e) { ok = false; }
   el.classList.remove('busy'); $('#bgSpin').hidden = true;
+  if (ok) await new Promise(r => setTimeout(r, 900));   /* the new background fades in behind the overlay */
+  loadHide();
   if (ok) { try { S.background = (await pywebview.api.get_state()).settings.background || {}; } catch (e) { } /* what Python saved: a local file, not the web address */ $$('.bggrid button').forEach(x => x.classList.toggle('on', x === el)); $('#bgSetName').textContent = tr('bg.done'); $('#bgSetBtn').textContent = '✓'; }
   else { $('#bgSetName').textContent = tr(offline ? 'bg.offline2' : 'bg.failed'); $('#bgSetBtn').disabled = false; }
-}function bindBg() {
+}
+// the glass loading overlay for something that takes a moment (no progress number: a moving bar)
+function loadShow(msg) { const L = $('#loading'); if (!L) return; $('#loadMsg').textContent = msg || ''; $('.lbar').classList.add('indet'); L.hidden = false; }
+function loadHide() { const L = $('#loading'); if (!L) return; L.hidden = true; $('.lbar').classList.remove('indet'); }
+function bindBg() {
   $$('.bgtabs button').forEach(b => b.onclick = () => {
     bgTab = b.dataset.t; $$('.bgtabs button').forEach(x => x.classList.toggle('on', x === b));
     $('#bgAnimCard').hidden = bgTab !== 'anim'; $('#bgLiveCard').hidden = bgTab !== 'live'; $('#bgPhotoCard').hidden = bgTab === 'anim' || bgTab === 'live';
@@ -431,10 +438,14 @@ async function ensurePhotos(n) {
   return true;
 }
 async function showPhotoPage(p) {
-  const grid = $('#bgPhotos'); grid.innerHTML = '<p class="muted loading">…</p>'; $('#bgPager').innerHTML = '';
+  const grid = $('#bgPhotos');
+  // keep the old page in place (no jump) under a glass spinner until the new pictures have arrived
+  grid.style.minHeight = grid.offsetHeight ? grid.offsetHeight + 'px' : '';
+  if (grid.children.length && !grid.querySelector('.loading')) grid.classList.add('gridload'); else grid.innerHTML = '<p class="muted loading">…</p>';
+  $('#bgPager').querySelectorAll('button').forEach(b => b.disabled = true);
   const ok = await ensurePhotos(p * PER_PAGE + 1);            // one extra so we know whether a next page exists
   if (ok === false) return;
-  if (ok === 'error') { grid.innerHTML = `<p class="muted">${tr('bg.offline')}</p>`; return; }
+  if (ok === 'error') { grid.classList.remove('gridload'); grid.style.minHeight = ''; grid.innerHTML = `<p class="muted">${tr('bg.offline')}</p>`; return; }
   const pages = Math.max(1, Math.ceil(photoList.length / PER_PAGE)); photoPage = Math.min(p, pages);
   const items = photoList.slice((photoPage - 1) * PER_PAGE, photoPage * PER_PAGE);
   const isVid = photoKey.startsWith('video|');
@@ -442,6 +453,9 @@ async function showPhotoPage(p) {
   grid.querySelectorAll('button').forEach(b => { b.onclick = () => bgSelect(b, isVid ? 'video' : 'photo', b.dataset.url, (b.title || '').split('\n')[0]); b.ondblclick = bgApply;
     if (isVid && b.dataset.preview) hoverPreview(b, () => { const v = document.createElement('video'); v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.src = b.dataset.preview; return v; }); });
   renderPager(pages);
+  const imgs = [...grid.querySelectorAll('img')].slice(0, 8);
+  await Promise.race([Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))), new Promise(r => setTimeout(r, 4000))]);
+  grid.classList.remove('gridload'); grid.style.minHeight = '';
 }
 function renderPager(pages) {
   const p = photoPage, more = !photoDone, last = pages + (more ? 1 : 0);
@@ -678,7 +692,7 @@ async function init() {
   $('#sysInfo').innerHTML = `Windows build ${state.build}<br>${state.admin ? '✓ Administrator' : '⚠ ' + tr('st.admin')}<br>v${state.version}`;
   $('#aboutVer').textContent = 'Version ' + state.version;
   userWall = await pywebview.api.get_wallpaper();
-  updateWall(); renderDock();
+  updateWall(); renderDock(); glassBackdrop(); bindSkins();
   pywebview.api.app_previews();
 
   $$('.nav a').forEach(a => a.onclick = () => {
@@ -756,3 +770,29 @@ async function start() {
 }
 window.addEventListener('pywebviewready', start);
 const poll = setInterval(() => { if (started) clearInterval(poll); else start(); }, 300);
+
+// Glass window: the desktop picture, blurred and darkened, lined up with where the window sits on the screen.
+// It looks like real frosted glass, stays clear when another window is in front, and costs almost nothing.
+function glassBackdrop() {
+  if (!userWall) return;
+  let g = document.getElementById('glassbg');
+  if (!g) { g = document.createElement('div'); g.id = 'glassbg'; document.body.prepend(g); }
+  g.style.backgroundImage = `url("${userWall}")`;
+  g.style.width = screen.width + 'px'; g.style.height = screen.height + 'px';
+  let lx = null, ly = null;
+  const place = () => {
+    const x = window.screenX - (screen.availLeft || 0), y = window.screenY - (screen.availTop || 0);
+    if (x !== lx || y !== ly) { lx = x; ly = y; g.style.transform = `translate(${-x}px, ${-y}px)`; }
+  };
+  place(); clearInterval(glassBackdrop.t); glassBackdrop.t = setInterval(place, 60);
+}
+// app designs (Settings > App design): only colours, fonts and shapes change; every page stays the same
+function setSkin(s) {
+  document.body.classList.remove('skin-aurora', 'skin-noir', 'skin-liquid', 'skin-neon');
+  document.body.classList.add('skin-' + (s || 'aurora'));
+  $$('#skins button').forEach(b => b.classList.toggle('on', b.dataset.s === (s || 'aurora')));
+}
+function bindSkins() {
+  setSkin(S.skin);
+  $$('#skins button').forEach(b => b.onclick = () => { S.skin = b.dataset.s; setSkin(S.skin); pywebview.api.save_settings({ skin: S.skin }); });
+}

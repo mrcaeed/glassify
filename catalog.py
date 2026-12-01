@@ -18,7 +18,7 @@ MAX_CSS = 400_000
 
 
 def _get(url, limit):
-    req = urllib.request.Request(url, headers={"User-Agent": "Glassify catalog"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Glassy catalog (https://github.com/mrcaeed/glassify)"})
     with urllib.request.urlopen(req, timeout=20) as r:
         data = r.read(limit + 1)
     if len(data) > limit:

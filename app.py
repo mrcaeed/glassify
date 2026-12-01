@@ -115,6 +115,10 @@ def journal_counts():
     return out
 
 
+# Wikimedia refuses programs that do not say who they are (HTTP 429): name the app and where to reach us
+WIKI_UA = "Glassy/%s (https://github.com/mrcaeed/glassify; Windows wallpaper app)" % APP_VERSION
+
+
 class Api:
     def __init__(self):
         self._window = None
@@ -619,7 +623,7 @@ class Api:
         if cont:
             q["gsroffset"] = cont
         req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q),
-                                     headers={"User-Agent": "Glassify/%s (Windows wallpaper app)" % APP_VERSION})
+                                     headers={"User-Agent": WIKI_UA})
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
                 data = json.loads(r.read().decode("utf-8"))
@@ -644,24 +648,54 @@ class Api:
         return {"items": items, "cont": str(c.get("gsroffset") or "")}
 
     def bg_set_video(self, url):
-        """Download the web version once (usually 10-60 MB), then play it behind the icons."""
-        import urllib.request, hashlib
+        """Download the web version once (usually 10-60 MB), then play it behind the icons.
+        If that copy is missing or Wikimedia asks us to slow down, the other sizes are tried (and once more after a pause)."""
+        import urllib.request, urllib.error, hashlib, time, re
         if not url.startswith("https://upload.wikimedia.org/"):
             return False
         d = os.path.join(DATA, "backgrounds"); os.makedirs(d, exist_ok=True)
         out = os.path.join(d, "v-" + hashlib.md5(url.encode()).hexdigest()[:16] + ".webm")
         if not os.path.exists(out):
-            req = urllib.request.Request(url, headers={"User-Agent": "Glassify/%s (Windows wallpaper app)" % APP_VERSION})
-            tmp = out + ".part"
-            with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
-                while True:
-                    chunk = r.read(1 << 20)
-                    if not chunk:
+            tries = [url]
+            m = re.match(r"(https://upload\.wikimedia\.org/wikipedia/commons/)transcoded/(\w/\w\w/)([^/]+)/[^/]+$", url)
+            if m:
+                base = url[:url.rfind("/") + 1] + m.group(3)
+                for k in ("1080p.vp9.webm", "720p.vp9.webm", "720p.webm", "480p.vp9.webm"):
+                    u = base + "." + k
+                    if u not in tries:
+                        tries.append(u)
+                if m.group(3).lower().endswith(".webm"):
+                    tries.append(m.group(1) + m.group(2) + m.group(3))      # the original file
+            tmp, last = out + ".part", None
+            for attempt in range(2):
+                for u in tries:
+                    try:
+                        req = urllib.request.Request(u, headers={"User-Agent": WIKI_UA})
+                        with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
+                            while True:
+                                chunk = r.read(1 << 20)
+                                if not chunk:
+                                    break
+                                f.write(chunk)
+                                if f.tell() > 300 * 1024 * 1024:        # never more than 300 MB
+                                    raise ValueError("too large")
+                        os.replace(tmp, out)
+                        last = None
                         break
-                    f.write(chunk)
-                    if f.tell() > 300 * 1024 * 1024:        # never more than 300 MB
-                        raise ValueError("too large")
-            os.replace(tmp, out)
+                    except Exception as e:
+                        last = e
+                        self.log("video %s: %s" % (u[-60:], e))
+                        if isinstance(e, urllib.error.HTTPError) and e.code == 429:
+                            time.sleep(3)
+                if last is None:
+                    break
+                time.sleep(4)
+            if last is not None:
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+                raise last
         return self.bg_set_animated(out)
 
     def bg_photos(self, cat, cont=""):
@@ -685,7 +719,7 @@ class Api:
             if cont:
                 q["gcmcontinue"] = cont
         url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q)
-        req = urllib.request.Request(url, headers={"User-Agent": "Glassify/%s (Windows wallpaper app)" % APP_VERSION})
+        req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
                 data = json.loads(r.read().decode("utf-8"))
@@ -739,7 +773,7 @@ class Api:
         d = os.path.join(DATA, "backgrounds"); os.makedirs(d, exist_ok=True)
         out = os.path.join(d, hashlib.md5(url.encode()).hexdigest()[:16] + (os.path.splitext(url.split("?")[0])[1].lower() or ".jpg"))
         if not os.path.exists(out):
-            req = urllib.request.Request(url, headers={"User-Agent": "Glassify/%s (Windows wallpaper app)" % APP_VERSION})
+            req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
             tmp = out + ".part"
             with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
                 f.write(r.read())
@@ -1039,25 +1073,17 @@ def start_tray(api, window):
 
 
 def make_glass(window):
-    """Acrylic backdrop + dark frame behind the transparent web view (Windows 11)."""
+    """Dark frame and rounded corners (Windows 11). The glass itself is drawn by the page (glassBackdrop in app.js):
+    Windows' own acrylic turns grey whenever another window is in front, and washes out see-through web pages."""
     try:
         hwnd = window.native.Handle.ToInt32()
         dwm = ctypes.windll.dwmapi
-
-        class MARGINS(ctypes.Structure):
-            _fields_ = [("l", ctypes.c_int), ("r", ctypes.c_int), ("t", ctypes.c_int), ("b", ctypes.c_int)]
-
         dark = ctypes.c_int(1)
         dwm.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(dark), 4)          # immersive dark mode
-        backdrop = ctypes.c_int(3)                                           # acrylic
-        dwm.DwmSetWindowAttribute(hwnd, 38, ctypes.byref(backdrop), 4)
         corner = ctypes.c_int(2)
         dwm.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(corner), 4)       # rounded corners
-        m = MARGINS(-1, -1, -1, -1)
-        dwm.DwmExtendFrameIntoClientArea(hwnd, ctypes.byref(m))
     except Exception as e:
-        print("glass backdrop:", e)
-
+        print("glass frame:", e)
 
 def has_webview2():
     keys = [(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"),
@@ -1101,7 +1127,7 @@ def main():
     win = webview.create_window(
         "Glassy", os.path.join(RES, "ui", "index.html"), js_api=api,
         width=1280, height=820, min_size=(1060, 700), frameless=True, easy_drag=False,
-        transparent=True, background_color="#000000",
+        transparent=False, background_color="#10121E",
     )
     api._window = win
     hidden = "--tray" in sys.argv

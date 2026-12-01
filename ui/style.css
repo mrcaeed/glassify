@@ -20,7 +20,7 @@ body::before { /* soft aurora behind the acrylic window */
   background:
     radial-gradient(900px 500px at 10% -10%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 60%),
     radial-gradient(700px 500px at 110% 110%, color-mix(in srgb, var(--accent2) 26%, transparent), transparent 60%),
-    rgba(14, 16, 30, .55);
+    rgba(14, 16, 30, .18);
 }
 button { font: inherit; color: inherit; }
 a { color: var(--accent2); text-decoration: none; }
@@ -31,7 +31,7 @@ p { margin: 0; color: var(--text2); }
 .lead { color: var(--text2); margin-bottom: 18px; max-width: 640px; }
 .muted { color: var(--muted); }
 
-.app { display: grid; grid-template-rows: 52px 1fr 64px; height: 100%; }
+.app { display: grid; grid-template-rows: 52px 1fr; height: 100%; }
 
 /* title bar */
 .titlebar { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 18px; }
@@ -196,7 +196,10 @@ p { margin: 0; color: var(--text2); }
 .toggle span::after { background: radial-gradient(circle at 35% 30%, #fff, #e6e9f5 60%, #c9cde0); }
 
 /* action bar */
-.actionbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 24px; border-top: 1px solid var(--stroke); background: rgba(10, 12, 25, .25); }
+/* no bottom bar: progress shows in the loading overlay; "Apply" floats as a glass button where a page needs it */
+.actionbar { position: fixed; right: 22px; bottom: 18px; z-index: 20; padding: 0; border: 0; background: none; }
+.actionbar .status { display: none; }
+.actionbar #applyBtn { box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .status { display: flex; align-items: center; gap: 14px; flex: 1; color: var(--text2); }
 .bar { width: 220px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s; }
@@ -418,3 +421,60 @@ select.langsel.big { padding: 8px 30px 8px 12px; border-radius: 10px; border: 1p
 #loadMsg { margin: 18px 0 12px; font-size: 13px; min-height: 18px; }
 .lbar { height: 5px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; }
 .lbar i { display: block; height: 100%; width: 5%; border-radius: 5px; background: linear-gradient(90deg, var(--accent, #6e73ff), var(--accent2, #6edcff)); transition: width .4s; }
+
+.lbar.indet i { width: 35% !important; animation: indet 1.2s ease-in-out infinite; }
+@keyframes indet { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+
+/* frosted glass window (see glassBackdrop in app.js) */
+html { background: #10121E; }
+#glassbg { position: fixed; left: 0; top: 0; z-index: -2; background-size: cover; background-position: center; pointer-events: none;
+  filter: blur(34px) saturate(1.45) brightness(.62); will-change: transform; }
+body::before { background:
+    radial-gradient(900px 500px at 10% -10%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, color-mix(in srgb, var(--accent2) 20%, transparent), transparent 60%),
+    linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,0) 40%),
+    rgba(12, 14, 28, .38) !important; }
+/* changing photo/video pages: the old page stays, dimmed, under a spinner (no jump) */
+#bgPhotos { position: relative; }
+#bgPhotos.gridload > * { opacity: .35; filter: blur(2px); transition: opacity .2s, filter .2s; pointer-events: none; }
+#bgPhotos.gridload::after { content: ""; position: absolute; left: 50%; top: min(50%, 180px); width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  border-radius: 50%; border: 3px solid rgba(255,255,255,.18); border-top-color: var(--accent2); animation: spin .8s linear infinite;
+  box-shadow: 0 0 30px color-mix(in srgb, var(--accent2) 40%, transparent); }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* ---------------------------------------------------------------- app designs */
+.skins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.skins button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; cursor: pointer;
+  background: var(--glass); border: 1px solid var(--stroke); transition: border-color .2s, transform .2s; }
+.skins button:hover { transform: translateY(-2px); }
+.skins button.on { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--accent2), 0 8px 24px rgba(0,0,0,.3); }
+.skins .sw { width: 100%; height: 54px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); }
+.sw-aurora { background: linear-gradient(135deg, #6EDCFF55, #6E73FF99 50%, #F078DC66), #141830; }
+.sw-noir { background: linear-gradient(135deg, #0b0b0d, #1a1712 60%, #3a2e12), #000; box-shadow: inset 0 -3px 0 #D4AF37; }
+.sw-liquid { background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 45%, rgba(140,200,255,.35)), #5b6b8c; }
+.sw-neon { background: linear-gradient(135deg, #07060f, #120a24); box-shadow: inset 0 0 0 2px #FF3DCB, inset 0 0 18px #00E5FF; }
+
+/* Noir Gold: black glass, warm gold accents, ivory text */
+body.skin-noir { --accent: #D4AF37; --accent2: #F3D27A; --text: #F7F2E4; --text2: rgba(247,242,228,.74); --muted: rgba(247,242,228,.5);
+  --glass: rgba(255,248,230,.045); --glass2: rgba(255,248,230,.08); --stroke: rgba(243,210,122,.16); --stroke2: rgba(243,210,122,.3); }
+body.skin-noir::before { background: radial-gradient(900px 520px at 0% -10%, rgba(212,175,55,.16), transparent 60%),
+  radial-gradient(700px 500px at 110% 110%, rgba(212,175,55,.10), transparent 60%), rgba(4, 4, 6, .62) !important; }
+body.skin-noir #glassbg { filter: blur(40px) saturate(.6) brightness(.38); }
+body.skin-noir h1 { background: linear-gradient(90deg, #F7F2E4, #F3D27A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body.skin-noir .btn.primary { background: linear-gradient(180deg, #F3D27A, #C49A2C); color: #1a1406; }
+
+/* Liquid: light, thick glass, big round shapes */
+body.skin-liquid { --accent: #4FA8FF; --accent2: #9FE3FF; --text: #FFFFFF; --text2: rgba(255,255,255,.85); --muted: rgba(255,255,255,.62);
+  --glass: rgba(255,255,255,.13); --glass2: rgba(255,255,255,.2); --stroke: rgba(255,255,255,.32); --stroke2: rgba(255,255,255,.5); --radius: 22px; }
+body.skin-liquid::before { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,0) 45%), rgba(30, 40, 70, .22) !important; }
+body.skin-liquid #glassbg { filter: blur(26px) saturate(1.6) brightness(.8); }
+body.skin-liquid .card { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.18); }
+body.skin-liquid p, body.skin-liquid h3 { text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+
+/* Neon: deep night glass with pink and cyan light */
+body.skin-neon { --accent: #FF3DCB; --accent2: #00E5FF; --text: #F4F0FF; --text2: rgba(230,225,255,.76); --muted: rgba(230,225,255,.5);
+  --glass: rgba(20, 10, 40, .35); --glass2: rgba(40, 20, 70, .4); --stroke: rgba(0,229,255,.22); --stroke2: rgba(255,61,203,.4); }
+body.skin-neon::before { background: radial-gradient(800px 500px at 0% 0%, rgba(255,61,203,.22), transparent 60%),
+  radial-gradient(800px 500px at 100% 100%, rgba(0,229,255,.18), transparent 60%), rgba(5, 3, 14, .6) !important; }
+body.skin-neon #glassbg { filter: blur(36px) saturate(1.8) brightness(.42) hue-rotate(-20deg); }
+body.skin-neon .card:hover { box-shadow: 0 0 0 1px rgba(0,229,255,.35), 0 0 24px rgba(255,61,203,.18); }
+body.skin-neon h1 { text-shadow: 0 0 18px rgba(255,61,203,.55); }
