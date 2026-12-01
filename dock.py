@@ -93,9 +93,16 @@ def taskbars():
     return found
 
 
+_TB = {"list": [], "at": 0}
+
+
 def show_taskbar(show):
-    """Auto-hide alone still lets the Windows taskbar slide up under the dock, so it is hidden fully while the dock runs."""
-    for h in taskbars():
+    """Auto-hide alone still lets the Windows taskbar slide up under the dock, so it is hidden fully while the dock runs.
+    The taskbar windows are looked up at most every 3 seconds (this runs several times a second)."""
+    import time
+    if show or time.time() - _TB["at"] > 3:
+        _TB.update(list=taskbars(), at=time.time())
+    for h in _TB["list"]:
         if bool(u32.IsWindowVisible(h)) != bool(show):
             u32.ShowWindow(h, 5 if show else 0)       # SW_SHOW / SW_HIDE
 
@@ -183,10 +190,39 @@ def activate(hwnd):
 
 
 # ------------------------------------------------------------------ icons (rendered once, cached)
-def icon_urls(paths):
-    """{path: data-url} for exe/lnk paths; new ones are grabbed in one PowerShell call."""
+_URLS = {}          # key -> data url, kept in memory so polling never re-reads files
+_KEYS = {}          # (path, style signature) -> key
+
+
+def icon_keys(paths):
+    """{path: key} for exe/lnk/AUMID paths. New icons are grabbed in one PowerShell call and rendered once;
+    the page asks for a key's picture only the first time it sees it (see DockApi.icons)."""
+    sig = "%s|%s|%s" % (STYLE.get("style"), STYLE.get("color"), STYLE.get("round"))
+    todo = [p for p in paths if p and (p, sig) not in _KEYS]
+    if not todo:
+        return {p: _KEYS[(p, sig)] for p in paths if p}
+    for p, f in icon_files(todo).items():
+        f = styled(p, f)
+        if f and os.path.exists(f):
+            k = hashlib.md5((f + sig).encode()).hexdigest()[:16]
+            if k not in _URLS:
+                with open(f, "rb") as fh:
+                    _URLS[k] = "data:image/png;base64," + base64.b64encode(fh.read()).decode()
+            _KEYS[(p, sig)] = k
+        else:
+            _KEYS[(p, sig)] = ""
+    return {p: _KEYS.get((p, sig), "") for p in paths if p}
+
+
+def _src(p):
+    """What the shell should draw: a Store app (AUMID) lives in shell:AppsFolder."""
+    return "shell:AppsFolder\\" + p[6:] if p.startswith("aumid:") else p.split("|")[0]
+
+
+def icon_files(paths):
+    """{path: raw png} for exe/lnk/AUMID paths; missing ones are grabbed in one PowerShell call."""
     want = {p: os.path.join(ICONS, hashlib.md5(p.lower().encode()).hexdigest() + ".png") for p in paths if p}
-    missing = [(p, f) for p, f in want.items() if not os.path.exists(f)]
+    missing = [(_src(p), f) for p, f in want.items() if not os.path.exists(f)]
     if missing:
         grab = os.path.join(ROOT, "scripts", "IconGrab.cs")
         lst = os.path.join(ICONS, "todo-%s.txt" % os.urandom(6).hex())
@@ -199,13 +235,7 @@ def icon_urls(paths):
             os.remove(lst)
         except OSError:
             pass
-    out = {}
-    for p, f in want.items():
-        f = styled(p, f)
-        if f and os.path.exists(f):
-            with open(f, "rb") as fh:
-                out[p] = "data:image/png;base64," + base64.b64encode(fh.read()).decode()
-    return out
+    return want
 
 
 STYLE = {}          # filled from settings: the icon look the user picked on the Apps page
@@ -216,7 +246,8 @@ def styled(path, raw):
     """The dock shows icons in the same style as the rest of Windows (bubble, fade, ...)."""
     st = STYLE.get("style", "")
     if st in ("", "original", "default", "classic"):
-        return raw
+        raw = normalized(raw)
+        return rounded(raw) if STYLE.get("round") else raw
     try:
         sys.path.insert(0, os.path.join(RES, "engine"))
         import glass_styles as gs
@@ -224,12 +255,12 @@ def styled(path, raw):
             return raw
         col = STYLE.get("color", "#FFFFFF").lstrip("#")
         rgb = tuple(int(col[i:i + 2], 16) for i in (0, 2, 4)) if len(col) == 6 else (255, 255, 255)
-        key = hashlib.md5(("%s|%s|%s|%s|%s" % (path.lower(), st, STYLE.get("opacity", 100), col, NAMES.get(path, ""))).encode()).hexdigest()
+        key = hashlib.md5(("r3|%s|%s|%s|%s|%s|%s" % (path.lower(), st, STYLE.get("opacity", 100), col, NAMES.get(path, ""), STYLE.get("round"))).encode()).hexdigest()
         out = os.path.join(ICONS, "s-" + key + ".png")
         if os.path.exists(out):
             return out
         name = NAMES.get(path) or os.path.splitext(os.path.basename(path.split("|")[0]))[0]
-        exe = path.split("|")[0]
+        exe = "" if path.startswith("aumid:") else path.split("|")[0]
         src = raw if os.path.exists(raw) else None
         if src is None and not (st == "bubble" and gs.brand_glyph(name, exe) is not None):
             return raw
@@ -239,7 +270,56 @@ def styled(path, raw):
                 from PIL import Image
                 Image.new("RGBA", (64, 64), (255, 255, 255, 255)).save(src)
         im = gs.render(src, st, int(STYLE.get("opacity", 100)), rgb, name, exe)
-        im.resize((128, 128)).save(out)
+        im = im.resize((128, 128))
+        if STYLE.get("round") and st not in ("bubble",):
+            im = _round(im)
+        im.save(out)
+        return out
+    except Exception:
+        return raw
+
+
+def _round(im):
+    """Any icon inside a clear glass circle (the "Round icons" option)."""
+    from PIL import Image, ImageDraw, ImageFilter
+    n = im.width
+    disc = Image.new("L", (n, n)); ImageDraw.Draw(disc).ellipse((2, 2, n - 3, n - 3), fill=255)
+    out = Image.new("RGBA", (n, n))
+    glass = Image.new("RGBA", (n, n), (255, 255, 255, 46)); glass.putalpha(disc.point(lambda v: v * 46 // 255))
+    out.alpha_composite(glass)
+    bb = im.getchannel("A").getbbox() or (0, 0, n, n)
+    ic = im.crop(bb); k = (n * 0.62) / max(ic.size); ic = ic.resize((max(1, int(ic.width * k)), max(1, int(ic.height * k))), Image.LANCZOS)
+    out.alpha_composite(ic, ((n - ic.width) // 2, (n - ic.height) // 2))
+    out.putalpha(Image.composite(out.getchannel("A"), Image.new("L", (n, n)), disc))
+    rim = Image.new("RGBA", (n, n)); ImageDraw.Draw(rim).ellipse((2, 2, n - 3, n - 3), outline=(255, 255, 255, 150), width=2)
+    out.alpha_composite(rim)
+    return out
+
+
+def normalized(raw):
+    """Some programs (Core Temp, old tools) only ship a tiny icon with lots of empty space: crop and enlarge it."""
+    try:
+        from PIL import Image
+        im = Image.open(raw).convert("RGBA")
+        bb = im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
+        if not bb or max(bb[2] - bb[0], bb[3] - bb[1]) >= im.width * 0.6:
+            return raw
+        out = os.path.join(ICONS, "n-" + os.path.basename(raw))
+        if not os.path.exists(out):
+            ic = im.crop(bb); k = 112 / max(ic.size)
+            ic = ic.resize((max(1, int(ic.width * k)), max(1, int(ic.height * k))), Image.LANCZOS)
+            c = Image.new("RGBA", (128, 128)); c.alpha_composite(ic, ((128 - ic.width) // 2, (128 - ic.height) // 2)); c.save(out)
+        return out
+    except Exception:
+        return raw
+
+
+def rounded(raw):
+    try:
+        out = os.path.join(ICONS, "r-" + os.path.basename(raw))
+        if not os.path.exists(out) and os.path.exists(raw):
+            from PIL import Image
+            _round(Image.open(raw).convert("RGBA").resize((128, 128))).save(out)
         return out
     except Exception:
         return raw
@@ -305,57 +385,158 @@ class DockApi:
         return True
 
     def pins(self):
-        """Apps pinned to the Windows taskbar, in one PowerShell call (name, shortcut, target)."""
-        if self._pins is None:
+        """Apps pinned to the Windows taskbar, in the taskbar's own order, Store apps (WhatsApp, Calculator...) included.
+        Read again every 30 seconds in case the user pins or unpins something."""
+        import time
+        if self._pins is None or time.time() - getattr(self, "_pins_at", 0) > 30:
+            self._pins_at = time.time()
+            self._pins = self._read_pins()
+        return self._pins
+
+    def _read_pins(self):
+        lnks = self._lnk_pins()
+        try:
+            import winreg
+            k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband")
+            blob = winreg.QueryValueEx(k, "Favorites")[0]
+        except OSError:
+            blob = b""
+        import re
+        pos = {}
+        for off in (0, 1):
+            s = blob[off:].decode("utf-16-le", "ignore")
+            for m in re.finditer(r"[A-Za-z0-9.\-]+_[a-z0-9]{13}![A-Za-z0-9.\-]+", s):
+                pos.setdefault("aumid:" + m.group(0), m.start() * 2 + off)
+            for p in lnks:
+                i = s.find(os.path.basename(p["lnk"]))
+                if i >= 0:
+                    pos.setdefault(p["lnk"], i * 2 + off)
+        names = self._start_names() if any(k.startswith("aumid:") for k in pos) else {}
+        out = [dict(p, order=pos.get(p["lnk"], 10 ** 9)) for p in lnks]
+        for k, o in pos.items():
+            if k.startswith("aumid:"):
+                aumid = k[6:]
+                out.append({"name": names.get(aumid) or aumid.split("_")[0].split(".")[-1], "lnk": k, "target": "", "aumid": aumid, "order": o})
+        out.sort(key=lambda p: p["order"])
+        return out
+
+    def _start_names(self):
+        if getattr(self, "_names", None) is None:
+            try:
+                r = subprocess.run(["powershell", "-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-StartApps | ConvertTo-Json -Compress"],
+                                   capture_output=True, creationflags=CREATE_NO_WINDOW, timeout=60)
+                self._names = {a["AppID"]: a["Name"] for a in json.loads(r.stdout.decode("utf-8") or "[]")}
+            except Exception:
+                self._names = {}
+        return self._names
+
+    def _lnk_pins(self):
+        if True:
             ps = ("$ws = New-Object -ComObject WScript.Shell; @(Get-ChildItem -LiteralPath '%s' -Filter *.lnk | Sort-Object Name | "
                   "ForEach-Object { [pscustomobject]@{ name = $_.BaseName; lnk = $_.FullName; target = $ws.CreateShortcut($_.FullName).TargetPath } }) | ConvertTo-Json -Compress") % PINS
             try:
                 r = subprocess.run(["powershell", "-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; " + ps],
                                    capture_output=True, creationflags=CREATE_NO_WINDOW, timeout=60)
                 data = json.loads(r.stdout.decode("utf-8") or "[]")
-                self._pins = data if isinstance(data, list) else [data]
+                return data if isinstance(data, list) else [data]
             except Exception:
-                self._pins = []
-        return self._pins
+                return []
 
     def state(self):
-        """Pinned apps + open windows, grouped by program, with icons."""
+        """Pinned apps + open windows, grouped by program. Icons go as short keys; the page fetches each picture once."""
         pins = self.pins()
         wins = open_windows(self._own)
         s = load_settings()
-        STYLE.update(style=s.get("appStyle", "bubble"), opacity=100, color=s.get("glyphColor", "#FFFFFF"))   # the dock always shows icons at full strength
+        STYLE.update(style=s.get("appStyle", "bubble"), opacity=100, color=s.get("glyphColor", "#FFFFFF"),   # full strength in the dock
+                     round=bool(s.get("dockRound", False)))
         for p in pins:
             NAMES[p["lnk"]] = p["name"]
         for w in wins:
-            NAMES.setdefault(w["exe"], w["store"] or _pretty(w["exe"], w["title"]))
-        urls = icon_urls([p["lnk"] for p in pins] + list({w["exe"] for w in wins}))
-        apps, by_exe = [], {}
+            if w["exe"] not in NAMES:
+                NAMES[w["exe"]] = w["store"] or _pretty(w["exe"], w["title"])
+        keys = icon_keys([p["lnk"] for p in pins] + list({w["exe"] for w in wins}))
+        apps, by_exe, by_pkg = [], {}, {}
         for p in pins:
-            a = {"name": p["name"], "lnk": p["lnk"], "exe": p["target"], "icon": urls.get(p["lnk"], ""), "windows": [], "pinned": True}
+            a = {"id": p["lnk"], "name": p["name"], "lnk": p["lnk"], "exe": p["target"], "icon": keys.get(p["lnk"], ""), "windows": [], "pinned": True}
             apps.append(a)
-            if p["target"]:
+            if p.get("aumid"):
+                by_pkg[p["aumid"].split("!")[0].split("_")[0].lower() + "_"] = a      # "5319275a.whatsappdesktop_"
+            elif p["target"]:
                 by_exe[p["target"].lower()] = a
+            elif p["name"].lower() in ("file explorer", "explorer"):
+                by_exe[os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "explorer.exe").lower()] = a
         for w in wins:
-            a = by_exe.get(w["exe"].lower())
+            ex = w["exe"].lower()
+            a = by_exe.get(ex) or next((v for k, v in by_pkg.items() if "\\windowsapps\\" in ex and ("\\" + k) in ex), None)
             if not a:
-                a = {"name": NAMES.get(w["exe"]) or w["title"], "lnk": "", "exe": w["exe"].split("|")[0],
-                     "icon": urls.get(w["exe"], ""), "windows": [], "pinned": False}
+                a = {"id": w["exe"], "name": NAMES.get(w["exe"]) or w["title"], "lnk": "", "exe": w["exe"].split("|")[0],
+                     "icon": keys.get(w["exe"], ""), "windows": [], "pinned": False}
                 apps.append(a)
-                by_exe[w["exe"].lower()] = a
+                by_exe[ex] = a
             a["windows"].append({"hwnd": w["hwnd"], "title": w["title"], "min": w["min"]})
         fg = u32.GetForegroundWindow()
         for a in apps:
             a["active"] = any(w["hwnd"] == fg for w in a["windows"])
         return apps
 
+    def extra_css(self):
+        """Designs that arrived through the online catalog after this version was installed."""
+        try:
+            import catalog
+            return catalog.load().get("css", "")
+        except Exception:
+            return ""
+
+    def icons(self, keys):
+        """The pictures for icon keys the page has not seen yet."""
+        return {k: _URLS.get(k, "") for k in keys}
+
     def click(self, app):
         if app.get("windows"):
             activate(app["windows"][0]["hwnd"])
+        elif app.get("lnk", "").startswith("aumid:"):
+            os.startfile("shell:AppsFolder\\" + app["lnk"][6:])
         elif app.get("lnk"):
             os.startfile(app["lnk"])
         elif app.get("exe"):
             os.startfile(app["exe"])
 
+    # ---------------------------------------------------------------- tray corner (Wi-Fi, sound, battery, language, clock)
+    def tray(self):
+        out = {"net": bool(ctypes.windll.wininet.InternetGetConnectedState(ctypes.byref(wt.DWORD()), 0)), "battery": None, "lang": ""}
+        class SPS(ctypes.Structure):
+            _fields_ = [("ac", ctypes.c_byte), ("flag", ctypes.c_byte), ("pct", ctypes.c_byte), ("saver", ctypes.c_byte), ("life", wt.DWORD), ("full", wt.DWORD)]
+        sp = SPS()
+        if k32.GetSystemPowerStatus(ctypes.byref(sp)) and not (sp.flag & 128) and 0 <= (sp.pct & 0xFF) <= 100:   # 128 = no battery
+            out["battery"] = {"pct": sp.pct & 0xFF, "charging": sp.ac == 1}
+        try:
+            tid = u32.GetWindowThreadProcessId(u32.GetForegroundWindow(), None)
+            lid = u32.GetKeyboardLayout(tid) & 0xFFFF
+            buf = ctypes.create_unicode_buffer(9)
+            if k32.GetLocaleInfoW(lid, 0x59, buf, 9):            # LOCALE_SISO639LANGNAME
+                out["lang"] = buf.value.upper()
+        except Exception:
+            pass
+        out["muted"] = False
+        return out
+
+    def _keys(self, *vk):
+        for v in vk:
+            u32.keybd_event(v, 0, 0, 0)
+        for v in reversed(vk):
+            u32.keybd_event(v, 0, 2, 0)
+
+    def quick_settings(self):
+        self._keys(0x5B, 0x41)            # Win+A: Wi-Fi, Bluetooth, sound, brightness
+        return True
+
+    def notifications(self):
+        self._keys(0x5B, 0x4E)            # Win+N: notifications and calendar
+        return True
+
+    def switch_lang(self):
+        self._keys(0x5B, 0x20)            # Win+Space: next keyboard language
+        return True
     def start(self):
         u32.keybd_event(0x5B, 0, 0, 0); u32.keybd_event(0x5B, 0, 2, 0)   # Windows key: open Start
 
@@ -492,6 +673,10 @@ def main():
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
                 if tb:
                     u32.SetForegroundWindow(tb)
+                    time.sleep(0.25)
+                    api._keys(0x5B, 0x42)                    # Win+B: focus the tray's "show hidden icons" arrow
+                    time.sleep(0.15)
+                    api._keys(0x0D)                          # Enter: open it
             if peek_until:
                 if pt.y >= sh - 60:
                     peek_until = max(peek_until, now + 1.5)
@@ -501,11 +686,13 @@ def main():
                 u32.ShowWindow(h, 4)                       # SW_SHOWNOACTIVATE
             show_taskbar(False)
             # 2) without auto-hide the dock keeps its own strip of the screen, so it never covers a program
+            # the reserved strip depends only on icon size / compact, never on the design, so switching designs
+            # does not make Windows re-arrange every maximised window (that was the "freeze" when changing design)
             x, y, w, hh = api._rect
-            if not cfg.get("autohide") and hh > 0:
-                k = ctypes.windll.user32.GetDpiForWindow(h) / 96.0 if hasattr(ctypes.windll.user32, "GetDpiForWindow") else 1.0
-                dock_top = y + 64 * k                     # set_region adds 64 px of head-room above the dock
-                appbar(h, max(0, int(height - dock_top + 4)))
+            if not cfg.get("autohide"):
+                k = u32.GetDpiForWindow(h) / 96.0 if hasattr(u32, "GetDpiForWindow") else 1.0
+                size = int(cfg.get("size", 40))
+                appbar(h, int((size + (22 if cfg.get("compact") else 34)) * k))
             else:
                 appbar(h, 0)
             # 3) auto-hide: slide away, come back when the mouse touches the bottom edge

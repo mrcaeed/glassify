@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Ocean at dusk: layered waves of glassy water under a warm sky
+scene(null, () => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h * .55); g.addColorStop(0, '#1b1446'); g.addColorStop(.6, '#ff7a6e'); g.addColorStop(1, '#ffc27a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const sun = x.createRadialGradient(w * .5, h * .52, 0, w * .5, h * .52, h * .25); sun.addColorStop(0, 'rgba(255,240,200,1)'); sun.addColorStop(.25, 'rgba(255,200,140,.6)'); sun.addColorStop(1, 'rgba(255,160,120,0)');
+  x.fillStyle = sun; x.fillRect(0, 0, w, h * .6);
+  for (let l = 0; l < 7; l++) {
+    const y0 = h * (.52 + l * .07), amp = 6 + l * 4, k = .006 - l * .0004;
+    x.beginPath(); x.moveTo(0, h);
+    for (let i = 0; i <= w; i += 8) x.lineTo(i, y0 + Math.sin(i * k + t * (.6 + l * .1) + l) * amp + Math.sin(i * k * 2.3 - t * .4) * amp * .4);
+    x.lineTo(w, h); x.closePath();
+    const c = x.createLinearGradient(0, y0 - amp, 0, h); c.addColorStop(0, `rgba(${60 - l * 6},${90 + l * 8},${170 - l * 10},.55)`); c.addColorStop(1, 'rgba(5,10,40,.9)');
+    x.fillStyle = c; x.fill(); x.strokeStyle = 'rgba(255,220,180,.25)'; x.lineWidth = 1; x.stroke();
+  }
+});</script></body></html>

@@ -1,7 +1,7 @@
 ﻿# Apply the features chosen in settings.json (or -Features a,b,c). Prints "@@progress <pct> <text>" lines for the UI.
 param([string]$Features, [switch]$NoRestart, [string]$ProgressFile)
 . "$PSScriptRoot\core.ps1"
-$all = 'theme', 'wallpaper', 'system', 'folders', 'filetypes', 'shortcuts', 'auto', 'windows', 'taskbar'
+$all = 'theme', 'wallpaper', 'system', 'folders', 'filetypes', 'thumbs', 'shortcuts', 'auto', 'windows', 'taskbar'
 $want = @{}
 if ($Features) { foreach ($f in $Features.Split(',')) { $want[$f.Trim()] = $true } }
 elseif ($G.Settings -and $G.Settings.features) { foreach ($f in $all) { if ($G.Settings.features.$f) { $want[$f] = $true } } }
@@ -23,6 +23,7 @@ if ($want.theme)     { Write-Progress2 15 'Colours and transparency'; Set-GlassT
 if ($want.wallpaper) { Write-Progress2 18 'Glass wallpaper'; Set-GlassWallpaper }
 if ($want.system)    { Write-Progress2 22 'System icons, drives and every folder'; Set-SystemIcons }
 if ($want.filetypes) { Write-Progress2 30 'File type icons'; [void](Set-FileTypeIcons) }
+if ($want.thumbs)    { Write-Progress2 33 'Glass icons for photos, music and videos'; Set-GlassThumbs }
 if ($want.folders) {
     Write-Progress2 38 'Your folders'
     $G.Feature = 'folders'

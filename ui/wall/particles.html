@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Neural light: glowing points drift and join with threads of light
+let ps = [];
+scene(() => { ps = Array.from({ length: Math.round(W.w * W.h / 16000) }, () => ({ x: rnd(0, W.w), y: rnd(0, W.h), vx: rnd(-12, 12), vy: rnd(-12, 12) })); }, dt => {
+  const x = W.x, w = W.w, h = W.h;
+  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#05061a'); g.addColorStop(1, '#0a1630'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (const p of ps) { p.x += p.vx * dt; p.y += p.vy * dt; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; }
+  x.lineWidth = 1;
+  for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+    const a = ps[i], b = ps[j], dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
+    if (d < 16000) { x.strokeStyle = `rgba(110,200,255,${(1 - d / 16000) * .35})`; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+  }
+  for (const p of ps) { x.fillStyle = 'rgba(180,230,255,.9)'; x.beginPath(); x.arc(p.x, p.y, 1.8, 0, 7); x.fill(); }
+});</script></body></html>

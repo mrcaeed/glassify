@@ -448,6 +448,171 @@ class Api:
         except Exception:
             return False
 
+    # ---------------------------------------------------------------- backgrounds
+    _BG_CATS = {"nature": "Category:Featured_pictures_of_landscapes", "mountains": "Category:Featured_pictures_of_mountains",
+                "flowers": "Category:Featured_pictures_of_flowers", "plants": "Category:Featured_pictures_of_plants",
+                "animals": "Category:Featured_pictures_of_animals", "cities": "Category:Featured_pictures_of_cityscapes",
+                "space": "Category:Featured_pictures_of_astronomy", "sea": "Category:Featured_pictures_of_coasts",
+                "beaches": "Category:Featured_pictures_of_beaches", "waterfalls": "Category:Featured_pictures_of_waterfalls"}
+    ANIMATED = ["aurora", "liquid", "bubbles", "ocean", "rain", "starfield", "particles"]
+
+    def get_catalog(self):
+        """New designs and photo categories published after this version (see catalog.py)."""
+        try:
+            import catalog
+            c = catalog.load()
+            return {"designs": c.get("designs", []), "css": c.get("css", ""), "photoCategories": c.get("photoCategories", {})}
+        except Exception:
+            return {"designs": [], "css": "", "photoCategories": {}}
+
+    def bg_photos(self, cat, cont=""):
+        """High-quality free photos (Wikimedia Commons featured pictures, free licences): wide ones only."""
+        import urllib.request, urllib.parse
+        src = self._BG_CATS.get(cat) or self.get_catalog()["photoCategories"].get(cat)
+        if not src:
+            return {"items": [], "cont": ""}
+        q = {"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": "480",
+             "iiextmetadatafilter": "Artist|LicenseShortName"}
+        if src.startswith("search:"):
+            q.update(generator="search", gsrsearch="incategory:Featured_pictures " + src[7:], gsrnamespace="6", gsrlimit="40")
+            if cont:
+                q["gsroffset"] = cont
+        else:
+            q.update(generator="categorymembers", gcmtitle=src, gcmtype="file", gcmlimit="40", gcmsort="timestamp", gcmdir="desc")
+            if cont:
+                q["gcmcontinue"] = cont
+        url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q)
+        req = urllib.request.Request(url, headers={"User-Agent": "Glassify/%s (Windows wallpaper app)" % APP_VERSION})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            return {"items": [], "cont": "", "error": str(e)}
+        items = []
+        for p in (data.get("query") or {}).get("pages", {}).values():
+            ii = (p.get("imageinfo") or [{}])[0]
+            w, h = ii.get("width", 0), ii.get("height", 0)
+            full = (ii.get("url") or "").split("?")[0]
+            if not full or w < 1920 or w < h * 1.2 or not full.lower().endswith((".jpg", ".jpeg", ".png")):
+                continue
+            thumb = ii.get("thumburl") or ""
+            import re as _re
+            # a 4K copy (sharp on any screen, a few MB) instead of the huge original
+            big = _re.sub(r"/\d+px-", "/3840px-", thumb.split("?")[0]) if w > 3840 and thumb else full
+            md = ii.get("extmetadata") or {}
+            import re
+            artist = re.sub("<[^>]+>", "", (md.get("Artist") or {}).get("value", ""))[:60]
+            items.append({"thumb": thumb, "url": big, "w": w, "h": h, "title": p.get("title", "")[5:],
+                          "credit": "%s · %s" % (artist or "Wikimedia Commons", (md.get("LicenseShortName") or {}).get("value", ""))})
+        c = data.get("continue") or {}
+        return {"items": items, "cont": str(c.get("gcmcontinue") or c.get("gsroffset") or "")}
+
+    def _remember_wallpaper(self):
+        """Before Glassify changes the wallpaper the first time, keep the user's own one so Restore can put it back."""
+        p = os.path.join(DATA, "state", "bg-original.json")
+        if os.path.exists(p):
+            return
+        try:
+            k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Desktop")
+            cur = {n: winreg.QueryValueEx(k, n)[0] for n in ("WallPaper", "WallpaperStyle", "TileWallpaper")}
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(cur, f)
+        except Exception as e:
+            self.log("bg remember: %s" % e)
+
+    def _set_wallpaper(self, path):
+        self._remember_wallpaper()
+        k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Desktop", 0, winreg.KEY_SET_VALUE)
+        winreg.SetValueEx(k, "WallpaperStyle", 0, winreg.REG_SZ, "10")        # fill
+        winreg.SetValueEx(k, "TileWallpaper", 0, winreg.REG_SZ, "0")
+        ctypes.windll.user32.SystemParametersInfoW(0x0014, 0, path, 0x01 | 0x02)
+
+    def bg_set_photo(self, url):
+        """Download the full-size photo once and make it the wallpaper (stops an animated one)."""
+        import urllib.request, hashlib
+        if not url.startswith(("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")):
+            return False
+        d = os.path.join(DATA, "backgrounds"); os.makedirs(d, exist_ok=True)
+        out = os.path.join(d, hashlib.md5(url.encode()).hexdigest()[:16] + (os.path.splitext(url.split("?")[0])[1].lower() or ".jpg"))
+        if not os.path.exists(out):
+            req = urllib.request.Request(url, headers={"User-Agent": "Glassify/%s (Windows wallpaper app)" % APP_VERSION})
+            tmp = out + ".part"
+            with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+                f.write(r.read())
+            os.replace(tmp, out)
+        self.bg_stop()
+        self._set_wallpaper(out)
+        s = load_settings(); s["background"] = {"kind": "photo", "value": out}; self.save_settings(s)
+        return True
+
+    def bg_set_animated(self, name):
+        if name not in self.ANIMATED and not os.path.isfile(name):
+            return False
+        self.bg_stop()
+        s = load_settings(); s["background"] = {"kind": "animated", "value": name}; self.save_settings(s)
+        start_wall(self, name)
+        return True
+
+    def bg_pick_file(self):
+        """The user's own picture or video (games, films... whatever they like)."""
+        import webview as wv
+        r = self._window.create_file_dialog(wv.OPEN_DIALOG, file_types=("Pictures and videos (*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.mp4;*.webm;*.gif)",))
+        if not r:
+            return False
+        path = r[0]
+        if path.lower().endswith((".mp4", ".webm", ".gif")):
+            return self.bg_set_animated(path)
+        self.bg_stop()
+        self._set_wallpaper(path)
+        s = load_settings(); s["background"] = {"kind": "photo", "value": path}; self.save_settings(s)
+        return True
+
+    def bg_stop(self):
+        try:
+            import wall
+            if wall.is_running():
+                open(os.path.join(DATA, "wall.stop"), "w").close()
+                import time
+                for _ in range(30):
+                    if not wall.is_running():
+                        break
+                    time.sleep(0.2)
+        except Exception:
+            pass
+        s = load_settings()
+        if (s.get("background") or {}).get("kind") == "animated":
+            s["background"] = {}; self.save_settings(s)
+        return True
+
+    def bg_restore(self):
+        """Back to the wallpaper the user had before Glassify."""
+        self.bg_stop()
+        p = os.path.join(DATA, "state", "bg-original.json")
+        try:
+            with open(p, encoding="utf-8") as f:
+                cur = json.load(f)
+            k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Desktop", 0, winreg.KEY_SET_VALUE)
+            for n in ("WallpaperStyle", "TileWallpaper"):
+                if n in cur:
+                    winreg.SetValueEx(k, n, 0, winreg.REG_SZ, str(cur[n]))
+            ctypes.windll.user32.SystemParametersInfoW(0x0014, 0, cur.get("WallPaper", ""), 0x01 | 0x02)
+            os.remove(p)
+        except Exception:
+            pass
+        s = load_settings(); s["background"] = {}; self.save_settings(s)
+        return True
+
+    def set_winglass(self, explorer, menus):
+        """See-through File Explorer windows and menus (0 = off, else how solid they stay, in %)."""
+        s = load_settings(); s["winGlass"] = int(explorer); s["menuGlass"] = int(menus); self.save_settings(s)
+        try:
+            import glasswin
+            glasswin.configure(explorer, menus)
+        except Exception as e:
+            self.log("winglass: %s" % e)
+        return True
+
     def set_dock(self, on):
         s = load_settings(); s["dock"] = bool(on); self.save_settings(s)
         if on and not self.dock_running():
@@ -586,6 +751,11 @@ def L(key):
     lang = load_settings().get("lang") or "en"
     return TXT[key].get(lang) or TXT[key]["en"]
 
+def start_wall(api, name):
+    args = [sys.executable, "--wall", name] if FROZEN else [sys.executable, os.path.join(ROOT, "wall.py"), name]
+    api._wall_proc = subprocess.Popen(args, creationflags=CREATE_NO_WINDOW)
+
+
 def start_dock(api):
     args = [sys.executable, "--dock"] if FROZEN else [sys.executable, os.path.join(ROOT, "dock.py")]
     api._dock_proc = subprocess.Popen(args, creationflags=CREATE_NO_WINDOW)
@@ -662,6 +832,11 @@ def main():
         import dock
         dock.main()
         return
+    if "--wall" in sys.argv:          # ...and the animated wallpaper
+        import wall
+        i = sys.argv.index("--wall")
+        wall.main(sys.argv[i + 1] if len(sys.argv) > i + 1 else "aurora")
+        return
     if not has_webview2():
         # the window is drawn with Microsoft Edge WebView2 (built into Windows 11); without it the UI can't render
         ctypes.windll.user32.MessageBoxW(None, "Glassify needs the Microsoft Edge WebView2 Runtime. The download page will open now.", "Glassify", 0x40)
@@ -697,6 +872,27 @@ def main():
     dock.restore_taskbar_if_needed()      # in case a dock was killed without cleaning up
     if load_settings().get("dock"):
         start_dock(api)
+    def _catalog():                         # new designs / categories, checked once a day in the background
+        try:
+            import catalog
+            catalog.refresh()
+        except Exception:
+            pass
+    threading.Thread(target=_catalog, daemon=True).start()
+    try:                                    # an animated wallpaper the user picked comes back after sign-in
+        bg = load_settings().get("background") or {}
+        if bg.get("kind") == "animated":
+            import wall
+            if not wall.is_running():
+                start_wall(api, bg.get("value", "aurora"))
+    except Exception:
+        pass
+    try:                                    # see-through Explorer windows and menus, if the user turned it on
+        import glasswin
+        st = load_settings()
+        glasswin.start(st.get("winGlass", 0), st.get("menuGlass", 0))
+    except Exception:
+        pass
     api._updater = Updater(DATA, APP_VERSION, load_settings().get("updateUrl"), on_ready=api._on_update_ready, log=api.log)
     api._updater.start(enabled=lambda: load_settings().get("autoUpdate", True))
     webview.start(debug=("--debug" in sys.argv), gui="edgechromium")

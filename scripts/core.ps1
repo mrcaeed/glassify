@@ -530,3 +530,9 @@ function Update-Shell([switch]$RestartExplorer) {
         if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
     }
 }
+
+# Photos, music and videos: show the glass file-type icons instead of raw thumbnails / album covers (journaled, restorable)
+function Set-GlassThumbs {
+    $G.Feature = 'thumbs'
+    Set-GReg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'IconsOnly' 1 DWord
+}

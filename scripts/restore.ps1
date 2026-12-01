@@ -93,7 +93,22 @@ Write-State 'registry' $left
 if (Want 'wallpaper') { $wp = (Get-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallPaper -ErrorAction SilentlyContinue).WallPaper; Set-DesktopWallpaper $wp }
 
 Write-Progress2 90 'Refreshing Windows'
-# the Glassify taskbar may have hidden the Windows taskbar: bring it back, with its own auto-hide setting
+# backgrounds page: stop an animated wallpaper and give the user's own wallpaper back
+if ($everything -or $sel.wallpaper) {
+    try {
+        $stop = Join-Path $env:LOCALAPPDATA 'Glassify\wall.stop'; New-Item -ItemType File -Path $stop -Force | Out-Null
+        $bgo = Join-Path $env:LOCALAPPDATA 'Glassify\state\bg-original.json'
+        if (Test-Path -LiteralPath $bgo) {
+            $o = Get-Content -LiteralPath $bgo -Raw | ConvertFrom-Json
+            $dk = 'HKCU:\Control Panel\Desktop'
+            if ($o.WallpaperStyle -ne $null) { Set-ItemProperty $dk WallpaperStyle ([string]$o.WallpaperStyle) }
+            if ($o.TileWallpaper -ne $null) { Set-ItemProperty $dk TileWallpaper ([string]$o.TileWallpaper) }
+            Add-Type -Namespace GF -Name Wp -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool SystemParametersInfo(int a, int b, string c, int d);'
+            [void][GF.Wp]::SystemParametersInfo(0x14, 0, [string]$o.WallPaper, 3)
+            Remove-Item -LiteralPath $bgo -Force
+        }
+    } catch { }
+}# the Glassify taskbar may have hidden the Windows taskbar: bring it back, with its own auto-hide setting
 try {
     Add-Type -Namespace GF -Name Tb -MemberDefinition @"
 [DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);

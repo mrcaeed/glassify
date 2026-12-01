@@ -1,0 +1,152 @@
+"""Glassify animated wallpaper: a page drawn behind the desktop icons (Glassify.exe --wall <name|file>).
+
+It uses the same trick as other live-wallpaper apps, without injecting anything: Progman is asked to create the
+WorkerW layer that sits between the wallpaper and the icons, and our window becomes its child. When a program
+covers the whole screen (a game, a full-screen video) or the PC runs on battery saver, the animation pauses.
+Closing this process gives the normal wallpaper back at once.
+"""
+import ctypes
+import ctypes.wintypes as wt
+import json
+import os
+import sys
+import threading
+import time
+
+import webview
+
+FROZEN = getattr(sys, "frozen", False)
+ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
+RES = getattr(sys, "_MEIPASS", ROOT)
+DATA = os.path.join(os.environ["LOCALAPPDATA"], "Glassify")
+STOP_FILE = os.path.join(DATA, "wall.stop")
+u32 = ctypes.windll.user32
+k32 = ctypes.windll.kernel32
+EnumProc = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+MUTEX = "Local\\GlassifyWall"
+
+
+def is_running():
+    h = k32.OpenMutexW(0x00100000, False, MUTEX)
+    if h:
+        k32.CloseHandle(h)
+        return True
+    return False
+
+
+def workerw():
+    """The WorkerW window behind the desktop icons (created on request by Progman)."""
+    progman = u32.FindWindowW("Progman", None)
+    res = wt.DWORD()
+    u32.SendMessageTimeoutW(progman, 0x052C, 0xD, 0x1, 0, 1000, ctypes.byref(res))
+    found = []
+
+    def each(h, _):
+        if u32.FindWindowExW(h, None, "SHELLDLL_DefView", None):
+            w = u32.FindWindowExW(None, h, "WorkerW", None)
+            if w:
+                found.append(w)
+        return True
+
+    u32.EnumWindows(EnumProc(each), 0)
+    if found:
+        return found[0]
+    # Windows 11 24H2+: the layer is a child of Progman
+    return u32.FindWindowExW(progman, None, "WorkerW", None) or progman
+
+
+def covered():
+    """True while the foreground window fills its whole screen (games, full-screen video)."""
+    fg = u32.GetForegroundWindow()
+    if not fg:
+        return False
+    cls = ctypes.create_unicode_buffer(64)
+    u32.GetClassNameW(fg, cls, 64)
+    if cls.value in ("Progman", "WorkerW", "Shell_TrayWnd"):
+        return False
+    r = wt.RECT()
+    u32.GetWindowRect(fg, ctypes.byref(r))
+    return r.left <= 0 and r.top <= 0 and r.right >= u32.GetSystemMetrics(0) and r.bottom >= u32.GetSystemMetrics(1)
+
+
+def saver_on():
+    class SPS(ctypes.Structure):
+        _fields_ = [("ac", ctypes.c_byte), ("flag", ctypes.c_byte), ("pct", ctypes.c_byte), ("saver", ctypes.c_byte), ("life", wt.DWORD), ("full", wt.DWORD)]
+    s = SPS()
+    return bool(k32.GetSystemPowerStatus(ctypes.byref(s)) and s.saver)
+
+
+def page_for(arg):
+    """Our own scenes live in ui/wall/<name>.html; a user's own video/image file gets a small player page."""
+    if arg.lower().endswith((".mp4", ".webm", ".mkv", ".mov", ".gif", ".jpg", ".jpeg", ".png", ".webp")) and os.path.isfile(arg):
+        return os.path.join(RES, "ui", "wall", "player.html"), arg
+    name = "".join(c for c in arg if c.isalnum() or c in "-_") or "aurora"
+    return os.path.join(RES, "ui", "wall", name + ".html"), ""
+
+
+class WallApi:
+    def __init__(self, media):
+        self._media = media
+
+    def media(self):
+        """The user's own file for the player page, as a file:// URL."""
+        return ("file:///" + self._media.replace("\\", "/")) if self._media else ""
+
+
+def main(arg):
+    global _mutex
+    _mutex = k32.CreateMutexW(None, False, MUTEX)
+    if k32.GetLastError() == 183:
+        return
+    try:
+        os.remove(STOP_FILE)
+    except OSError:
+        pass
+    page, media = page_for(arg)
+    sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+    win = webview.create_window("Glassify Wallpaper", page, js_api=WallApi(media), width=sw, height=sh, x=0, y=0,
+                                frameless=True, easy_drag=False, focus=False, background_color="#000000")
+
+    def shown():
+        try:
+            h = win.native.Handle.ToInt32()
+            u32.SetParent(h, workerw())
+            u32.SetWindowPos(h, 0, 0, 0, sw, sh, 0x0010 | 0x0004)    # NOACTIVATE | NOZORDER
+        except Exception as e:
+            print("wall:", e)
+
+        def watch():
+            paused = None
+            while True:
+                time.sleep(1.5)
+                if os.path.exists(STOP_FILE):
+                    try:
+                        os.remove(STOP_FILE)
+                    except OSError:
+                        pass
+                    win.destroy()
+                    return
+                p = covered() or saver_on()
+                if p != paused:
+                    paused = p
+                    try:
+                        win.evaluate_js("window.pause && pause(%s)" % json.dumps(p))
+                    except Exception:
+                        pass
+        threading.Thread(target=watch, daemon=True).start()
+
+    win.events.shown += shown
+    webview.start(gui="edgechromium")
+    # repaint the user's own wallpaper (set the SAME path again; never NULL or "", those would change it)
+    try:
+        import winreg
+        k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Desktop")
+        cur = winreg.QueryValueEx(k, "WallPaper")[0]
+        if cur and os.path.exists(cur):
+            u32.SystemParametersInfoW(0x0014, 0, cur, 0x0)
+    except Exception:
+        pass
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "aurora")

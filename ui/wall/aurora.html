@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Aurora: curtains of green-violet light over a starry sky above glass mountains
+let stars = [];
+scene(() => { stars = Array.from({ length: 260 }, () => [rnd(0, W.w), rnd(0, W.h * .7), rnd(.3, 1.4), rnd(0, 6)]); }, () => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#020414'); g.addColorStop(.6, '#071a2c'); g.addColorStop(1, '#0b1020'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (const s of stars) { x.globalAlpha = .45 + .55 * Math.sin(t * 1.5 + s[3]) ** 2; x.fillStyle = '#fff'; x.fillRect(s[0], s[1], s[2], s[2]); }
+  x.globalCompositeOperation = 'lighter';
+  x.filter = 'blur(10px)';
+  for (let b = 0; b < 4; b++) {
+    const hue = [150, 170, 280, 200][b], base = h * (.28 + b * .07);
+    const Y = i => base + Math.sin(i * .004 + t * .35 + b) * 60 + Math.sin(i * .011 - t * .6 + b * 2) * 25;
+    const L = i => 120 + 90 * Math.sin(i * .007 + t * .5 + b) ** 2;
+    x.beginPath(); x.moveTo(0, Y(0));
+    for (let i = 0; i <= w; i += 12) x.lineTo(i, Y(i));
+    for (let i = w; i >= 0; i -= 12) x.lineTo(i, Y(i) - L(i));
+    x.closePath();
+    const gr = x.createLinearGradient(0, base - 220, 0, base + 80);
+    gr.addColorStop(0, `hsla(${hue},90%,60%,0)`); gr.addColorStop(.6, `hsla(${hue},90%,60%,.16)`); gr.addColorStop(.85, `hsla(${hue},95%,70%,.35)`); gr.addColorStop(1, `hsla(${hue},95%,70%,.05)`);
+    x.fillStyle = gr; x.fill();
+  }
+  x.filter = 'none';  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  // glass mountains
+  x.fillStyle = 'rgba(8,14,30,.75)'; x.strokeStyle = 'rgba(200,230,255,.25)'; x.lineWidth = 1.2;
+  for (let m = 0; m < 2; m++) {
+    x.beginPath(); x.moveTo(0, h);
+    for (let i = 0; i <= w; i += 6) x.lineTo(i, h * (.8 + m * .07) - (Math.sin(i * .0026 * (m + 1) + m) * .5 + Math.sin(i * .0071 + m * 3) * .25 + .75) * h * .1);
+    x.lineTo(w, h); x.closePath(); x.fill(); x.stroke();
+  }
+});</script></body></html>

@@ -28,7 +28,8 @@
       <a data-page="icons"><i>&#xE8B9;</i><span data-i18n="nav.icons">Icons</span></a>
       <a data-page="apps"><i>&#xE71D;</i><span data-i18n="nav.apps">Apps</span></a>
       <a data-page="windows"><i>&#xE737;</i><span data-i18n="nav.windows">Taskbar</span></a>
-      <a data-page="auto"><i>&#xE895;</i><span data-i18n="nav.auto">Automatic</span></a>
+      <a data-page="bg"><i>&#xE91B;</i><span data-i18n="nav.bg">Backgrounds</span></a>
+        <a data-page="auto"><i>&#xE895;</i><span data-i18n="nav.auto">Automatic</span></a>
       <a data-page="restore"><i>&#xE777;</i><span data-i18n="nav.restore">Backup &amp; restore</span></a>
       <a data-page="settings"><i>&#xE713;</i><span data-i18n="nav.settings">Settings</span></a>
       <a data-page="about"><i>&#xE946;</i><span data-i18n="nav.about">About</span></a>
@@ -71,6 +72,10 @@
           </div>
           <label class="toggle"><input type="checkbox" data-feature="theme"><span></span></label>
         </div>
+        <div class="card"><h3 data-i18n="look.win">Glass File Explorer and menus</h3><p data-i18n="look.winHint">File Explorer windows and right-click menus become see-through. Nothing is installed and Explorer is not changed: turn it off and every window is normal again.</p>
+          <div class="sliderrow"><span data-i18n="look.winExp">File Explorer</span><small data-i18n="look.off">off</small><input type="range" min="0" max="99" step="1" id="winGlass"><b id="winGlassVal"></b></div>
+          <div class="sliderrow"><span data-i18n="look.winMenu">Right-click menus</span><small data-i18n="look.off">off</small><input type="range" min="0" max="99" step="1" id="menuGlass"><b id="menuGlassVal"></b></div>
+        </div>
       </section>
 
       <section class="page" id="page-icons">
@@ -80,6 +85,7 @@
         <div class="card row"><div><h3 data-i18n="f.folders">Smart folder icons</h3><p data-i18n="f.foldersHint">Desktop, Downloads, Music… and your own folders get a matching glyph (film, music, games, code…). Folders you had customised become glass too.</p></div><label class="toggle"><input type="checkbox" data-feature="folders"><span></span></label></div>
         <div class="card row"><div><h3 data-i18n="f.shortcuts">App icons</h3><p data-i18n="f.shortcutsHint">Start menu, desktop and taskbar apps become coloured glass: see-through body, thick glass edge and a gloss highlight.</p></div><label class="toggle"><input type="checkbox" data-feature="shortcuts"><span></span></label></div>
         <div class="card row"><div><h3 data-i18n="f.filetypes">File type icons</h3><p data-i18n="f.filetypesHint">Music, video, pictures, documents, archives and code files.</p></div><label class="toggle"><input type="checkbox" data-feature="filetypes"><span></span></label></div>
+        <div class="card row"><div><h3 data-i18n="f.thumbs">Glass icons for photos, music and videos</h3><p data-i18n="f.thumbsHint">Pictures, songs and videos show a glass icon instead of their own picture or album cover, so the desktop stays clean. Restore brings the pictures back.</p></div><label class="toggle"><input type="checkbox" data-feature="thumbs"><span></span></label></div>
         <h2 data-i18n="icons.yours">Your apps, in glass</h2>
         <div class="beforeafter" id="appPreviews"><div class="muted" data-i18n="icons.loading">Rendering a few of your apps…</div></div>
         <h2 data-i18n="icons.set">The icon set</h2>
@@ -115,12 +121,26 @@
           <div class="sliderrow"><span data-i18n="tb.opacity">Glass</span><small data-i18n="tb.clear">clear</small><input type="range" min="0" max="100" step="1" id="dockOpacity"><small data-i18n="tb.solid">solid</small><b id="dockOpacityVal"></b></div>
           <div class="sliderrow"><span data-i18n="tb.size">Icon size</span><input type="range" min="24" max="64" step="2" id="dockSize"><b id="dockSizeVal"></b></div>
           <div class="sliderrow"><span data-i18n="tb.autohide">Hide automatically (comes back when the mouse touches the bottom)</span><label class="toggle"><input type="checkbox" id="dockAutoHide"><span></span></label></div>
+          <div class="sliderrow"><span data-i18n="tb.round">Round icons</span><label class="toggle"><input type="checkbox" id="dockRound"><span></span></label></div>
           <div class="sliderrow"><span data-i18n="tb.compact">Compact (smaller, tighter)</span><label class="toggle"><input type="checkbox" id="dockCompact"><span></span></label></div>
           <div class="sliderrow"><span data-i18n="tb.blur">Blur what's behind (frosted)</span><label class="toggle"><input type="checkbox" id="dockBlur"><span></span></label></div>
         </div>
       </section>
-      <section class="page" id="page-auto">
-        <h1 data-i18n="auto.title">Automatic</h1>
+      <section class="page" id="page-bg">
+        <h1 data-i18n="bg.title">Backgrounds</h1>
+        <p class="lead" data-i18n="bg.lead">Moving glass scenes and stunning photos for your desktop. Click one and it is on your desktop right away.</p>
+        <div class="card row"><div><h3 data-i18n="bg.own">Your own picture or video</h3><p data-i18n="bg.ownHint">Use any picture, GIF or video you like (a game, a film, your own photo). Videos play behind your icons and pause during games.</p></div>
+          <div class="btnrow"><button class="btn ghost" id="bgOwn" data-i18n="bg.ownBtn">Choose a file…</button><button class="btn ghost" id="bgBack" data-i18n="bg.back">My old wallpaper</button></div></div>
+        <div class="card"><h3 data-i18n="bg.animated">Animated</h3><p class="muted" data-i18n="bg.animHint">Drawn live behind your icons, lightly. They pause by themselves when a game or full-screen video is open.</p>
+          <div class="bggrid anim" id="bgAnim"></div></div>
+        <div class="card"><h3 data-i18n="bg.photos">Photos</h3>
+          <div class="seg wrap" id="bgCats"></div>
+          <div class="bggrid" id="bgPhotos"></div>
+          <button class="btn ghost" id="bgMore" data-i18n="bg.more" hidden>More</button>
+          <p class="muted small" data-i18n="bg.credit">Photos: Wikimedia Commons featured pictures, free licences. The author and licence show when you point at a photo.</p></div>
+      </section>
+
+      <section class="page" id="page-auto">        <h1 data-i18n="auto.title">Automatic</h1>
         <p class="lead" data-i18n="auto.lead">Install an app or make a folder: it turns to glass by itself.</p>
         <div class="card row"><div><h3 data-i18n="f.auto">Keep everything glass</h3><p data-i18n="f.autoHint">A tiny background helper starts with Windows and glasses new apps within seconds, new desktop folders by their content, and new file types.</p></div><label class="toggle"><input type="checkbox" data-feature="auto"><span></span></label></div>
       </section>
@@ -169,6 +189,7 @@
           <div class="pv-menu" id="pvMenu"><div>Open</div><div>Copy</div><div>Rename</div><div>Properties</div></div>
         </div>
         <div class="pv-taskbar" id="pvTaskbar"><div class="tb-inner" id="tbIcons"></div></div>
+        <iframe class="pv-dock" id="pvDock" title="taskbar preview" hidden></iframe>
       </div>
     </aside>
   </div>

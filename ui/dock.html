@@ -9,8 +9,22 @@
   <div class="stage">
     <div class="dock" id="dock">
       <div class="lightbar"></div>
-      <div class="items" id="items"></div>
-      <div class="clock" id="clock"><b></b><small></small></div>
+      <div class="item start" id="start"><img src="img/logo.png"></div>
+      <div class="sep"></div>
+      <button class="nav" id="left" aria-label="Back">&#x2039;</button>
+      <div class="scroll" id="scroll"><div class="items" id="items"></div></div>
+      <button class="nav" id="right" aria-label="More">&#x203A;</button>
+      <div class="sep tsep"></div>
+      <div class="tray" id="tray">
+        <button class="tb" id="peek" aria-label="Hidden icons"><svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4" /></svg></button>
+        <button class="tb lang" id="lang"></button>
+        <button class="tb" id="quick" aria-label="Wi-Fi and sound">
+          <svg viewBox="0 0 24 24" class="wifi"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.2a9.5 9.5 0 0 1 13 0M8.6 15.3a5 5 0 0 1 6.8 0" /><circle cx="12" cy="18.4" r="1.4" /></svg>
+          <svg viewBox="0 0 24 24" class="vol"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /></svg>
+          <span class="batt" id="batt" style="display:none"><i></i></span>
+        </button>
+        <div class="clock tb" id="clock"><b></b><small></small></div>
+      </div>
     </div>
   </div>
   <div class="tip" id="tip"></div>

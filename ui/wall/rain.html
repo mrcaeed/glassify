@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Rain on glass: drops run down a window with blurred city lights behind
+let drops = [], lights = [];
+scene(() => {
+  lights = Array.from({ length: 70 }, () => [rnd(0, W.w), rnd(W.h * .2, W.h), rnd(20, 90), ['255,170,80', '255,90,120', '90,170,255', '255,230,160'][Math.random() * 4 | 0]]);
+  drops = Array.from({ length: 160 }, () => ({ x: rnd(0, W.w), y: rnd(0, W.h), r: rnd(1.5, 5), v: rnd(0, 1) < .2 ? rnd(60, 200) : 0 }));
+}, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  x.fillStyle = '#070912'; x.fillRect(0, 0, w, h);
+  for (const [lx, ly, r, c] of lights) { const g = x.createRadialGradient(lx, ly, 0, lx, ly, r); g.addColorStop(0, `rgba(${c},.45)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(lx - r, ly - r, r * 2, r * 2); }
+  for (const d of drops) {
+    if (d.v) { d.y += d.v * dt; if (d.y > h + 10) { d.y = -10; d.x = rnd(0, w); } }
+    else if (Math.random() < .002) d.v = rnd(60, 200);
+    const g = x.createRadialGradient(d.x - d.r * .3, d.y - d.r * .3, 0, d.x, d.y, d.r);
+    g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(.6, 'rgba(180,200,255,.15)'); g.addColorStop(1, 'rgba(255,255,255,.35)');
+    x.fillStyle = g; x.beginPath(); x.ellipse(d.x, d.y, d.r, d.r * (d.v ? 1.4 : 1), 0, 0, 7); x.fill();
+    if (d.v) { x.strokeStyle = 'rgba(200,220,255,.12)'; x.lineWidth = d.r * .8; x.beginPath(); x.moveTo(d.x, d.y - d.r); x.lineTo(d.x, d.y - d.r - 40); x.stroke(); }
+  }
+});</script></body></html>

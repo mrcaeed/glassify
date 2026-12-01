@@ -40,7 +40,7 @@ ALIASES = {
 
 # apps that come with Windows: our own symbols (drawn by glass_icons), "gl:<glyph>"
 WINDOWS_APPS = {
-    "chatgpt": "chat", "openai": "chat", "copilot": "chat", "microsoft copilot": "chat", "notepad": "note", "calculator": "calc", "settings": "gear", "paint": "brush", "paint 3d": "brush", "snipping tool": "scissors",
+    "core temp": "thermo", "coretemp": "thermo", "hwmonitor": "thermo", "cpu-z": "chart", "speccy": "thermo", "msi afterburner": "chart", "chatgpt": "chat", "openai": "chat", "copilot": "chat", "microsoft copilot": "chat", "notepad": "note", "calculator": "calc", "settings": "gear", "paint": "brush", "paint 3d": "brush", "snipping tool": "scissors",
     "photos": "pic", "camera": "camera", "clock": "clock", "alarms & clock": "clock", "terminal": "terminal", "windows terminal": "terminal",
     "command prompt": "terminal", "windows powershell": "terminal", "powershell": "terminal", "microsoft store": "bag", "store": "bag",
     "mail": "mail", "outlook (new)": "mail", "calendar": "calendar", "task manager": "chart", "control panel": "sliders",

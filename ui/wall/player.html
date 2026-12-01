@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script>// The user's own video, GIF or picture, filling the screen
+(async () => {
+  const src = await (await new Promise(r => { const go = () => window.pywebview && pywebview.api ? r(pywebview.api) : setTimeout(go, 100); go(); })).media();
+  document.querySelector('canvas').remove();
+  const isVid = /\.(mp4|webm|mkv|mov)$/i.test(src);
+  const el = document.createElement(isVid ? 'video' : 'img');
+  Object.assign(el.style, { position: 'fixed', inset: 0, width: '100vw', height: '100vh', objectFit: 'cover' });
+  if (isVid) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; }
+  el.src = src; document.body.appendChild(el);
+  window.pause = p => { if (isVid) p ? el.pause() : el.play(); };
+})();</script></body></html>

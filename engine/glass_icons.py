@@ -547,6 +547,17 @@ def g_mic(d, cx, cy, s):
     d.line([p(0, 0.55), p(0, 0.85)], fill=255, width=w)
 
 
+def g_thermo(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.09)
+    a, b = p(-0.18, -0.75), p(0.18, 0.25)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.2), outline=255, width=w)
+    a, b = p(-0.34, 0.12), p(0.34, 0.8)
+    d.ellipse((a[0], a[1], b[0], b[1]), fill=255)
+    d.line([p(0, 0.2), p(0, -0.3)], fill=255, width=w)
+    for v in (-0.55, -0.3, -0.05):
+        d.line([p(0.3, v), p(0.5, v)], fill=255, width=_w(s, 0.06))
+
+
 def g_chat(d, cx, cy, s):
     p = _P(cx, cy, s); w = _w(s, 0.09)
     a, b = p(-0.85, -0.7), p(0.85, 0.45)
@@ -564,7 +575,7 @@ GLYPHS = {
     "globe": g_globe, "user": g_user, "sliders": g_sliders, "drive": g_drive, "win": g_win,
     "zip": g_zip, "text": g_text, "pdf": g_pdf, "gear": g_gear,
     "calc": g_calc, "note": g_note, "brush": g_brush, "scissors": g_scissors, "camera": g_camera, "clock": g_clock,
-    "terminal": g_terminal, "bag": g_bag, "mail": g_mail, "calendar": g_calendar, "chart": g_chart, "mic": g_mic, "chat": g_chat,
+    "terminal": g_terminal, "bag": g_bag, "mail": g_mail, "calendar": g_calendar, "chart": g_chart, "mic": g_mic, "chat": g_chat, "thermo": g_thermo,
 }
 
 

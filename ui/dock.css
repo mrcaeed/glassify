@@ -5,15 +5,15 @@ html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
 .stage { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; perspective: 900px; }
 .dock { position: relative; display: flex; align-items: flex-end; gap: var(--gap); padding: var(--pad) calc(var(--pad) + 6px); border-radius: var(--r);
   background: rgba(255, 255, 255, var(--a)); border: 1px solid rgba(255, 255, 255, calc(var(--a) + .25));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.15), 0 10px 30px rgba(0,0,0,.35); transition: all .35s; }
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.15), 0 10px 30px rgba(0,0,0,.35); transition: background-color .3s, border-color .3s, border-radius .3s; }
 .dock::before { /* gloss band */ content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: var(--r) var(--r) 40% 40% / var(--r) var(--r) 14px 14px;
   background: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,0)); pointer-events: none; }
 .items { display: flex; align-items: flex-end; gap: var(--gap); }
-.item { position: relative; width: var(--size); height: var(--size); display: grid; place-items: center; cursor: pointer;
-  transition: transform .18s cubic-bezier(.3,1.6,.5,1), margin .18s; transform-origin: 50% 100%; }
-.item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); pointer-events: none; }
-.item:hover { transform: translateY(-6px) scale(1.28); margin: 0 8px; }
-.item.near { transform: translateY(-3px) scale(1.12); margin: 0 3px; }
+.item { position: relative; flex: none; width: var(--size); height: var(--size); display: grid; place-items: center; cursor: pointer;
+  transition: transform .18s cubic-bezier(.3,1.6,.5,1), margin-bottom .3s; transform-origin: 50% 100%; will-change: transform; }
+.item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); pointer-events: none; -webkit-user-drag: none; }
+.item:hover { transform: translateY(-6px) scale(1.24); z-index: 2; }
+.item.near { transform: translateY(-2px) scale(1.08); }
 .item:active { transform: translateY(-2px) scale(1.12); }
 .item.bounce { animation: bounce .55s 2; }
 @keyframes bounce { 50% { transform: translateY(-18px); } }
@@ -183,21 +183,6 @@ body.aqua .dock::before { background: linear-gradient(rgba(255,255,255,.75), rgb
 body.clear .dock { background: rgba(255,255,255, calc(var(--a) * .18)); border: 1px solid rgba(255,255,255,.55);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.2), 0 6px 18px rgba(0,0,0,.18); }
 body.clear .dock::before { background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0)); }
-/* 34 Arc: the bar bends like a rainbow, the middle icons sit highest (offsets set by dock.js) */
-body.arc .dock, body.smile .dock { padding-top: calc(var(--pad) + var(--bend)); border-radius: 50% 50% var(--r) var(--r) / calc(var(--bend) * 2.2) calc(var(--bend) * 2.2) var(--r) var(--r);
-  background: linear-gradient(rgba(255,255,255, calc(var(--a) * .7)), rgba(255,255,255, calc(var(--a) * .25))); }
-body.arc .dock::before, body.smile .dock::before { border-radius: inherit; inset: 1px 1px 55% 1px; }
-/* 35 Smile: the bar curves down in the middle, like a smile */
-body.smile .dock { padding-top: var(--pad); padding-bottom: calc(var(--pad) + 2px); border-radius: var(--r) var(--r) 50% 50% / var(--r) var(--r) calc(var(--bend) * 2.2) calc(var(--bend) * 2.2); }
-/* 36 Drawer: a small glass handle; the apps slide out when the mouse comes */
-body.drawer .item:not(.start) { width: 0; opacity: 0; margin: 0 calc(var(--gap) / -2); transition: width .4s cubic-bezier(.2,.9,.3,1), opacity .3s, margin .4s; }
-body.drawer .dock:hover .item:not(.start), body.drawer.open .item:not(.start) { width: var(--size); opacity: 1; margin: 0; }
-body.drawer .dock { border-radius: 999px; background: rgba(255,255,255, calc(var(--a) * .6)); }
-body.drawer .sep { display: none; }
-body.drawer:not(.open) .dock:not(:hover) .clock { display: none; }
-body.drawer .start { order: 2; }
-body.drawer .dock::after { content: "‹ ›"; position: absolute; right: -2px; top: 50%; transform: translate(100%, -50%); opacity: .7; font-size: 14px; letter-spacing: 2px; }
-body.drawer .dock:hover::after { opacity: 0; }
 /* 37 Tilt 3D: a thick glass slab tilted back in 3D, icons stand up on it */
 body.tilt3d .dock { background: transparent; border: 0; box-shadow: none; padding-bottom: 22px; }
 body.tilt3d .dock::before { content: ""; position: absolute; inset: 30% -10px 0 -10px; transform: perspective(420px) rotateX(58deg); transform-origin: 50% 100%; border-radius: 14px;
@@ -223,7 +208,7 @@ body.minimal { --size: 30px; --gap: 8px; --pad: 5px; }
 body.minimal .dock { background: rgba(255,255,255, calc(var(--a) * .35)); border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
 body.minimal .dock::before, body.minimal .sep { display: none; }
 body.minimal .clock b { font-size: 12px; } body.minimal .clock small { display: none; }
-body.minimal .item:hover { transform: translateY(-3px) scale(1.15); margin: 0 2px; }
+body.minimal .item:hover { transform: translateY(-3px) scale(1.15); }
 body.minimal .item .ind { bottom: -5px; width: 3px; height: 3px; }
 /* 41 Island: a dark glass pill, like a phone's dynamic island */
 body.island .dock { background: rgba(0,0,0, calc(var(--a) + .35)); border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
@@ -250,3 +235,174 @@ body.holo .dock::before { inset: 0; border-radius: inherit; background: linear-g
 body.compact { --gap: 6px; --pad: 6px; }
 body.compact .clock small { display: none; }
 body.compact .stage { padding-bottom: 4px; }
+
+/* ===================== layout: start | apps (scroll) | tray ===================== */
+.dock { max-width: calc(100vw - 16px); }
+.scroll { display: flex; align-items: flex-end; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; min-width: 0;
+  padding: 34px 8px 0; margin: -34px -8px 0; }
+.scroll::-webkit-scrollbar { display: none; }
+.items { flex: none; }
+.nav { display: none; flex: none; align-self: center; width: 22px; height: calc(var(--size) * .8); border: 0; border-radius: 8px; cursor: pointer; padding: 0;
+  font: 600 20px/1 "Segoe UI", sans-serif; color: #fff; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); transition: opacity .2s, background .2s; }
+.nav:hover { background: rgba(255,255,255,.28); }
+.nav.off { opacity: .25; pointer-events: none; }
+body.overflow .nav { display: block; }
+.start { flex: none; }
+.tray { display: flex; align-items: center; gap: 2px; flex: none; height: var(--size); }
+.tb { display: flex; align-items: center; gap: 6px; height: calc(var(--size) * .82); min-height: 26px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent;
+  color: #fff; font: 600 11px "Segoe UI", sans-serif; cursor: pointer; transition: background .15s; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.tb:hover { background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.tb svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.tb svg circle { fill: #fff; stroke: none; }
+.tb.lang { letter-spacing: .5px; }
+#quick.offline .wifi { opacity: .35; }
+.batt { position: relative; width: 22px; height: 11px; border: 1.5px solid #fff; border-radius: 3px; }
+.batt::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 4px; background: #fff; border-radius: 1px; }
+.batt i { position: absolute; left: 1px; top: 1px; bottom: 1px; border-radius: 1px; background: #fff; }
+.batt.charging i { background: #7dffa6; }
+.clock.tb { flex-direction: column; justify-content: center; gap: 0; padding: 0 8px; }
+.tsep { margin-left: 4px; }
+body.compact .tray .tb { padding: 0 5px; }
+
+/* designs with no bar behind the icons: start and the tray get their own small glass pills */
+body.free .dock, body.arc .dock, body.smile .dock, body.wavy .dock, body.vee .dock, body.peak .dock, body.stairs .dock, body.zigzag .dock, body.ripple .dock,
+body.hill .dock, body.sway .dock, body.glow .dock, body.pedestal .dock, body.constellation .dock { background: transparent; border-color: transparent; box-shadow: none; }
+body.arc .dock::before, body.smile .dock::before, body.wavy .dock::before, body.vee .dock::before, body.peak .dock::before, body.stairs .dock::before, body.zigzag .dock::before,
+body.ripple .dock::before, body.hill .dock::before, body.sway .dock::before, body.glow .dock::before, body.pedestal .dock::before, body.constellation .dock::before { display: none; }
+body.arc .sep, body.smile .sep, body.wavy .sep, body.vee .sep, body.peak .sep, body.stairs .sep, body.zigzag .sep, body.ripple .sep, body.hill .sep, body.sway .sep,
+body.glow .sep, body.pedestal .sep, body.constellation .sep, body.bubbles .sep, body.floating .sep { opacity: 0; }
+body.arc .tray, body.smile .tray, body.wavy .tray, body.vee .tray, body.peak .tray, body.stairs .tray, body.zigzag .tray, body.ripple .tray, body.hill .tray, body.sway .tray,
+body.glow .tray, body.pedestal .tray, body.constellation .tray, body.bubbles .tray, body.floating .tray, body.islands .tray, body.split .tray, body.cube .tray, body.pebbles .tray, body.capsule .tray {
+  height: auto; padding: 3px 4px; border-radius: 16px; background: rgba(255,255,255, calc(var(--a) * .45 + .08)); border: 1px solid rgba(255,255,255,.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px rgba(0,0,0,.25); }
+body.islands .clock, body.split .clock { background: none; border: 0; padding: 0 8px; }
+body.split .clock.tb { align-self: auto; }
+body.arc .item img, body.smile .item img, body.wavy .item img, body.vee .item img, body.peak .item img, body.stairs .item img, body.zigzag .item img,
+body.ripple .item img, body.hill .item img, body.sway .item img { filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
+
+/* ===================== 34-45: icons only, on curves (positions set by dock.js) ===================== */
+/* Arc, Smile, Wave, V, Peak, Stairs, Zigzag, Ripple, Hill, Sway: no bar, just icons riding a line */
+body.arc .scroll, body.smile .scroll, body.wavy .scroll, body.vee .scroll, body.peak .scroll, body.stairs .scroll, body.zigzag .scroll,
+body.ripple .scroll, body.hill .scroll, body.sway .scroll { padding-top: calc(34px + var(--bend)); margin-top: calc(-34px - var(--bend)); }
+/* Drawer: a small glass handle; the apps slide out when the mouse comes */
+body.drawer .dock { border-radius: 999px; background: rgba(255,255,255, calc(var(--a) * .6)); }
+body.drawer .item { width: 0; opacity: 0; transition: width .4s cubic-bezier(.2,.9,.3,1), opacity .3s, transform .18s; }
+body.drawer .dock:hover .item, body.drawer.open .item { width: var(--size); opacity: 1; }
+body.drawer .start { width: var(--size); opacity: 1; }
+body.drawer:not(.open) .dock:not(:hover) .tray, body.drawer:not(.open) .dock:not(:hover) .sep, body.drawer:not(.open) .dock:not(:hover) .nav { display: none; }
+body.drawer .dock::after { content: "‹ ›"; position: absolute; right: -2px; top: 50%; transform: translate(100%, -50%); opacity: .7; font-size: 14px; letter-spacing: 2px; }
+body.drawer .dock:hover::after, body.drawer.open .dock::after { opacity: 0; }
+/* 46 Glow: no bar; every icon floats on a pool of its own soft light */
+body.glow .item::before { content: ""; position: absolute; left: -15%; right: -15%; bottom: -12px; height: 18px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse, rgba(255,255,255,.55), transparent 70%); }
+body.glow .item.open::before { background: radial-gradient(ellipse, color-mix(in srgb, var(--accent2) 85%, transparent), transparent 70%); }
+/* 47 Pedestal: each app stands on its own small 3D glass disc */
+body.pedestal .item::before { content: ""; position: absolute; left: -12%; right: -12%; bottom: -9px; height: 14px; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.18)); box-shadow: 0 3px 0 rgba(255,255,255,.3), 0 8px 12px rgba(0,0,0,.4); }
+body.pedestal .items { gap: calc(var(--gap) + 8px); padding-bottom: 8px; }
+/* 48 Constellation: icons only, joined by a thin line of light */
+body.constellation .items { position: relative; gap: calc(var(--gap) + 10px); }
+body.constellation .items::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--size) / 2); height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.7) 10%, rgba(255,255,255,.7) 90%, transparent); box-shadow: 0 0 8px rgba(160,210,255,.8); }
+body.constellation .item img { filter: drop-shadow(0 0 6px rgba(160,210,255,.6)); }
+
+/* ===================== open / active app: every design has its own light ===================== */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 50% { opacity: .45; transform: scale(.85); } }
+@keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-34px) scale(1); opacity: 0; } }
+@keyframes sweepx { from { background-position: 0 0; } to { background-position: 200% 0; } }
+@keyframes ripple { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+/* clear: a short line of light that breathes */
+body.clear .item.active .ind { width: 18px; margin-left: -9px; height: 3px; border-radius: 3px; background: #fff; box-shadow: 0 0 10px #fff, 0 0 18px var(--accent2); animation: breathe 2.4s ease-in-out infinite; }
+/* crystal: a crystal-clear ring of light under the icon */
+body.crystal .item.active::after { content: ""; position: absolute; inset: -5px; border-radius: 30%; pointer-events: none; border: 1.5px solid rgba(255,255,255,.85); box-shadow: 0 0 12px rgba(255,255,255,.7), inset 0 0 10px rgba(255,255,255,.35); }
+/* frosted: the active app sits on a brighter frosted tile */
+body.frosted .item.active { background: rgba(255,255,255,.35); border-radius: 26%; box-shadow: inset 0 1px 0 #fff; }
+/* lamp: the active lamp glows brighter and flickers like a real bulb */
+body.lamp .item.active::after { background: radial-gradient(#fff, #ffe08a 40%, transparent 70%); box-shadow: 0 0 22px 8px rgba(255,210,110,.8); animation: flicker 2.2s ease-in-out infinite; }
+/* neon: a neon tube under the active app runs its light from side to side */
+body.neon .item.active .ind { width: 26px; margin-left: -13px; height: 3px; background: linear-gradient(90deg, var(--accent2), #fff, var(--accent2)); background-size: 200% 100%; animation: sweepx 1.6s linear infinite; box-shadow: 0 0 12px var(--accent2); }
+/* bubbles: the active bubble glows with the accent colour */
+body.bubbles .item.active { box-shadow: inset 0 0 0 2px var(--accent2), 0 0 18px var(--accent2), 0 8px 18px rgba(0,0,0,.3); }
+/* islands: the active app gets a lit tile */
+body.islands .item.active { background: rgba(255,255,255,.25); border-radius: 12px; box-shadow: 0 0 14px rgba(255,255,255,.4); }
+/* shelf: a spotlight pool on the glass shelf */
+body.shelf .item.active::after { content: ""; position: absolute; left: -30%; right: -30%; bottom: -14px; height: 16px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,255,.9), transparent 70%); pointer-events: none; }
+/* orbit: a little moon orbits the active pod */
+body.orbit .item.active::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; border-top-color: #fff; box-shadow: 0 -4px 10px -4px #fff; animation: spin 1.8s linear infinite; }
+/* aurora: an aurora ribbon flows under the active app */
+body.aurora .item.active .ind { width: 28px; margin-left: -14px; height: 4px; background: linear-gradient(90deg, #6e73ff, #6edcff, #f078dc, #6e73ff); background-size: 200% 100%; animation: sweepx 2s linear infinite; }
+/* spotlight: the beam stays on the active app */
+body.spotlight .item.active::before { opacity: 1; }
+/* floating: the reflection of the active app glows */
+body.floating .item.active img { filter: drop-shadow(0 0 10px rgba(255,255,255,.8)); }
+body.floating .item.active .ind { animation: breathe 2s ease-in-out infinite; }
+/* full bar: a Windows-7-style light along the top of the active app */
+body.fullbar .item.active::before { content: ""; position: absolute; left: -6px; right: -6px; top: -10px; bottom: -8px; border-radius: 6px; pointer-events: none; background: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.08)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+/* wave: the active app floats on ripples */
+body.wave .item.active::after, body.ripple .item.active::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -8px; height: 8px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8); animation: ripple 1.6s ease-out infinite; pointer-events: none; }
+body.wave .item.active img, body.ripple .item.active img { animation: bob 2s ease-in-out infinite; }
+/* prism: a rainbow under the active app */
+body.prism .item.active .ind { width: 26px; margin-left: -13px; height: 3px; background: linear-gradient(90deg, #ff5f6d, #ffc371, #6eff9a, #6edcff, #b06eff); }
+/* ice: frost sparkles circle the active app */
+body.ice .item.active::after { content: "✦"; position: absolute; top: -10px; right: -6px; color: #e6f7ff; font-size: 12px; text-shadow: 0 0 8px #aee4ff; animation: breathe 1.4s ease-in-out infinite; }
+/* stage, lantern, underglow: their light grows on the active app */
+body.stage .item.active::before { background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(255,255,255,.55) 20deg, transparent 40deg); }
+body.lantern .item.active::before { background: radial-gradient(circle, rgba(255,220,140,.85), rgba(255,150,40,.3) 45%, transparent 70%); }
+body.underglow .item.active::before { content: ""; position: absolute; left: -30%; right: -30%; bottom: -18px; height: 30px; border-radius: 50%; background: radial-gradient(ellipse, #fff, color-mix(in srgb, var(--accent2) 80%, transparent) 40%, transparent 70%); filter: blur(3px); pointer-events: none; }
+/* rgb: a spinning rainbow ring */
+body.rgb .item.active::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; padding: 2px; background: conic-gradient(#ff004c, #ffae00, #3cff00, #00e1ff, #7a00ff, #ff004c);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; animation: spin 2s linear infinite; }
+/* cyber: targeting brackets */
+body.cyber .item.active::after { content: ""; position: absolute; inset: -6px; pointer-events: none; border: 2px solid #00f0ff;
+  -webkit-mask: conic-gradient(#000 0 0) 0 0/8px 8px no-repeat, conic-gradient(#000 0 0) 100% 0/8px 8px no-repeat, conic-gradient(#000 0 0) 0 100%/8px 8px no-repeat, conic-gradient(#000 0 0) 100% 100%/8px 8px no-repeat; box-shadow: 0 0 10px #00f0ff; }
+/* liquid: a drop of glass behind the active app */
+body.liquid .item.active { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.75), rgba(255,255,255,.18) 60%); border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+/* pebbles, cube, capsule: the active one lights up */
+body.pebbles .item.active, body.cube .item.active { background: linear-gradient(150deg, color-mix(in srgb, var(--accent2) 70%, white), color-mix(in srgb, var(--accent) 40%, transparent)); box-shadow: 0 0 16px var(--accent2), 0 6px 14px rgba(0,0,0,.3); }
+body.capsule .item.active { background: linear-gradient(rgba(255,255,255,.15), color-mix(in srgb, var(--accent2) 60%, transparent)); box-shadow: 0 0 16px var(--accent2); }
+/* sunset: a little sun rises behind the active app */
+body.sunset .item.active::before { content: ""; position: absolute; inset: 10% 10% -6px; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,150,.9), rgba(255,120,80,.4) 50%, transparent 72%); pointer-events: none; }
+/* galaxy: a star orbits the active app */
+body.galaxy .item.active::after { content: "✦"; position: absolute; inset: -8px; display: grid; place-items: start center; color: #fff; font-size: 10px; text-shadow: 0 0 6px #fff; animation: spin 3s linear infinite; }
+/* rings: the active ring turns */
+body.rings .item.active { border-style: dashed; border-color: var(--accent2); animation: spin 6s linear infinite; }
+body.rings .item.active img { animation: spin 6s linear infinite reverse; }
+/* smoke: a bright rim around the active app */
+body.smoke .item.active img { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255,255,255,.7)); }
+/* pulse: rings of light keep leaving the active app */
+body.pulse .item.active::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent2); animation: ripple 1.5s ease-out infinite; pointer-events: none; }
+/* mirror: the floor under the active app lights up */
+body.mirror .item.active .ind { width: 34px; margin-left: -17px; height: 2px; bottom: -6px; background: #fff; box-shadow: 0 0 14px 2px rgba(255,255,255,.7); }
+/* aqua: bubbles rise from the active app */
+body.aqua .item.active::after { content: ""; position: absolute; left: 45%; bottom: 20%; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.9); animation: rise 1.8s ease-out infinite; pointer-events: none; }
+/* curves: a glowing pearl floats over the active app */
+body.arc .item.active .ind, body.smile .item.active .ind, body.vee .item.active .ind, body.peak .item.active .ind, body.stairs .item.active .ind, body.zigzag .item.active .ind,
+body.hill .item.active .ind, body.sway .item.active .ind { width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px var(--accent2); animation: breathe 2s ease-in-out infinite; }
+/* 3D slab: a light spot shines on the slab */
+body.tilt3d .item.active::after { content: ""; position: absolute; left: -25%; right: -25%; bottom: -16px; height: 14px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,255,.95), transparent 70%); pointer-events: none; }
+/* coverflow: the active album turns to face you and glows */
+body.coverflow .item.active { transform: perspective(260px) rotateY(0deg) scale(1.12); }
+body.coverflow .item.active img { filter: drop-shadow(0 0 10px rgba(255,255,255,.7)); }
+/* minimal: a tiny accent dash */
+body.minimal .item.active .ind { width: 10px; margin-left: -5px; height: 2px; }
+/* island: the pill under the active app stretches */
+body.island .item.active .ind { width: 22px; margin-left: -11px; height: 3px; border-radius: 3px; transition: width .3s; }
+/* tube: light runs inside the tube under the active app */
+body.tube .item.active::before { content: ""; position: absolute; inset: -6px -8px; border-radius: 999px; background: radial-gradient(ellipse, rgba(255,255,255,.45), transparent 70%); pointer-events: none; }
+/* split, drawer: a soft accent glow */
+body.split .item.active img, body.drawer .item.active img { filter: drop-shadow(0 0 8px var(--accent2)); }
+/* hologram: a scan line passes over the active app */
+body.holo .item.active::after { content: ""; position: absolute; left: -4px; right: -4px; height: 3px; top: 0; background: linear-gradient(90deg, transparent, rgba(160,230,255,.95), transparent); box-shadow: 0 0 8px rgba(160,230,255,.9); animation: scanline 1.8s ease-in-out infinite; pointer-events: none; }
+@keyframes scanline { 0%, 100% { top: 0; } 50% { top: calc(100% - 3px); } }
+/* glow, pedestal, constellation */
+body.glow .item.active::before { background: radial-gradient(ellipse, #fff, color-mix(in srgb, var(--accent2) 80%, transparent) 35%, transparent 70%); }
+body.pedestal .item.active::before { background: linear-gradient(color-mix(in srgb, var(--accent2) 80%, white), rgba(255,255,255,.2)); box-shadow: 0 0 14px var(--accent2), 0 8px 12px rgba(0,0,0,.4); }
+body.constellation .item.active img { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px rgba(160,210,255,.9)); }
+
+/* the preview cards inside Glassify: no live tray, keep them small */
+body.demo .tray .tb:not(.clock) { display: none; }
+
+/* preview cards: stand still until the mouse is on them (dozens of cards would otherwise animate at once) */
+body.demo:not(.play) *, body.demo:not(.play) *::before, body.demo:not(.play) *::after { animation-play-state: paused !important; }

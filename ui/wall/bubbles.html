@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Glass bubbles: clear glass spheres drift up through soft coloured light
+let bs = [];
+scene(() => { bs = Array.from({ length: 34 }, () => ({ x: rnd(0, W.w), y: rnd(0, W.h), r: rnd(18, 90), v: rnd(10, 35), p: rnd(0, 6) })); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#16113a'); g.addColorStop(.5, '#2a1a5e'); g.addColorStop(1, '#0d3a5a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (const [cx, cy, c] of [[.2, .3, '120,90,255'], [.8, .7, '60,200,255'], [.6, .2, '255,100,200']]) {
+    const r = x.createRadialGradient(w * cx + Math.sin(t * .2) * 80, h * cy, 0, w * cx, h * cy, w * .45); r.addColorStop(0, `rgba(${c},.35)`); r.addColorStop(1, `rgba(${c},0)`); x.fillStyle = r; x.fillRect(0, 0, w, h);
+  }
+  for (const b of bs) {
+    b.y -= b.v * dt; b.x += Math.sin(t + b.p) * .3; if (b.y < -b.r * 2) { b.y = h + b.r; b.x = rnd(0, w); }
+    const r = x.createRadialGradient(b.x - b.r * .35, b.y - b.r * .4, b.r * .05, b.x, b.y, b.r);
+    r.addColorStop(0, 'rgba(255,255,255,.55)'); r.addColorStop(.25, 'rgba(255,255,255,.08)'); r.addColorStop(.85, 'rgba(255,255,255,.05)'); r.addColorStop(1, 'rgba(255,255,255,.4)');
+    x.fillStyle = r; x.beginPath(); x.arc(b.x, b.y, b.r, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.stroke();
+  }
+});</script></body></html>
