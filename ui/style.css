@@ -442,7 +442,7 @@ body::before { background:
   box-shadow: 0 0 30px color-mix(in srgb, var(--accent2) 40%, transparent); }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* ---------------------------------------------------------------- app designs */
-.skins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.skins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
 .skins button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; cursor: pointer;
   background: var(--glass); border: 1px solid var(--stroke); transition: border-color .2s, transform .2s; }
 .skins button:hover { transform: translateY(-2px); }
@@ -491,3 +491,57 @@ body.skin-neon h1 { text-shadow: 0 0 18px rgba(255,61,203,.55); }
 .fanwatch .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 0 0 var(--accent2); animation: pulse 1.4s infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px transparent; } }
 .btn.sm { padding: 5px 12px; font-size: 12px; margin-inline-start: 8px; }
+/* ================================================================ Prism Bento (default design) */
+body.skin-prism { --accent: #8A5CFF; --accent2: #FF5FBF; --accent3: #2FC8FF; --text: #FFFFFF; --text2: rgba(240,235,255,.78); --muted: rgba(225,215,255,.55);
+  --glass: rgba(255,255,255,.065); --glass2: rgba(255,255,255,.12); --stroke: rgba(255,255,255,.13); --stroke2: rgba(255,255,255,.26); --radius: 22px;
+  --prism: linear-gradient(90deg, #FF2FA0, #7A3CFF 55%, #00C2FF); }
+body.skin-prism #glassbg { filter: blur(46px) saturate(1.2) brightness(.32); }
+body.skin-prism::before { background:
+    radial-gradient(520px 420px at 8% 12%, rgba(91,44,255,.55), transparent 62%),
+    radial-gradient(520px 440px at 92% 6%, rgba(255,47,160,.42), transparent 62%),
+    radial-gradient(640px 520px at 72% 100%, rgba(0,194,255,.34), transparent 62%),
+    radial-gradient(420px 420px at 16% 98%, rgba(122,0,255,.40), transparent 62%),
+    rgba(11, 8, 32, .62) !important; }
+body.skin-prism .app { padding: 10px; }
+body.skin-prism .body { gap: 14px; padding: 0 4px 4px; }
+body.skin-prism .logo-img { width: 40px; height: 40px; border-radius: 12px; filter: drop-shadow(0 6px 18px rgba(122,60,255,.65)); }
+body.skin-prism .brand-text b { font: 700 17px "Segoe UI Variable Display", "Segoe UI"; letter-spacing: .2px; }
+/* side menu: tiles with a coloured icon block */
+body.skin-prism .nav { padding: 12px; border-radius: 24px; background: rgba(255,255,255,.04); border: 1px solid var(--stroke); gap: 4px; }
+body.skin-prism .nav a { padding: 8px 10px; border-radius: 16px; font-weight: 600; gap: 12px; }
+body.skin-prism .nav a i { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; background: rgba(255,255,255,.08); font-size: 15px; transition: .2s; }
+body.skin-prism .nav a:hover i { background: rgba(255,255,255,.16); }
+body.skin-prism .nav a.active { background: linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.03)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+body.skin-prism .nav a.active::before { display: none; }
+body.skin-prism .nav a.active i { background: linear-gradient(135deg, #FF2FA0, #5B2CFF); color: #fff; box-shadow: 0 6px 16px rgba(255,47,160,.45); }
+body.skin-prism .donate { border-radius: 18px !important; background: linear-gradient(135deg, rgba(255,47,160,.38), rgba(91,44,255,.38)) !important; border: 1px solid rgba(255,255,255,.25) !important; }
+/* headings */
+body.skin-prism h1 { font: 700 32px/1.15 "Segoe UI Variable Display", "Segoe UI"; letter-spacing: -.5px;
+  background: linear-gradient(90deg, #fff, #CDBBFF 55%, #FF9BD6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body.skin-prism h2 { color: #E6DCFF; letter-spacing: .3px; }
+body.skin-prism h3 { font-weight: 650; }
+/* bento cards */
+body.skin-prism .pages { padding: 4px 18px 30px; }
+body.skin-prism .card { border-radius: 24px; padding: 18px 20px; margin-bottom: 14px; background: rgba(255,255,255,.065); border-color: rgba(255,255,255,.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 10px 30px rgba(10,0,40,.25); }
+body.skin-prism .card:hover { border-color: rgba(255,255,255,.2); }
+/* chosen things glow pink */
+body.skin-prism .theme, body.skin-prism .styles button, body.skin-prism .appstyles button, body.skin-prism .skins button { border-radius: 18px; }
+body.skin-prism .theme.sel, body.skin-prism .styles button.on, body.skin-prism .appstyles button.on, body.skin-prism .skins button.on,
+body.skin-prism .bggrid button.on { border-color: rgba(255,155,214,.85) !important; background: rgba(255,47,160,.14) !important;
+  box-shadow: 0 0 0 1px rgba(255,155,214,.5), 0 0 26px rgba(255,47,160,.28) !important; }
+body.skin-prism .seg { border-radius: 14px; background: rgba(0,0,0,.22); }
+body.skin-prism .seg button.on, body.skin-prism .bgtabs button.on { background: #fff; color: #2A1460; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+body.skin-prism .toggle input:checked + span { background: var(--prism); }
+/* buttons */
+body.skin-prism .btn.primary { background: var(--prism) !important; color: #fff !important; border: 0 !important; border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(255,47,160,.35); font-weight: 700; }
+body.skin-prism .btn.primary:hover { filter: brightness(1.08); }
+body.skin-prism .btn.ghost { border-radius: 14px; }
+body.skin-prism .actionbar #applyBtn { padding: 14px 28px; font-size: 15px; }
+/* live preview: tilted 3D glass screen */
+body.skin-prism .preview { perspective: 1100px; }
+body.skin-prism .pv-desk, body.skin-prism #desk { border-radius: 20px; box-shadow: 0 0 0 1px rgba(255,255,255,.22), 24px 28px 60px rgba(0,0,0,.45); }
+body.skin-prism .chip { border-radius: 999px; background: rgba(255,255,255,.1); }
+body.skin-prism .loading .lring { border-top-color: #FF5FBF; }
+.sw-prism { background: radial-gradient(circle at 20% 30%, #5B2CFF, transparent 60%), radial-gradient(circle at 85% 20%, #FF2FA0, transparent 60%), radial-gradient(circle at 70% 95%, #00C2FF, transparent 60%), #0b0820; }

@@ -789,9 +789,9 @@ function glassBackdrop() {
 }
 // app designs (Settings > App design): only colours, fonts and shapes change; every page stays the same
 function setSkin(s) {
-  document.body.classList.remove('skin-aurora', 'skin-noir', 'skin-liquid', 'skin-neon');
-  document.body.classList.add('skin-' + (s || 'aurora'));
-  $$('#skins button').forEach(b => b.classList.toggle('on', b.dataset.s === (s || 'aurora')));
+  document.body.classList.remove('skin-prism', 'skin-aurora', 'skin-noir', 'skin-liquid', 'skin-neon');
+  document.body.classList.add('skin-' + (s || 'prism'));
+  $$('#skins button').forEach(b => b.classList.toggle('on', b.dataset.s === (s || 'prism')));
 }
 function bindSkins() {
   setSkin(S.skin);
