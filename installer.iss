@@ -1,14 +1,14 @@
 ﻿; Glassify installer (Inno Setup 6)
-#define AppVer "1.0.0"
+#define AppVer "1.0.1"
 
 [Setup]
 AppId={{6B7F2C1E-4A57-4C1B-9D57-2F1E0C9A7B31}
-AppName=Glassify
+AppName=Glassy Naviru
 AppVersion={#AppVer}
-AppPublisher=Glassify contributors
+AppPublisher=Naviru
 AppPublisherURL=https://github.com/mrcaeed/glassify
 DefaultDirName={autopf}\Glassify
-DefaultGroupName=Glassify
+DefaultGroupName=Glassy Naviru
 DisableProgramGroupPage=yes
 OutputDir=dist
 OutputBaseFilename=Glassify-Setup-{#AppVer}
@@ -31,12 +31,17 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "dist\Glassify\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
+[InstallDelete]
+; shortcuts from before the new name
+Type: files; Name: "{autoprograms}\Glassify.lnk"
+Type: files; Name: "{autodesktop}\Glassify.lnk"
+
 [Icons]
-Name: "{autoprograms}\Glassify"; Filename: "{app}\Glassify.exe"
-Name: "{autodesktop}\Glassify"; Filename: "{app}\Glassify.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Glassy Naviru"; Filename: "{app}\Glassify.exe"
+Name: "{autodesktop}\Glassy Naviru"; Filename: "{app}\Glassify.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Glassify.exe"; Description: "{cm:LaunchProgram,Glassify}"; Flags: nowait postinstall runasoriginaluser
+Filename: "{app}\Glassify.exe"; Description: "{cm:LaunchProgram,Glassy Naviru}"; Flags: nowait postinstall runasoriginaluser
 
 [Registry]
 ; the app's own 'Start with Windows' entry is removed on uninstall

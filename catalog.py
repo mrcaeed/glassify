@@ -54,7 +54,16 @@ def refresh(base=BASE, force=False):
         cams = [{"id": c["id"], "name": str(c.get("name", ""))[:80], "country": str(c.get("country", "other"))[:5].lower(),
                  "tags": [str(x)[:20] for x in (c.get("tags") or [])][:6]}
                 for c in (cat.get("cams") or []) if re.fullmatch(r"[\w-]{11}", str(c.get("id", "")))]
-        for name, text in (("designs.css", css), ("catalog.json", json.dumps({"version": cat.get("version", 0), "designs": designs, "photoCategories": cats, "cams": cams}))):
+        # news for all users: short text only (shown as a notification and a banner), no links to run, no HTML
+        msgs = []
+        for m in (cat.get("messages") or [])[:10]:
+            if not re.fullmatch(r"[\w-]{1,40}", str(m.get("id", ""))):
+                continue
+            clean = lambda d: {str(k)[:5]: re.sub(r"<[^>]*>", "", str(v))[:400] for k, v in (d or {}).items()} if isinstance(d, dict) else {"en": re.sub(r"<[^>]*>", "", str(d or ""))[:400]}
+            link = str(m.get("link", ""))
+            msgs.append({"id": m["id"], "title": clean(m.get("title")), "text": clean(m.get("text")),
+                         "link": link if re.fullmatch(r"https://[\w./?=&%#-]{1,200}", link) else ""})
+        for name, text in (("designs.css", css), ("catalog.json", json.dumps({"version": cat.get("version", 0), "designs": designs, "photoCategories": cats, "cams": cams, "messages": msgs}))):
             tmp = os.path.join(DATA, name + ".tmp")
             with open(tmp, "w", encoding="utf-8") as f:
                 f.write(text)

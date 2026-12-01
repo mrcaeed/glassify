@@ -65,7 +65,8 @@ class Updater:
             if _ver(ver) <= _ver(self.current):
                 self.last = {"state": "latest", "version": self.current, "at": time.time()}
                 return self.last
-            if not url.startswith("https://") or len(sha) != 64:
+            # https only (a test server on this same PC is allowed too, for trying updates before a release)
+            if not (url.startswith("https://") or url.startswith("http://127.0.0.1:")) or len(sha) != 64:
                 self.last = {"state": "error", "error": "bad manifest"}
                 return self.last
             path = os.path.join(self.dir, "Glassify-Setup-%s.exe" % ver)
