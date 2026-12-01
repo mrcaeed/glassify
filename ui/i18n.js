@@ -9,6 +9,7 @@ const LOCALES = { en: 'en-GB', fa: 'fa-IR', tr: 'tr-TR', ar: 'ar', az: 'az-Latn-
 
 const I18N = {
 tr: {
+  'tb.blur': 'Buzlu görünüm (süt camı)', 'tb.round': 'Yuvarlak simgeler (Baloncuk dışındaki stiller için; Baloncuk zaten yuvarlak)',
   'bg.c.all': 'Tümü', 'bg.c.night': 'Gece', 'bg.c.rain': 'Yağmur', 'bg.c.underwater': 'Deniz altı', 'bg.c.city': 'Şehir', 'bg.c.abstract': 'Soyut', 'bg.c.glass': 'Cam', 'bg.search': 'Ara: yağmur, gece, deniz…', 'bg.none': 'Hiçbir şey bulunamadı.',
   'tb.hide': 'Bir pencere görev çubuğunun üstündeyken', 'tb.hSmart': 'Akıllı gizle', 'tb.hAlways': 'Hep gizle', 'tb.hNever': 'Yer ayır',
   'st.instant': 'Bu sayfadaki her seçim tıkladığın anda uygulanır.',
@@ -44,6 +45,7 @@ tr: {
   'st.uac': 'Windows izin isteyecek: Evet\'i seç.',
 },
 ar: {
+  'tb.blur': 'مظهر مصنفر (زجاج حليبي)', 'tb.round': 'أيقونات دائرية (لغير نمط الفقاعة؛ فالفقاعة دائرية أصلًا)',
   'bg.c.all': 'الكل', 'bg.c.night': 'ليل', 'bg.c.rain': 'مطر', 'bg.c.underwater': 'تحت البحر', 'bg.c.city': 'مدينة', 'bg.c.abstract': 'تجريدي', 'bg.c.glass': 'زجاج', 'bg.search': 'ابحث: مطر، ليل، بحر…', 'bg.none': 'لم يُعثر على شيء.',
   'tb.hide': 'عندما تكون نافذة فوق شريط المهام', 'tb.hSmart': 'إخفاء ذكي', 'tb.hAlways': 'إخفاء دائمًا', 'tb.hNever': 'احجز مكانًا',
   'st.instant': 'كل اختيار في هذه الصفحة يُطبَّق فور النقر عليه.',
@@ -79,6 +81,7 @@ ar: {
   'st.uac': 'سيطلب ويندوز الإذن: اختر نعم.',
 },
 az: {
+  'tb.blur': 'Tutqun görünüş (süd şüşəsi)', 'tb.round': 'Dairəvi ikonlar (Qabarcıqdan başqa üslublar üçün; Qabarcıq onsuz da dairəvidir)',
   'bg.c.all': 'Hamısı', 'bg.c.night': 'Gecə', 'bg.c.rain': 'Yağış', 'bg.c.underwater': 'Dəniz altı', 'bg.c.city': 'Şəhər', 'bg.c.abstract': 'Abstrakt', 'bg.c.glass': 'Şüşə', 'bg.search': 'Axtar: yağış, gecə, dəniz…', 'bg.none': 'Heç nə tapılmadı.',
   'tb.hide': 'Pəncərə tapşırıq panelinin üstündə olanda', 'tb.hSmart': 'Ağıllı gizlət', 'tb.hAlways': 'Həmişə gizlət', 'tb.hNever': 'Yer saxla',
   'st.instant': 'Bu səhifədəki hər seçim klik etdiyin anda tətbiq olunur.',
@@ -114,6 +117,7 @@ az: {
   'st.uac': 'Windows icazə istəyəcək: Bəli seç.',
 },
 es: {
+  'tb.blur': 'Aspecto esmerilado (cristal lechoso)', 'tb.round': 'Iconos redondos (para estilos que no sean Burbuja; Burbuja ya es redonda)',
   'bg.c.all': 'Todo', 'bg.c.night': 'Noche', 'bg.c.rain': 'Lluvia', 'bg.c.underwater': 'Bajo el mar', 'bg.c.city': 'Ciudad', 'bg.c.abstract': 'Abstracto', 'bg.c.glass': 'Cristal', 'bg.search': 'Buscar: lluvia, noche, mar…', 'bg.none': 'No se encontró nada.',
   'tb.hide': 'Cuando una ventana tapa la barra', 'tb.hSmart': 'Ocultar inteligente', 'tb.hAlways': 'Ocultar siempre', 'tb.hNever': 'Reservar espacio',
   'st.instant': 'Todo lo de esta página se aplica en cuanto haces clic.',
@@ -149,6 +153,7 @@ es: {
   'st.uac': 'Windows pedirá permiso: elige Sí.',
 },
 it: {
+  'tb.blur': 'Effetto satinato (vetro latteo)', 'tb.round': 'Icone rotonde (per stili diversi da Bolla, che è già rotonda)',
   'bg.c.all': 'Tutti', 'bg.c.night': 'Notte', 'bg.c.rain': 'Pioggia', 'bg.c.underwater': 'Sott\'acqua', 'bg.c.city': 'Città', 'bg.c.abstract': 'Astratto', 'bg.c.glass': 'Vetro', 'bg.search': 'Cerca: pioggia, notte, mare…', 'bg.none': 'Nessun risultato.',
   'tb.hide': 'Quando una finestra copre la barra', 'tb.hSmart': 'Nascondi smart', 'tb.hAlways': 'Nascondi sempre', 'tb.hNever': 'Riserva spazio',
   'st.instant': 'Tutto in questa pagina si applica appena fai clic.',
@@ -184,6 +189,7 @@ it: {
   'st.uac': 'Windows chiederà il permesso: scegli Sì.',
 },
 pt: {
+  'tb.blur': 'Visual fosco (vidro leitoso)', 'tb.round': 'Ícones redondos (para estilos que não sejam Bolha; Bolha já é redonda)',
   'bg.c.all': 'Todos', 'bg.c.night': 'Noite', 'bg.c.rain': 'Chuva', 'bg.c.underwater': 'Fundo do mar', 'bg.c.city': 'Cidade', 'bg.c.abstract': 'Abstrato', 'bg.c.glass': 'Vidro', 'bg.search': 'Pesquisar: chuva, noite, mar…', 'bg.none': 'Nada encontrado.',
   'tb.hide': 'Quando uma janela cobre a barra', 'tb.hSmart': 'Ocultar inteligente', 'tb.hAlways': 'Sempre ocultar', 'tb.hNever': 'Reservar espaço',
   'st.instant': 'Tudo nesta página é aplicado assim que você clica.',
@@ -219,6 +225,7 @@ pt: {
   'st.uac': 'O Windows vai pedir permissão: escolha Sim.',
 },
 de: {
+  'tb.blur': 'Milchglas-Look', 'tb.round': 'Runde Symbole (für andere Stile als Blase; Blase ist schon rund)',
   'bg.c.all': 'Alle', 'bg.c.night': 'Nacht', 'bg.c.rain': 'Regen', 'bg.c.underwater': 'Unterwasser', 'bg.c.city': 'Stadt', 'bg.c.abstract': 'Abstrakt', 'bg.c.glass': 'Glas', 'bg.search': 'Suchen: Regen, Nacht, Meer…', 'bg.none': 'Nichts gefunden.',
   'tb.hide': 'Wenn ein Fenster über der Taskleiste liegt', 'tb.hSmart': 'Intelligent ausblenden', 'tb.hAlways': 'Immer ausblenden', 'tb.hNever': 'Platz freihalten',
   'st.instant': 'Alles auf dieser Seite wirkt sofort beim Klicken.',
@@ -254,6 +261,7 @@ de: {
   'st.uac': 'Windows fragt nach Erlaubnis: Wähle Ja.',
 },
 fr: {
+  'tb.blur': 'Effet dépoli (verre laiteux)', 'tb.round': 'Icônes rondes (pour les styles autres que Bulle, déjà ronde)',
   'bg.c.all': 'Tout', 'bg.c.night': 'Nuit', 'bg.c.rain': 'Pluie', 'bg.c.underwater': 'Sous la mer', 'bg.c.city': 'Ville', 'bg.c.abstract': 'Abstrait', 'bg.c.glass': 'Verre', 'bg.search': 'Rechercher : pluie, nuit, mer…', 'bg.none': 'Rien trouvé.',
   'tb.hide': 'Quand une fenêtre couvre la barre', 'tb.hSmart': 'Masquage intelligent', 'tb.hAlways': 'Toujours masquer', 'tb.hNever': 'Réserver la place',
   'st.instant': 'Tout sur cette page s\'applique dès que vous cliquez.',

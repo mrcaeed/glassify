@@ -15,7 +15,7 @@ const t = k => (TXT[k][cfg && cfg.lang] || TXT[k].en);
 
 function applyCfg() {
   const b = document.body;
-  b.className = cfg.style + (cfg.compact ? ' compact' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '');
+  b.className = cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '');
   const r = document.documentElement.style;
   r.setProperty('--a', (cfg.opacity / 100).toFixed(2));
   r.setProperty('--size', cfg.size + 'px');
@@ -140,6 +140,15 @@ function syncRegion(wide) {
   if (key === syncRegion.last) return;                      // nothing moved: leave the window alone
   syncRegion.last = key;
   pywebview.api.set_region(r.left * k - 4, top * k, (r.width + 8) * k, (r.bottom - top + 6) * k, radius * k);
+  barRect();
+}
+// tell Python where the bar itself is, for the frosted blur under it (designs with no bar get none)
+function barRect() {
+  const d = $('#dock'), cs = getComputedStyle(d), k = window.devicePixelRatio || 1, r = d.getBoundingClientRect();
+  const bg = cs.backgroundColor, img = cs.backgroundImage;
+  const hasBar = (img && img !== 'none') || !/rgba\(.*,\s*0\)$|transparent/.test(bg);
+  const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2) * 2;
+  pywebview.api.bar_rect(hasBar ? r.left * k : 0, r.top * k, hasBar ? r.width * k : 0, r.height * k, rad * k);
 }
 
 function tick() {
@@ -180,6 +189,7 @@ function addCss(css) { if (!css) return; let s = document.getElementById('extra'
 async function start() {
   try { addCss(await pywebview.api.extra_css()); } catch (e) { }
   cfg = await pywebview.api.settings(); applyCfg(); bind(); tick(); tray(); await refresh();
+  pywebview.api.set_blur(cfg.blur); setTimeout(barRect, 300);
   $('#dock').addEventListener('mouseenter', () => { if (cfg.style === 'drawer') syncRegion(true); });
   $('#dock').addEventListener('mouseleave', () => { if (cfg.style === 'drawer') setTimeout(() => syncRegion(), 500); });
   addEventListener('resize', () => { fit(); syncRegion(); });

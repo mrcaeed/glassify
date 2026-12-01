@@ -37,7 +37,7 @@ const T = {
     'look.material': 'نوع شیشه', 'look.materialHint': 'کریستال شفاف پشتش کاملاً دیده می‌شود؛ مات، شیری و نرم است.', 'look.clear': 'کریستال شفاف', 'look.frosted': 'مات',
     'f.wallpaper': 'والپیپر شیشه‌ای', 'f.wallpaperHint': 'یک والپیپر شفق‌گون با تکه‌های شیشهٔ شناور، به رنگ تم تو. والپیپر فعلی‌ات با «بازگردانی» برمی‌گردد.',
     'nav.settings': 'تنظیمات', 'ab.powered': 'قدرت گرفته از', 'ab.dev': 'سازنده', 'tb.title': 'تسک‌بار شیشه‌ای', 'tb.lead': 'تسک‌بار مخصوص Glassify: برنامه‌های پین‌شده و پنجره‌های باز روی شیشهٔ واقعاً شفاف. تا وقتی روشنه تسک‌بار ویندوز مخفی می‌شه و با خاموش کردنش برمی‌گرده.',
-    'tb.pick': 'روی هر طرح بزنی همون لحظه روی تسک‌بارت میاد. برای برگشت به تسک‌بار معمولی، «تسک‌بار ویندوز» رو بزن. برای آیکون‌های کنار ساعت ویندوز، روی ساعتِ تسک‌بار Glassify بزن.', 'tb.autohide': 'مخفی‌شدن خودکار (با بردن موس به پایین صفحه برمی‌گرده)', 'tb.compact': 'جمع‌وجور (کوچک‌تر و فشرده‌تر)', 'f.thumbs': 'آیکون شیشه‌ای برای عکس، موزیک و ویدیو', 'f.thumbsHint': 'عکس‌ها، آهنگ‌ها و ویدیوها به‌جای عکس یا کاور خودشان یک آیکون شیشه‌ای نشان می‌دهند تا دسکتاپ مرتب بماند. با «برگرداندن» عکس‌ها برمی‌گردند.', 'f.short.thumbs': 'عکس و موزیک', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'st.instant': 'هر انتخابی در این صفحه همان لحظه اعمال می‌شود.', 'dn.btn': 'حمایت مالی', 'dn.title': 'حمایت از Glassify', 'dn.lead': 'Glassify رایگان است. اگر دوستش داری، هر مبلغی کمک است (از ۱ دلار). ارز و شبکه‌ای را که از آن می‌فرستی انتخاب کن.', 'dn.warn': 'فقط {coin} را روی شبکه {net} به این آدرس بفرست. ارز یا شبکه دیگر برای همیشه از دست می‌رود.', 'dn.copy': 'کپی آدرس', 'dn.copied': 'کپی شد ✓', 'nav.bg': 'بک‌گراند', 'bg.title': 'بک‌گراند', 'bg.lead': 'صحنه‌های شیشه‌ای متحرک و عکس‌های فوق‌العاده برای دسکتاپ. روی هر کدام بزنی همان لحظه روی دسکتاپت می‌آید.', 'bg.own': 'عکس یا ویدیوی خودت', 'bg.ownHint': 'هر عکس، گیف یا ویدیویی که دوست داری (بازی، فیلم، عکس خودت). ویدیوها پشت آیکون‌ها پخش می‌شوند و موقع بازی متوقف می‌شوند.', 'bg.ownBtn': 'انتخاب فایل…', 'bg.back': 'والپیپر قبلی‌ام', 'bg.animated': 'متحرک', 'bg.animHint': 'زنده و سبک پشت آیکون‌ها کشیده می‌شوند و وقتی بازی یا ویدیوی تمام‌صفحه باز است خودشان متوقف می‌شوند.', 'bg.photos': 'عکس‌ها', 'bg.more': 'بیشتر', 'bg.credit': 'عکس‌ها: عکس‌های برگزیده Wikimedia Commons با مجوز آزاد. نام عکاس و مجوز با بردن موس روی عکس دیده می‌شود.', 'bg.offline': 'الان به سرور عکس‌ها وصل نشد. اینترنت را چک کن و دوباره امتحان کن.', 'bg.c.nature': 'طبیعت', 'bg.c.mountains': 'کوهستان', 'bg.c.sea': 'دریا', 'bg.c.flowers': 'گل', 'bg.c.plants': 'گیاه', 'bg.c.animals': 'حیوانات', 'bg.c.cities': 'شهرها', 'bg.c.space': 'فضا', 'bg.c.all': 'همه', 'bg.c.night': 'شب', 'bg.c.rain': 'باران', 'bg.c.sea': 'دریا', 'bg.c.underwater': 'زیر دریا', 'bg.c.city': 'شهر', 'bg.c.abstract': 'انتزاعی', 'bg.c.glass': 'شیشه‌ای', 'bg.search': 'جستجو: باران، شب، دریا…', 'bg.none': 'چیزی پیدا نشد.', 'bg.c.beaches': 'ساحل', 'bg.c.waterfalls': 'آبشار', 'look.win': 'File Explorer و منوهای شیشه‌ای', 'look.winHint': 'پنجره‌های File Explorer و منوی راست‌کلیک شفاف می‌شوند. چیزی نصب نمی‌شود و به خود Explorer دست نمی‌زنیم: خاموشش کنی همه پنجره‌ها عادی می‌شوند.', 'look.winExp': 'File Explorer', 'look.winMenu': 'منوی راست‌کلیک', 'look.off': 'خاموش', 'tb.round': 'آیکون‌های دایره‌ای', 'tb.off': 'تسک‌بار ویندوز', 'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'تار کردن پشت (مات)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
+    'tb.pick': 'روی هر طرح بزنی همون لحظه روی تسک‌بارت میاد. برای برگشت به تسک‌بار معمولی، «تسک‌بار ویندوز» رو بزن. برای آیکون‌های کنار ساعت ویندوز، روی ساعتِ تسک‌بار Glassify بزن.', 'tb.autohide': 'مخفی‌شدن خودکار (با بردن موس به پایین صفحه برمی‌گرده)', 'tb.compact': 'جمع‌وجور (کوچک‌تر و فشرده‌تر)', 'f.thumbs': 'آیکون شیشه‌ای برای عکس، موزیک و ویدیو', 'f.thumbsHint': 'عکس‌ها، آهنگ‌ها و ویدیوها به‌جای عکس یا کاور خودشان یک آیکون شیشه‌ای نشان می‌دهند تا دسکتاپ مرتب بماند. با «برگرداندن» عکس‌ها برمی‌گردند.', 'f.short.thumbs': 'عکس و موزیک', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'st.instant': 'هر انتخابی در این صفحه همان لحظه اعمال می‌شود.', 'dn.btn': 'حمایت مالی', 'dn.title': 'حمایت از Glassify', 'dn.lead': 'Glassify رایگان است. اگر دوستش داری، هر مبلغی کمک است (از ۱ دلار). ارز و شبکه‌ای را که از آن می‌فرستی انتخاب کن.', 'dn.warn': 'فقط {coin} را روی شبکه {net} به این آدرس بفرست. ارز یا شبکه دیگر برای همیشه از دست می‌رود.', 'dn.copy': 'کپی آدرس', 'dn.copied': 'کپی شد ✓', 'nav.bg': 'بک‌گراند', 'bg.title': 'بک‌گراند', 'bg.lead': 'صحنه‌های شیشه‌ای متحرک و عکس‌های فوق‌العاده برای دسکتاپ. روی هر کدام بزنی همان لحظه روی دسکتاپت می‌آید.', 'bg.own': 'عکس یا ویدیوی خودت', 'bg.ownHint': 'هر عکس، گیف یا ویدیویی که دوست داری (بازی، فیلم، عکس خودت). ویدیوها پشت آیکون‌ها پخش می‌شوند و موقع بازی متوقف می‌شوند.', 'bg.ownBtn': 'انتخاب فایل…', 'bg.back': 'والپیپر قبلی‌ام', 'bg.animated': 'متحرک', 'bg.animHint': 'زنده و سبک پشت آیکون‌ها کشیده می‌شوند و وقتی بازی یا ویدیوی تمام‌صفحه باز است خودشان متوقف می‌شوند.', 'bg.photos': 'عکس‌ها', 'bg.more': 'بیشتر', 'bg.credit': 'عکس‌ها: عکس‌های برگزیده Wikimedia Commons با مجوز آزاد. نام عکاس و مجوز با بردن موس روی عکس دیده می‌شود.', 'bg.offline': 'الان به سرور عکس‌ها وصل نشد. اینترنت را چک کن و دوباره امتحان کن.', 'bg.c.nature': 'طبیعت', 'bg.c.mountains': 'کوهستان', 'bg.c.sea': 'دریا', 'bg.c.flowers': 'گل', 'bg.c.plants': 'گیاه', 'bg.c.animals': 'حیوانات', 'bg.c.cities': 'شهرها', 'bg.c.space': 'فضا', 'bg.c.all': 'همه', 'bg.c.night': 'شب', 'bg.c.rain': 'باران', 'bg.c.sea': 'دریا', 'bg.c.underwater': 'زیر دریا', 'bg.c.city': 'شهر', 'bg.c.abstract': 'انتزاعی', 'bg.c.glass': 'شیشه‌ای', 'bg.search': 'جستجو: باران، شب، دریا…', 'bg.none': 'چیزی پیدا نشد.', 'bg.c.beaches': 'ساحل', 'bg.c.waterfalls': 'آبشار', 'look.win': 'File Explorer و منوهای شیشه‌ای', 'look.winHint': 'پنجره‌های File Explorer و منوی راست‌کلیک شفاف می‌شوند. چیزی نصب نمی‌شود و به خود Explorer دست نمی‌زنیم: خاموشش کنی همه پنجره‌ها عادی می‌شوند.', 'look.winExp': 'File Explorer', 'look.winMenu': 'منوی راست‌کلیک', 'look.off': 'خاموش', 'tb.round': 'آیکون‌های دایره‌ای (برای طرح‌های غیر از حباب؛ حباب خودش گرد است)', 'tb.off': 'تسک‌بار ویندوز', 'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'ظاهر مات (شیشه شیری)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
     'set.autostart': 'اجرا با ویندوز', 'set.autostartHint': 'موقع ورود به ویندوز آرام کنار ساعت باز می‌شود.', 'set.pause': 'توقف حالت خودکار',
     'set.updates': 'آپدیت خودکار', 'set.updatesHint': 'نسخه‌های جدید بی‌صدا در پس‌زمینه دانلود می‌شوند و وقتی آماده شد نوتیفیکیشن می‌گیری.',
     'set.version': 'نسخه', 'set.check': 'بررسی آپدیت', 'set.install': 'به‌روزرسانی', 'upd.latest': 'آخرین نسخه را داری.', 'upd.ready': 'نسخهٔ {v} آماده نصب است.',
@@ -245,7 +245,7 @@ function renderDock() {
   const cur = state.dock ? (S.dockStyle || 'clear') : 'off', a = S.dockOpacity ?? 35, sz = S.dockSize ?? 40, c = S.dockCompact ? 1 : 0;
   const off = `<button data-v="off" class="${cur === 'off' ? 'on' : ''}"><div class="frame offframe"><div class="wintb"><i></i><i></i><i></i><i></i><i></i></div></div><b>${tr('tb.off')}</b></button>`;
   const wall = userWall ? `style="background-image:url('${userWall}')"` : '';      // the cards sit on the user's own wallpaper
-  $('#dockDesigns').innerHTML = off + DOCK_DESIGNS.map(([k, n]) => `<button data-v="${k}" class="${cur === k ? 'on' : ''}"><div class="frame" ${wall}><iframe src="dock.html?demo=${k}&a=${a}&s=${sz}&c=${c}&l=${S.lang}&accent=${encodeURIComponent(S.accent || '#6E73FF')}" loading="lazy"></iframe></div><b>${n}</b></button>`).join('');
+  $('#dockDesigns').innerHTML = off + DOCK_DESIGNS.map(([k, n]) => `<button data-v="${k}" class="${cur === k ? 'on' : ''}"><div class="frame" ${wall}><iframe data-src="dock.html?demo=${k}&a=${a}&s=${sz}&c=${c}&l=${S.lang}&accent=${encodeURIComponent(S.accent || '#6E73FF')}"></iframe></div><b>${n}</b></button>`).join('');
   $$('#dockDesigns button').forEach(b => {
     const fr = b.querySelector('iframe');
     if (fr && CATALOG.css) fr.addEventListener('load', () => fr.contentWindow.postMessage({ css: CATALOG.css }, '*'));
@@ -260,9 +260,25 @@ function renderDock() {
       pvDock();
     };
   });
-  pvDock();
+  pvDock(); watchFrames($('#dockDesigns'));
 }
-// live preview: the bottom of the preview shows the Glassify taskbar design that is on, over the user's wallpaper
+// previews are real pages: only the ones on screen are loaded; the ones far away are unloaded again (keeps memory low)
+// (plain rectangle checks on scroll/resize/page change: works everywhere, no observer needed)
+const watched = new Set();
+function checkFrames() {
+  const H = innerHeight;
+  watched.forEach(f => {
+    if (!f.isConnected) { watched.delete(f); return; }
+    const r = f.getBoundingClientRect(), near = r.width > 0 && r.bottom > -300 && r.top < H + 300;
+    const src = f.getAttribute('src');
+    if (near && src !== f.dataset.src) f.setAttribute('src', f.dataset.src);
+    else if (!near && src && src !== 'about:blank') f.setAttribute('src', 'about:blank');
+  });
+}
+let frameTimer = 0;
+const queueFrames = () => { clearTimeout(frameTimer); frameTimer = setTimeout(checkFrames, 120); };
+addEventListener('scroll', queueFrames, true); addEventListener('resize', queueFrames);
+function watchFrames(box) { box.querySelectorAll('iframe[data-src]').forEach(f => watched.add(f)); queueFrames(); }// live preview: the bottom of the preview shows the Glassify taskbar design that is on, over the user's wallpaper
 function pvDock() {
   const f = $('#pvDock'), on = !!state.dock;
   f.hidden = !on; $('#pvTaskbar').style.visibility = on ? 'hidden' : '';
@@ -312,7 +328,7 @@ function renderAnim() {
   const q = bgQuery.toLowerCase(), cur = S.background || {};
   const list = BG_ANIM.filter(([k, n, tags]) => q ? (n + ' ' + tags + ' ' + tr('bg.c.' + tags.split(' ')[0])).toLowerCase().includes(q) || tags.split(' ').some(tg => tr('bg.c.' + tg).toLowerCase().includes(q))
                                                  : bgAnimCat === 'all' || tags.split(' ').includes(bgAnimCat));
-  $('#bgAnim').innerHTML = list.length ? list.map(([k, n]) => `<button data-v="${k}" class="${cur.kind === 'animated' && cur.value === k ? 'on' : ''}"><div class="frame"><iframe src="wall/${k}.html?preview=1" loading="lazy" tabindex="-1"></iframe></div><b>${n}</b></button>`).join('')
+  $('#bgAnim').innerHTML = list.length ? list.map(([k, n]) => `<button data-v="${k}" class="${cur.kind === 'animated' && cur.value === k ? 'on' : ''}"><div class="frame"><iframe data-src="wall/${k}.html?preview=1" tabindex="-1"></iframe></div><b>${n}</b></button>`).join('')
                                    : `<p class="muted">${tr('bg.none')}</p>`;
   $$('#bgAnim button').forEach(b => {
     const fr = b.querySelector('iframe');
@@ -320,6 +336,7 @@ function renderAnim() {
     b.onmouseleave = () => fr.contentWindow && fr.contentWindow.postMessage({ play: false }, '*');
     b.onclick = async () => { $$('.bggrid button').forEach(x => x.classList.toggle('on', x === b)); await pywebview.api.bg_set_animated(b.dataset.v); S.background = { kind: 'animated', value: b.dataset.v }; };
   });
+  watchFrames($('#bgAnim'));
 }
 // photos: fetched 40 at a time from Wikimedia, shown 20 per page; numbers, and jumps of 5 and 10 pages
 function openPhotos() {
@@ -518,7 +535,7 @@ async function init() {
   $$('.nav a').forEach(a => a.onclick = () => {
     curPage = a.dataset.page;
     $$('.nav a').forEach(x => x.classList.toggle('active', x === a));
-    $$('.page').forEach(p => p.classList.toggle('show', p.id === 'page-' + a.dataset.page));
+    $$('.page').forEach(p => p.classList.toggle('show', p.id === 'page-' + a.dataset.page)); queueFrames();
     if (curPage === 'apps') { if (!stylesLoaded) loadStyles(); if (!apps) loadApps(); }
     if (curPage === 'bg' && !bgLoaded) { bgLoaded = true; }
     // pages whose choices take effect on click have no "Apply glass" button

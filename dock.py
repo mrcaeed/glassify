@@ -623,12 +623,15 @@ class DockApi:
         return True
 
     def set_blur(self, on):
-        try:
-            set_accent(self._window.native.Handle.ToInt32(), bool(on))
-        except Exception:
-            pass
+        """Windows 11 only draws real blur behind the ACTIVE window, so a dock (never active) would turn black.
+        The "frosted" look is therefore drawn by the page itself (milky glass, see body.frost in dock.css)."""
         return True
 
+    def bar_rect(self, x, y, w, h, r):
+        return True
+
+    def _sync_blur(self):
+        return None
     def save(self, key, value):
         s = load_settings()
         s[key] = value
@@ -773,12 +776,12 @@ def main():
             covered = mode == "always" or dock_covered(h, x, x + w, top)
             want = at_edge or on_dock or not covered
             if want and hidden:
-                slide(h, False); hidden = False; api._away = 0
+                slide(h, False); hidden = False; api._away = 0; api._hidden = False; api._sync_blur()
             elif not want and not hidden:
                 if not getattr(api, "_away", 0):
                     api._away = now
                 elif now - api._away > (0.8 if mode == "always" else 0.35):
-                    slide(h, True); hidden = True; api._away = 0
+                    api._hidden = True; api._sync_blur(); slide(h, True); hidden = True; api._away = 0
             if want:
                 api._away = 0
     def slide(h, away):
@@ -805,7 +808,7 @@ def main():
             class MARGINS(ctypes.Structure):
                 _fields_ = [("l", ctypes.c_int), ("r", ctypes.c_int), ("t", ctypes.c_int), ("b", ctypes.c_int)]
             dwm.DwmExtendFrameIntoClientArea(h, ctypes.byref(MARGINS(-1, -1, -1, -1)))
-            set_accent(h, load_settings().get("dockBlur", False))
+            set_accent(h, False)                                      # the window stays clear; blur = BlurPane
             # pywebview leaves the form's light grey behind the transparent page; black + extended frame = see-through
             from System import Action
             from System.Drawing import Color

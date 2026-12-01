@@ -463,3 +463,9 @@ body.tilt3d .tray .tb:active, body.cube .tray .tb:active { transform: translateY
 /* quiet: minimal, island, split, fullbar, drawer, wave */
 body.island { --tb-ic: #fff; --tb-r: 999px; --tb-hbg: rgba(255,255,255,.12); }
 body.minimal { --tb-f: none; --tb-r: 6px; }
+
+/* "Frosted" option: milky glass drawn by the page (real blur is impossible for a window that is never active) */
+body.frost .dock { background-color: rgba(235,240,255,.42) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 24px rgba(255,255,255,.35), 0 10px 30px rgba(0,0,0,.3) !important; }
+body.frost .item img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+body.frost .tray .tb { --tb-ic: #1b2140; --tb-f: none; }
+body.frost .clock.tb, body.frost .tb.lang { text-shadow: none; }
