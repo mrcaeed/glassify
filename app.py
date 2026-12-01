@@ -602,7 +602,8 @@ class Api:
                 continue
             md = vi.get("extmetadata") or {}
             artist = re.sub("<[^>]+>", "", (md.get("Artist") or {}).get("value", ""))[:60]
-            items.append({"thumb": vi["thumburl"], "url": src, "title": p.get("title", "")[5:],
+            items.append({"thumb": vi["thumburl"], "url": src, "preview": ders.get("240p.vp9.webm") or ders.get("480p.vp9.webm") or src,
+                          "title": p.get("title", "")[5:],
                           "credit": "%s · %s" % (artist or "Wikimedia Commons", (md.get("LicenseShortName") or {}).get("value", ""))})
         c = data.get("continue") or {}
         return {"items": items, "cont": str(c.get("gsroffset") or "")}
@@ -731,18 +732,27 @@ class Api:
             return {"ok": False}
         if not self.online():
             return {"ok": False, "offline": True}
-        self.bg_stop()
         s = load_settings(); s["background"] = {"kind": "live", "value": vid}; self.save_settings(s)
-        start_wall(self, "live:" + vid)
+        self._show_wall("live:" + vid)
         return {"ok": True}
+
+    def _show_wall(self, arg):
+        """Show an animated background: a running wallpaper switches in place, otherwise one is started."""
+        import wall
+        if wall.is_running():
+            tmp = os.path.join(DATA, "wall.switch.tmp")
+            with open(tmp, "w", encoding="utf-8") as fh:
+                fh.write(arg)
+            os.replace(tmp, os.path.join(DATA, "wall.switch"))
+        else:
+            start_wall(self, arg)
 
     def bg_set_animated(self, name):
         scene = "".join(c for c in name if c.isalnum() or c in "-_")
         if not (scene == name and os.path.isfile(os.path.join(RES, "ui", "wall", scene + ".html"))) and not os.path.isfile(name):
             return False
-        self.bg_stop()
         s = load_settings(); s["background"] = {"kind": "animated", "value": name}; self.save_settings(s)
-        start_wall(self, name)
+        self._show_wall(name)
         return True
 
     def bg_pick_file(self):

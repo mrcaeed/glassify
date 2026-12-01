@@ -333,7 +333,7 @@ async function bgApply() {
     else ok = kind === 'photo' ? await pywebview.api.bg_set_photo(value) : kind === 'video' ? await pywebview.api.bg_set_video(value) : await pywebview.api.bg_set_animated(value);
   } catch (e) { ok = false; }
   el.classList.remove('busy'); $('#bgSpin').hidden = true;
-  if (ok) { S.background = { kind: kind === 'photo' ? 'photo' : kind === 'live' ? 'live' : 'animated', value }; $$('.bggrid button').forEach(x => x.classList.toggle('on', x === el)); $('#bgSetName').textContent = tr('bg.done'); $('#bgSetBtn').textContent = '✓'; }
+  if (ok) { try { S.background = (await pywebview.api.get_state()).settings.background || {}; } catch (e) { }   // what Python saved (a local file, not the web address) $$('.bggrid button').forEach(x => x.classList.toggle('on', x === el)); $('#bgSetName').textContent = tr('bg.done'); $('#bgSetBtn').textContent = '✓'; }
   else { $('#bgSetName').textContent = tr(offline ? 'bg.offline2' : 'bg.failed'); $('#bgSetBtn').disabled = false; }
 }function bindBg() {
   $$('.bgtabs button').forEach(b => b.onclick = () => {
@@ -398,7 +398,16 @@ async function renderLive() {
                                   : liveCat === 'all' || c.country === liveCat || (liveCat.startsWith('t:') && c.tags.includes(liveCat.slice(2))));
   $('#bgLive').innerHTML = list.length ? list.map(c => `<button data-id="${c.id}" class="${cur.kind === 'live' && cur.value === c.id ? 'on' : ''}"><div class="frame"><img src="https://i.ytimg.com/vi/${c.id}/hqdefault.jpg" loading="lazy" onerror="this.style.opacity=0"><span class="livebadge">LIVE</span><i class="flag cflag">${CFLAGS[c.country] || CFLAGS.other}</i></div><b>${c.name}</b></button>`).join('')
                                     : `<p class="muted">${tr('bg.none')}</p>`;
-  $$('#bgLive button').forEach(b => { b.onclick = () => bgSelect(b, 'live', b.dataset.id, b.querySelector('b').textContent); b.ondblclick = bgApply; });
+  $$('#bgLive button').forEach(b => { b.onclick = () => bgSelect(b, 'live', b.dataset.id, b.querySelector('b').textContent); b.ondblclick = bgApply;
+    hoverPreview(b, () => { const f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media'; f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1`; return f; }); });
+}// hover preview: a moving glimpse of a video or live camera while the mouse is on its card
+function hoverPreview(btn, make) {
+  let t = 0;
+  btn.addEventListener('mouseenter', () => { t = setTimeout(() => {
+    if (btn.querySelector('.hov')) return;
+    const el = make(); el.className = 'hov'; btn.querySelector('.frame').appendChild(el);
+  }, 350); });
+  btn.addEventListener('mouseleave', () => { clearTimeout(t); const h = btn.querySelector('.hov'); if (h) h.remove(); });
 }// photos: fetched 40 at a time from Wikimedia, shown 20 per page; numbers, and jumps of 5 and 10 pages
 function openPhotos() {
   photoKey = bgTab + '|' + (bgQuery ? 'q:' + bgQuery : bgTab === 'video' ? vidCat : bgCat); photoList = []; photoCont = ''; photoDone = false; photoPage = 1;
@@ -423,8 +432,9 @@ async function showPhotoPage(p) {
   const pages = Math.max(1, Math.ceil(photoList.length / PER_PAGE)); photoPage = Math.min(p, pages);
   const items = photoList.slice((photoPage - 1) * PER_PAGE, photoPage * PER_PAGE);
   const isVid = photoKey.startsWith('video|');
-  grid.innerHTML = items.length ? items.map(ph => `<button class="${isVid ? 'vid' : ''}" data-url="${ph.url}" title="${(ph.title + '\n' + ph.credit).replace(/"/g, '&quot;')}"><div class="frame"><img src="${ph.thumb}" loading="lazy" decoding="async"></div></button>`).join('') : `<p class="muted">${tr('bg.none')}</p>`;
-  grid.querySelectorAll('button').forEach(b => { b.onclick = () => bgSelect(b, isVid ? 'video' : 'photo', b.dataset.url, (b.title || '').split('\n')[0]); b.ondblclick = bgApply; });
+  grid.innerHTML = items.length ? items.map(ph => `<button class="${isVid ? 'vid' : ''}" data-url="${ph.url}" data-preview="${ph.preview || ''}" title="${(ph.title + '\n' + ph.credit).replace(/"/g, '&quot;')}"><div class="frame"><img src="${ph.thumb}" loading="lazy" decoding="async"></div></button>`).join('') : `<p class="muted">${tr('bg.none')}</p>`;
+  grid.querySelectorAll('button').forEach(b => { b.onclick = () => bgSelect(b, isVid ? 'video' : 'photo', b.dataset.url, (b.title || '').split('\n')[0]); b.ondblclick = bgApply;
+    if (isVid && b.dataset.preview) hoverPreview(b, () => { const v = document.createElement('video'); v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.src = b.dataset.preview; return v; }); });
   renderPager(pages);
 }
 function renderPager(pages) {

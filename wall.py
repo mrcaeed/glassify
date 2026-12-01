@@ -20,6 +20,12 @@ ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.ab
 RES = getattr(sys, "_MEIPASS", ROOT)
 DATA = os.path.join(os.environ["LOCALAPPDATA"], "Glassify")
 STOP_FILE = os.path.join(DATA, "wall.stop")
+SWITCH_FILE = os.path.join(DATA, "wall.switch")
+# keep playing behind the icons: Chromium would otherwise treat the wallpaper (covered by other windows) as hidden
+# and pause videos and animations after a moment
+os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = ("--disable-features=CalculateNativeWinOcclusion "
+                                                       "--disable-backgrounding-occluded-windows --disable-renderer-backgrounding "
+                                                       "--disable-background-timer-throttling --autoplay-policy=no-user-gesture-required")
 u32 = ctypes.windll.user32
 k32 = ctypes.windll.kernel32
 EnumProc = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
@@ -107,6 +113,9 @@ def page_for(arg):
     """Our own scenes live in ui/wall/<name>.html. A video or picture (the user's own, or one downloaded from the
     Backgrounds page) is played by a small page that sits next to it in %LOCALAPPDATA%\\Glassify\\backgrounds,
     so the built-in web server can serve both."""
+    if arg.startswith("https://"):                   # an online video saved by its address: use the downloaded copy
+        import hashlib
+        arg = os.path.join(MEDIA, "v-" + hashlib.md5(arg.encode()).hexdigest()[:16] + ".webm")
     if arg.lower().endswith((".mp4", ".webm", ".mkv", ".mov", ".gif", ".jpg", ".jpeg", ".png", ".webp")) and os.path.isfile(arg):
         os.makedirs(MEDIA, exist_ok=True)
         src = os.path.abspath(arg)
@@ -117,18 +126,30 @@ def page_for(arg):
                 shutil.copyfile(src, dst)
             src = dst
         page = os.path.join(MEDIA, "player.html")
-        with open(page, "w", encoding="utf-8") as fh:
-            fh.write(PLAYER.replace("__FILE__", json.dumps(os.path.basename(src))))
+        _write(page, PLAYER.replace("__FILE__", json.dumps(os.path.basename(src))))
         return page, ""
     if arg.startswith("live:"):                      # a live camera (YouTube embed, muted, no controls)
         vid = "".join(c for c in arg[5:] if c.isalnum() or c in "-_")[:11]
         os.makedirs(MEDIA, exist_ok=True)
         page = os.path.join(MEDIA, "live.html")
-        with open(page, "w", encoding="utf-8") as fh:
-            fh.write(LIVE.replace("__ID__", vid))
+        _write(page, LIVE.replace("__ID__", vid))
         return page, ""
+    # our own scenes are copied next to the others, so every background is served from one folder and the
+    # running wallpaper can switch to another one in place (no flash of the old picture in between)
     name = "".join(c for c in arg if c.isalnum() or c in "-_") or "aurora"
-    return os.path.join(RES, "ui", "wall", name + ".html"), ""
+    os.makedirs(MEDIA, exist_ok=True)
+    src_dir = os.path.join(RES, "ui", "wall")
+    for fn in ("wall.js", name + ".html"):
+        s = os.path.join(src_dir, fn)
+        if os.path.isfile(s):
+            with open(s, encoding="utf-8") as fh:
+                _write(os.path.join(MEDIA, fn), fh.read())
+    return os.path.join(MEDIA, name + ".html"), ""
+
+
+def _write(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
 
 
 class WallApi:
@@ -174,7 +195,7 @@ def main(arg):
         def watch():
             paused = None
             while True:
-                time.sleep(1.5)
+                time.sleep(0.4)
                 if os.path.exists(STOP_FILE):
                     try:
                         os.remove(STOP_FILE)
@@ -182,6 +203,16 @@ def main(arg):
                         pass
                     win.destroy()
                     return
+                if os.path.exists(SWITCH_FILE):                 # another background was picked: change in place
+                    try:
+                        with open(SWITCH_FILE, encoding="utf-8") as fh:
+                            nxt = fh.read().strip()
+                        os.remove(SWITCH_FILE)
+                        pg, _ = page_for(nxt)
+                        win.evaluate_js("location.replace(%s)" % json.dumps(os.path.basename(pg) + "?t=%d" % int(time.time() * 1000)))
+                        paused = None
+                    except Exception as e:
+                        print("switch:", e)
                 p = covered() or saver_on()
                 if p != paused:
                     paused = p
