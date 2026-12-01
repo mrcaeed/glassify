@@ -37,7 +37,7 @@ const T = {
     'look.material': 'نوع شیشه', 'look.materialHint': 'کریستال شفاف پشتش کاملاً دیده می‌شود؛ مات، شیری و نرم است.', 'look.clear': 'کریستال شفاف', 'look.frosted': 'مات',
     'f.wallpaper': 'والپیپر شیشه‌ای', 'f.wallpaperHint': 'یک والپیپر شفق‌گون با تکه‌های شیشهٔ شناور، به رنگ تم تو. والپیپر فعلی‌ات با «بازگردانی» برمی‌گردد.',
     'nav.settings': 'تنظیمات', 'ab.powered': 'قدرت گرفته از', 'ab.dev': 'سازنده', 'tb.title': 'تسک‌بار شیشه‌ای', 'tb.lead': 'تسک‌بار مخصوص Glassify: برنامه‌های پین‌شده و پنجره‌های باز روی شیشهٔ واقعاً شفاف. تا وقتی روشنه تسک‌بار ویندوز مخفی می‌شه و با خاموش کردنش برمی‌گرده.',
-    'tb.pick': 'روی هر طرح بزنی همون لحظه روی تسک‌بارت میاد. برای برگشت به تسک‌بار معمولی، «تسک‌بار ویندوز» رو بزن. برای آیکون‌های کنار ساعت ویندوز، روی ساعتِ تسک‌بار Glassify بزن.', 'tb.autohide': 'مخفی‌شدن خودکار (با بردن موس به پایین صفحه برمی‌گرده)', 'tb.compact': 'جمع‌وجور (کوچک‌تر و فشرده‌تر)', 'f.thumbs': 'آیکون شیشه‌ای برای عکس، موزیک و ویدیو', 'f.thumbsHint': 'عکس‌ها، آهنگ‌ها و ویدیوها به‌جای عکس یا کاور خودشان یک آیکون شیشه‌ای نشان می‌دهند تا دسکتاپ مرتب بماند. با «برگرداندن» عکس‌ها برمی‌گردند.', 'f.short.thumbs': 'عکس و موزیک', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'st.instant': 'هر انتخابی در این صفحه همان لحظه اعمال می‌شود.', 'dn.btn': 'حمایت مالی', 'dn.title': 'حمایت از Glassify', 'dn.lead': 'Glassify رایگان است. اگر دوستش داری، هر مبلغی کمک است (از ۱ دلار). ارز و شبکه‌ای را که از آن می‌فرستی انتخاب کن.', 'dn.warn': 'فقط {coin} را روی شبکه {net} به این آدرس بفرست. ارز یا شبکه دیگر برای همیشه از دست می‌رود.', 'dn.copy': 'کپی آدرس', 'dn.copied': 'کپی شد ✓', 'nav.bg': 'بک‌گراند', 'bg.title': 'بک‌گراند', 'bg.lead': 'صحنه‌های شیشه‌ای متحرک و عکس‌های فوق‌العاده برای دسکتاپ. روی هر کدام بزنی همان لحظه روی دسکتاپت می‌آید.', 'bg.own': 'عکس یا ویدیوی خودت', 'bg.ownHint': 'هر عکس، گیف یا ویدیویی که دوست داری (بازی، فیلم، عکس خودت). ویدیوها پشت آیکون‌ها پخش می‌شوند و موقع بازی متوقف می‌شوند.', 'bg.ownBtn': 'انتخاب فایل…', 'bg.back': 'والپیپر قبلی‌ام', 'bg.animated': 'متحرک', 'bg.animHint': 'زنده و سبک پشت آیکون‌ها کشیده می‌شوند و وقتی بازی یا ویدیوی تمام‌صفحه باز است خودشان متوقف می‌شوند.', 'bg.photos': 'عکس‌ها', 'bg.more': 'بیشتر', 'bg.credit': 'عکس‌ها: عکس‌های برگزیده Wikimedia Commons با مجوز آزاد. نام عکاس و مجوز با بردن موس روی عکس دیده می‌شود.', 'bg.offline': 'الان به سرور عکس‌ها وصل نشد. اینترنت را چک کن و دوباره امتحان کن.', 'bg.c.nature': 'طبیعت', 'bg.c.mountains': 'کوهستان', 'bg.c.sea': 'دریا', 'bg.c.flowers': 'گل', 'bg.c.plants': 'گیاه', 'bg.c.animals': 'حیوانات', 'bg.c.cities': 'شهرها', 'bg.c.space': 'فضا', 'bg.c.all': 'همه', 'bg.c.night': 'شب', 'bg.c.rain': 'باران', 'bg.c.sea': 'دریا', 'bg.c.underwater': 'زیر دریا', 'bg.c.city': 'شهر', 'bg.c.abstract': 'انتزاعی', 'bg.c.glass': 'شیشه‌ای', 'bg.search': 'جستجو: باران، شب، دریا…', 'bg.none': 'چیزی پیدا نشد.', 'bg.c.beaches': 'ساحل', 'bg.c.waterfalls': 'آبشار', 'look.win': 'File Explorer و منوهای شیشه‌ای', 'look.winHint': 'پنجره‌های File Explorer و منوی راست‌کلیک شفاف می‌شوند. چیزی نصب نمی‌شود و به خود Explorer دست نمی‌زنیم: خاموشش کنی همه پنجره‌ها عادی می‌شوند.', 'look.winExp': 'File Explorer', 'look.winMenu': 'منوی راست‌کلیک', 'look.off': 'خاموش', 'tb.round': 'آیکون‌های دایره‌ای (برای طرح‌های غیر از حباب؛ حباب خودش گرد است)', 'tb.off': 'تسک‌بار ویندوز', 'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'ظاهر مات (شیشه شیری)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
+    'tb.pick': 'روی هر طرح بزنی همون لحظه روی تسک‌بارت میاد. برای برگشت به تسک‌بار معمولی، «تسک‌بار ویندوز» رو بزن. برای آیکون‌های کنار ساعت ویندوز، روی ساعتِ تسک‌بار Glassify بزن.', 'tb.autohide': 'مخفی‌شدن خودکار (با بردن موس به پایین صفحه برمی‌گرده)', 'tb.compact': 'جمع‌وجور (کوچک‌تر و فشرده‌تر)', 'f.thumbs': 'آیکون شیشه‌ای برای عکس، موزیک و ویدیو', 'f.thumbsHint': 'عکس‌ها، آهنگ‌ها و ویدیوها به‌جای عکس یا کاور خودشان یک آیکون شیشه‌ای نشان می‌دهند تا دسکتاپ مرتب بماند. با «برگرداندن» عکس‌ها برمی‌گردند.', 'f.short.thumbs': 'عکس و موزیک', 'bg.set': 'تنظیم به‌عنوان بک‌گراند', 'bg.setting': 'در حال تنظیم…', 'bg.downloading': 'در حال دانلود عکس 4K و تنظیم…', 'bg.done': 'انجام شد! بک‌گراندت عوض شد.', 'bg.failed': 'نشد. اینترنت را چک کن و دوباره بزن.', 'tb.settings': 'تنظیمات تسک‌بار', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'tb.hide': 'وقتی پنجره‌ای روی تسک‌بار است', 'tb.hSmart': 'مخفی هوشمند', 'tb.hAlways': 'همیشه مخفی', 'tb.hNever': 'جا نگه دار', 'st.instant': 'هر انتخابی در این صفحه همان لحظه اعمال می‌شود.', 'dn.btn': 'حمایت مالی', 'dn.title': 'حمایت از Glassify', 'dn.lead': 'Glassify رایگان است. اگر دوستش داری، هر مبلغی کمک است (از ۱ دلار). ارز و شبکه‌ای را که از آن می‌فرستی انتخاب کن.', 'dn.warn': 'فقط {coin} را روی شبکه {net} به این آدرس بفرست. ارز یا شبکه دیگر برای همیشه از دست می‌رود.', 'dn.copy': 'کپی آدرس', 'dn.copied': 'کپی شد ✓', 'nav.bg': 'بک‌گراند', 'bg.title': 'بک‌گراند', 'bg.lead': 'صحنه‌های شیشه‌ای متحرک و عکس‌های فوق‌العاده برای دسکتاپ. روی هر کدام بزنی همان لحظه روی دسکتاپت می‌آید.', 'bg.own': 'عکس یا ویدیوی خودت', 'bg.ownHint': 'هر عکس، گیف یا ویدیویی که دوست داری (بازی، فیلم، عکس خودت). ویدیوها پشت آیکون‌ها پخش می‌شوند و موقع بازی متوقف می‌شوند.', 'bg.ownBtn': 'انتخاب فایل…', 'bg.back': 'والپیپر قبلی‌ام', 'bg.animated': 'متحرک', 'bg.animHint': 'زنده و سبک پشت آیکون‌ها کشیده می‌شوند و وقتی بازی یا ویدیوی تمام‌صفحه باز است خودشان متوقف می‌شوند.', 'bg.photos': 'عکس‌ها', 'bg.more': 'بیشتر', 'bg.credit': 'عکس‌ها: عکس‌های برگزیده Wikimedia Commons با مجوز آزاد. نام عکاس و مجوز با بردن موس روی عکس دیده می‌شود.', 'bg.offline': 'الان به سرور عکس‌ها وصل نشد. اینترنت را چک کن و دوباره امتحان کن.', 'bg.c.nature': 'طبیعت', 'bg.c.mountains': 'کوهستان', 'bg.c.sea': 'دریا', 'bg.c.flowers': 'گل', 'bg.c.plants': 'گیاه', 'bg.c.animals': 'حیوانات', 'bg.c.cities': 'شهرها', 'bg.c.space': 'فضا', 'bg.c.all': 'همه', 'bg.c.night': 'شب', 'bg.c.rain': 'باران', 'bg.c.sea': 'دریا', 'bg.c.underwater': 'زیر دریا', 'bg.c.city': 'شهر', 'bg.c.abstract': 'انتزاعی', 'bg.c.glass': 'شیشه‌ای', 'bg.search': 'جستجو: باران، شب، دریا…', 'bg.none': 'چیزی پیدا نشد.', 'bg.c.beaches': 'ساحل', 'bg.c.waterfalls': 'آبشار', 'look.win': 'File Explorer و منوهای شیشه‌ای', 'look.winHint': 'پنجره‌های File Explorer و منوی راست‌کلیک شفاف می‌شوند. چیزی نصب نمی‌شود و به خود Explorer دست نمی‌زنیم: خاموشش کنی همه پنجره‌ها عادی می‌شوند.', 'look.winExp': 'File Explorer', 'look.winMenu': 'منوی راست‌کلیک', 'look.off': 'خاموش', 'tb.round': 'آیکون‌های دایره‌ای (برای طرح‌های غیر از حباب؛ حباب خودش گرد است)', 'tb.off': 'تسک‌بار ویندوز', 'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'ظاهر مات (شیشه شیری)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
     'set.autostart': 'اجرا با ویندوز', 'set.autostartHint': 'موقع ورود به ویندوز آرام کنار ساعت باز می‌شود.', 'set.pause': 'توقف حالت خودکار',
     'set.updates': 'آپدیت خودکار', 'set.updatesHint': 'نسخه‌های جدید بی‌صدا در پس‌زمینه دانلود می‌شوند و وقتی آماده شد نوتیفیکیشن می‌گیری.',
     'set.version': 'نسخه', 'set.check': 'بررسی آپدیت', 'set.install': 'به‌روزرسانی', 'upd.latest': 'آخرین نسخه را داری.', 'upd.ready': 'نسخهٔ {v} آماده نصب است.',
@@ -49,7 +49,7 @@ const T = {
     'st.ready': 'Ready', 'st.done': 'Done! Windows is glass now.', 'st.restored': 'Everything is back.', 'st.fail': 'Something went wrong, see the log.',
     'st.admin': 'Run Glassify as administrator for the system parts.', apply: 'Apply glass', applying: 'Applying…',
     'f.short.theme': 'Colours', 'f.short.system': 'System icons', 'f.short.folders': 'Folders', 'f.short.filetypes': 'File types', 'f.short.shortcuts': 'Apps',
-    'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar', 'tb.off': 'Windows taskbar', 'st.instant': 'Everything on this page takes effect as soon as you click it.', 'dn.warn': 'Send only {coin} on the {net} network to this address. Other coins or networks will be lost forever.', 'dn.copied': 'Copied ✓', 'bg.offline': 'Could not reach the photo server right now. Check the internet and try again.', 'bg.c.nature': 'Nature', 'bg.c.mountains': 'Mountains', 'bg.c.sea': 'Sea', 'bg.c.flowers': 'Flowers', 'bg.c.plants': 'Plants', 'bg.c.animals': 'Animals', 'bg.c.cities': 'Cities', 'bg.c.space': 'Space', 'bg.c.all': 'All', 'bg.c.night': 'Night', 'bg.c.rain': 'Rain', 'bg.c.underwater': 'Under the sea', 'bg.c.city': 'City', 'bg.c.abstract': 'Abstract', 'bg.c.glass': 'Glass', 'bg.none': 'Nothing found.', 'bg.c.beaches': 'Beaches', 'bg.c.waterfalls': 'Waterfalls', 'f.short.thumbs': 'Photos & music',
+    'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar', 'tb.off': 'Windows taskbar', 'bg.setting': 'Setting…', 'bg.downloading': 'Downloading the 4K photo and setting it…', 'bg.done': 'Done! Your background is set.', 'bg.failed': 'That did not work. Check the internet and try again.', 'st.instant': 'Everything on this page takes effect as soon as you click it.', 'dn.warn': 'Send only {coin} on the {net} network to this address. Other coins or networks will be lost forever.', 'dn.copied': 'Copied ✓', 'bg.offline': 'Could not reach the photo server right now. Check the internet and try again.', 'bg.c.nature': 'Nature', 'bg.c.mountains': 'Mountains', 'bg.c.sea': 'Sea', 'bg.c.flowers': 'Flowers', 'bg.c.plants': 'Plants', 'bg.c.animals': 'Animals', 'bg.c.cities': 'Cities', 'bg.c.space': 'Space', 'bg.c.all': 'All', 'bg.c.night': 'Night', 'bg.c.rain': 'Rain', 'bg.c.underwater': 'Under the sea', 'bg.c.city': 'City', 'bg.c.abstract': 'Abstract', 'bg.c.glass': 'Glass', 'bg.none': 'Nothing found.', 'bg.c.beaches': 'Beaches', 'bg.c.waterfalls': 'Waterfalls', 'f.short.thumbs': 'Photos & music',
     'apps.default': 'Default', 'apps.off': 'Keep original', 'style.crystal': 'Crystal', 'style.bubble': 'Bubble', 'style.liquid': 'Liquid', 'style.neon': 'Neon', 'style.lens': 'Lens', 'style.fade': 'Fade (no glass)',
     custom: 'Your colour', 'custom.wait': 'Building…', 'upd.latest': 'You have the latest version.', 'upd.ready': 'Version {v} is ready to install.',
     'upd.downloading': 'Downloading version {v}…', 'upd.offline': 'Could not reach the update server right now; it will try again later.', 'upd.checking': 'Checking…', 'f.short.wallpaper': 'Wallpaper', 'st.uac': 'Windows will ask for permission: choose Yes.',
@@ -303,7 +303,23 @@ const BG_CATS = ['nature', 'mountains', 'sea', 'beaches', 'waterfalls', 'flowers
 const PER_PAGE = 20;
 let bgTab = 'anim', bgAnimCat = 'all', bgCat = 'nature', bgQuery = '', bgLoaded = false;
 let photoList = [], photoCont = '', photoDone = false, photoPage = 1, photoKey = '';
-function bindBg() {
+// pick a background, then press "Set as background": the spinner and the bar say what is happening
+let bgPick = null;
+function bgSelect(el, kind, value, name) {
+  bgPick = { el, kind, value };
+  $$('.bggrid button').forEach(x => x.classList.toggle('sel', x === el));
+  $('#bgSet').hidden = false; $('#bgSetName').textContent = name; $('#bgSetBtn').disabled = false; $('#bgSetBtn').textContent = tr('bg.set'); $('#bgSpin').hidden = true;
+}
+async function bgApply() {
+  if (!bgPick) return;
+  const { el, kind, value } = bgPick;
+  $('#bgSetBtn').disabled = true; $('#bgSpin').hidden = false; $('#bgSetName').textContent = tr(kind === 'photo' ? 'bg.downloading' : 'bg.setting'); el.classList.add('busy');
+  let ok = false;
+  try { ok = kind === 'photo' ? await pywebview.api.bg_set_photo(value) : await pywebview.api.bg_set_animated(value); } catch (e) { ok = false; }
+  el.classList.remove('busy'); $('#bgSpin').hidden = true;
+  if (ok) { S.background = { kind: kind === 'photo' ? 'photo' : 'animated', value }; $$('.bggrid button').forEach(x => x.classList.toggle('on', x === el)); $('#bgSetName').textContent = tr('bg.done'); $('#bgSetBtn').textContent = '✓'; }
+  else { $('#bgSetName').textContent = tr('bg.failed'); $('#bgSetBtn').disabled = false; }
+}function bindBg() {
   $$('.bgtabs button').forEach(b => b.onclick = () => {
     bgTab = b.dataset.t; $$('.bgtabs button').forEach(x => x.classList.toggle('on', x === b));
     $('#bgAnimCard').hidden = bgTab !== 'anim'; $('#bgPhotoCard').hidden = bgTab !== 'photo';
@@ -312,6 +328,7 @@ function bindBg() {
   });
   let tm = 0;
   $('#bgSearch').oninput = () => { clearTimeout(tm); tm = setTimeout(() => { bgQuery = $('#bgSearch').value.trim(); bgTab === 'anim' ? renderAnim() : openPhotos(); }, bgTab === 'anim' ? 50 : 500); };
+  $('#bgSetBtn').onclick = bgApply;
   $('#bgOwn').onclick = async () => { if (await pywebview.api.bg_pick_file()) $$('.bggrid button').forEach(x => x.classList.remove('on')); };
   $('#bgBack').onclick = async () => { await pywebview.api.bg_restore(); S.background = {}; $$('.bggrid button').forEach(x => x.classList.remove('on')); };
   renderBgCats(); renderAnim();
@@ -334,7 +351,8 @@ function renderAnim() {
     const fr = b.querySelector('iframe');
     b.onmouseenter = () => fr.contentWindow && fr.contentWindow.postMessage({ play: true }, '*');
     b.onmouseleave = () => fr.contentWindow && fr.contentWindow.postMessage({ play: false }, '*');
-    b.onclick = async () => { $$('.bggrid button').forEach(x => x.classList.toggle('on', x === b)); await pywebview.api.bg_set_animated(b.dataset.v); S.background = { kind: 'animated', value: b.dataset.v }; };
+    b.onclick = () => bgSelect(b, 'animated', b.dataset.v, b.querySelector('b').textContent);
+    b.ondblclick = bgApply;
   });
   watchFrames($('#bgAnim'));
 }
@@ -361,11 +379,7 @@ async function showPhotoPage(p) {
   const pages = Math.max(1, Math.ceil(photoList.length / PER_PAGE)); photoPage = Math.min(p, pages);
   const items = photoList.slice((photoPage - 1) * PER_PAGE, photoPage * PER_PAGE);
   grid.innerHTML = items.length ? items.map(ph => `<button data-url="${ph.url}" title="${(ph.title + '\n' + ph.credit).replace(/"/g, '&quot;')}"><div class="frame"><img src="${ph.thumb}" loading="lazy" decoding="async"></div></button>`).join('') : `<p class="muted">${tr('bg.none')}</p>`;
-  grid.querySelectorAll('button').forEach(b => b.onclick = async () => {
-    $$('.bggrid button').forEach(x => x.classList.toggle('on', x === b)); b.classList.add('busy');
-    const ok2 = await pywebview.api.bg_set_photo(b.dataset.url); b.classList.remove('busy');
-    if (ok2) S.background = { kind: 'photo', value: b.dataset.url };
-  });
+  grid.querySelectorAll('button').forEach(b => { b.onclick = () => bgSelect(b, 'photo', b.dataset.url, (b.title || '').split('\n')[0]); b.ondblclick = bgApply; });
   renderPager(pages);
 }
 function renderPager(pages) {
@@ -536,6 +550,8 @@ async function init() {
     curPage = a.dataset.page;
     $$('.nav a').forEach(x => x.classList.toggle('active', x === a));
     $$('.page').forEach(p => p.classList.toggle('show', p.id === 'page-' + a.dataset.page)); queueFrames();
+    // taskbar settings live in the right column while the Taskbar page is open (always visible, no scrolling)
+    const opts = $('#tbOpts'); if (curPage === 'windows') $('aside.preview').appendChild(opts); else $('#dockDesigns').after(opts);
     if (curPage === 'apps') { if (!stylesLoaded) loadStyles(); if (!apps) loadApps(); }
     if (curPage === 'bg' && !bgLoaded) { bgLoaded = true; }
     // pages whose choices take effect on click have no "Apply glass" button

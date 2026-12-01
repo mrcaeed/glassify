@@ -9,6 +9,8 @@ const LOCALES = { en: 'en-GB', fa: 'fa-IR', tr: 'tr-TR', ar: 'ar', az: 'az-Latn-
 
 const I18N = {
 tr: {
+  'bg.set': 'Arka plan yap', 'bg.setting': 'Ayarlanıyor…', 'bg.downloading': '4K fotoğraf indiriliyor ve ayarlanıyor…', 'bg.done': 'Tamam! Arka planın ayarlandı.', 'bg.failed': 'Olmadı. İnterneti kontrol edip tekrar dene.',
+  'tb.settings': 'Görev çubuğu ayarları',
   'tb.blur': 'Buzlu görünüm (süt camı)', 'tb.round': 'Yuvarlak simgeler (Baloncuk dışındaki stiller için; Baloncuk zaten yuvarlak)',
   'bg.c.all': 'Tümü', 'bg.c.night': 'Gece', 'bg.c.rain': 'Yağmur', 'bg.c.underwater': 'Deniz altı', 'bg.c.city': 'Şehir', 'bg.c.abstract': 'Soyut', 'bg.c.glass': 'Cam', 'bg.search': 'Ara: yağmur, gece, deniz…', 'bg.none': 'Hiçbir şey bulunamadı.',
   'tb.hide': 'Bir pencere görev çubuğunun üstündeyken', 'tb.hSmart': 'Akıllı gizle', 'tb.hAlways': 'Hep gizle', 'tb.hNever': 'Yer ayır',
@@ -45,6 +47,8 @@ tr: {
   'st.uac': 'Windows izin isteyecek: Evet\'i seç.',
 },
 ar: {
+  'bg.set': 'تعيين كخلفية', 'bg.setting': 'جارٍ التعيين…', 'bg.downloading': 'جارٍ تنزيل صورة 4K وتعيينها…', 'bg.done': 'تم! تغيّرت خلفيتك.', 'bg.failed': 'لم ينجح. تحقق من الإنترنت وحاول مجددًا.',
+  'tb.settings': 'إعدادات شريط المهام',
   'tb.blur': 'مظهر مصنفر (زجاج حليبي)', 'tb.round': 'أيقونات دائرية (لغير نمط الفقاعة؛ فالفقاعة دائرية أصلًا)',
   'bg.c.all': 'الكل', 'bg.c.night': 'ليل', 'bg.c.rain': 'مطر', 'bg.c.underwater': 'تحت البحر', 'bg.c.city': 'مدينة', 'bg.c.abstract': 'تجريدي', 'bg.c.glass': 'زجاج', 'bg.search': 'ابحث: مطر، ليل، بحر…', 'bg.none': 'لم يُعثر على شيء.',
   'tb.hide': 'عندما تكون نافذة فوق شريط المهام', 'tb.hSmart': 'إخفاء ذكي', 'tb.hAlways': 'إخفاء دائمًا', 'tb.hNever': 'احجز مكانًا',
@@ -81,6 +85,8 @@ ar: {
   'st.uac': 'سيطلب ويندوز الإذن: اختر نعم.',
 },
 az: {
+  'bg.set': 'Fon kimi qoy', 'bg.setting': 'Qoyulur…', 'bg.downloading': '4K foto yüklənir və qoyulur…', 'bg.done': 'Hazırdır! Fonun dəyişdi.', 'bg.failed': 'Alınmadı. İnterneti yoxla və yenidən cəhd et.',
+  'tb.settings': 'Tapşırıq paneli ayarları',
   'tb.blur': 'Tutqun görünüş (süd şüşəsi)', 'tb.round': 'Dairəvi ikonlar (Qabarcıqdan başqa üslublar üçün; Qabarcıq onsuz da dairəvidir)',
   'bg.c.all': 'Hamısı', 'bg.c.night': 'Gecə', 'bg.c.rain': 'Yağış', 'bg.c.underwater': 'Dəniz altı', 'bg.c.city': 'Şəhər', 'bg.c.abstract': 'Abstrakt', 'bg.c.glass': 'Şüşə', 'bg.search': 'Axtar: yağış, gecə, dəniz…', 'bg.none': 'Heç nə tapılmadı.',
   'tb.hide': 'Pəncərə tapşırıq panelinin üstündə olanda', 'tb.hSmart': 'Ağıllı gizlət', 'tb.hAlways': 'Həmişə gizlət', 'tb.hNever': 'Yer saxla',
@@ -117,6 +123,8 @@ az: {
   'st.uac': 'Windows icazə istəyəcək: Bəli seç.',
 },
 es: {
+  'bg.set': 'Poner como fondo', 'bg.setting': 'Aplicando…', 'bg.downloading': 'Descargando la foto 4K y aplicándola…', 'bg.done': '¡Listo! Tu fondo ha cambiado.', 'bg.failed': 'No funcionó. Revisa internet e inténtalo de nuevo.',
+  'tb.settings': 'Ajustes de la barra',
   'tb.blur': 'Aspecto esmerilado (cristal lechoso)', 'tb.round': 'Iconos redondos (para estilos que no sean Burbuja; Burbuja ya es redonda)',
   'bg.c.all': 'Todo', 'bg.c.night': 'Noche', 'bg.c.rain': 'Lluvia', 'bg.c.underwater': 'Bajo el mar', 'bg.c.city': 'Ciudad', 'bg.c.abstract': 'Abstracto', 'bg.c.glass': 'Cristal', 'bg.search': 'Buscar: lluvia, noche, mar…', 'bg.none': 'No se encontró nada.',
   'tb.hide': 'Cuando una ventana tapa la barra', 'tb.hSmart': 'Ocultar inteligente', 'tb.hAlways': 'Ocultar siempre', 'tb.hNever': 'Reservar espacio',
@@ -153,6 +161,8 @@ es: {
   'st.uac': 'Windows pedirá permiso: elige Sí.',
 },
 it: {
+  'bg.set': 'Imposta come sfondo', 'bg.setting': 'Impostazione…', 'bg.downloading': 'Scarico la foto 4K e la imposto…', 'bg.done': 'Fatto! Lo sfondo è cambiato.', 'bg.failed': 'Non è riuscito. Controlla internet e riprova.',
+  'tb.settings': 'Impostazioni barra',
   'tb.blur': 'Effetto satinato (vetro latteo)', 'tb.round': 'Icone rotonde (per stili diversi da Bolla, che è già rotonda)',
   'bg.c.all': 'Tutti', 'bg.c.night': 'Notte', 'bg.c.rain': 'Pioggia', 'bg.c.underwater': 'Sott\'acqua', 'bg.c.city': 'Città', 'bg.c.abstract': 'Astratto', 'bg.c.glass': 'Vetro', 'bg.search': 'Cerca: pioggia, notte, mare…', 'bg.none': 'Nessun risultato.',
   'tb.hide': 'Quando una finestra copre la barra', 'tb.hSmart': 'Nascondi smart', 'tb.hAlways': 'Nascondi sempre', 'tb.hNever': 'Riserva spazio',
@@ -189,6 +199,8 @@ it: {
   'st.uac': 'Windows chiederà il permesso: scegli Sì.',
 },
 pt: {
+  'bg.set': 'Definir como fundo', 'bg.setting': 'Definindo…', 'bg.downloading': 'Baixando a foto 4K e definindo…', 'bg.done': 'Pronto! Seu fundo mudou.', 'bg.failed': 'Não deu certo. Verifique a internet e tente de novo.',
+  'tb.settings': 'Configurações da barra',
   'tb.blur': 'Visual fosco (vidro leitoso)', 'tb.round': 'Ícones redondos (para estilos que não sejam Bolha; Bolha já é redonda)',
   'bg.c.all': 'Todos', 'bg.c.night': 'Noite', 'bg.c.rain': 'Chuva', 'bg.c.underwater': 'Fundo do mar', 'bg.c.city': 'Cidade', 'bg.c.abstract': 'Abstrato', 'bg.c.glass': 'Vidro', 'bg.search': 'Pesquisar: chuva, noite, mar…', 'bg.none': 'Nada encontrado.',
   'tb.hide': 'Quando uma janela cobre a barra', 'tb.hSmart': 'Ocultar inteligente', 'tb.hAlways': 'Sempre ocultar', 'tb.hNever': 'Reservar espaço',
@@ -225,6 +237,8 @@ pt: {
   'st.uac': 'O Windows vai pedir permissão: escolha Sim.',
 },
 de: {
+  'bg.set': 'Als Hintergrund festlegen', 'bg.setting': 'Wird festgelegt…', 'bg.downloading': '4K-Foto wird geladen und festgelegt…', 'bg.done': 'Fertig! Dein Hintergrund ist gesetzt.', 'bg.failed': 'Hat nicht geklappt. Prüfe das Internet und versuche es erneut.',
+  'tb.settings': 'Taskleisten-Einstellungen',
   'tb.blur': 'Milchglas-Look', 'tb.round': 'Runde Symbole (für andere Stile als Blase; Blase ist schon rund)',
   'bg.c.all': 'Alle', 'bg.c.night': 'Nacht', 'bg.c.rain': 'Regen', 'bg.c.underwater': 'Unterwasser', 'bg.c.city': 'Stadt', 'bg.c.abstract': 'Abstrakt', 'bg.c.glass': 'Glas', 'bg.search': 'Suchen: Regen, Nacht, Meer…', 'bg.none': 'Nichts gefunden.',
   'tb.hide': 'Wenn ein Fenster über der Taskleiste liegt', 'tb.hSmart': 'Intelligent ausblenden', 'tb.hAlways': 'Immer ausblenden', 'tb.hNever': 'Platz freihalten',
@@ -261,6 +275,8 @@ de: {
   'st.uac': 'Windows fragt nach Erlaubnis: Wähle Ja.',
 },
 fr: {
+  'bg.set': 'Définir comme fond', 'bg.setting': 'Application…', 'bg.downloading': 'Téléchargement de la photo 4K et application…', 'bg.done': 'C\'est fait ! Votre fond a changé.', 'bg.failed': 'Échec. Vérifiez internet et réessayez.',
+  'tb.settings': 'Réglages de la barre',
   'tb.blur': 'Effet dépoli (verre laiteux)', 'tb.round': 'Icônes rondes (pour les styles autres que Bulle, déjà ronde)',
   'bg.c.all': 'Tout', 'bg.c.night': 'Nuit', 'bg.c.rain': 'Pluie', 'bg.c.underwater': 'Sous la mer', 'bg.c.city': 'Ville', 'bg.c.abstract': 'Abstrait', 'bg.c.glass': 'Verre', 'bg.search': 'Rechercher : pluie, nuit, mer…', 'bg.none': 'Rien trouvé.',
   'tb.hide': 'Quand une fenêtre couvre la barre', 'tb.hSmart': 'Masquage intelligent', 'tb.hAlways': 'Toujours masquer', 'tb.hNever': 'Réserver la place',

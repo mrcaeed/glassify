@@ -316,3 +316,24 @@ select.langsel.big { padding: 8px 30px 8px 12px; border-radius: 10px; border: 1p
 .pager button.on { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 28%, transparent); font-weight: 600; }
 .pager button:disabled { opacity: .3; cursor: default; }
 .pager span { opacity: .5; }
+
+/* taskbar settings: on the Taskbar page they sit in the right column, always in view */
+.tbopts-h { display: none; margin: 0 0 8px; font-size: 14px; }
+.preview .tbopts { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--stroke); }
+.preview .tbopts .tbopts-h { display: block; }
+.preview .tbopts .sliderrow { flex-wrap: wrap; gap: 6px 10px; font-size: 12.5px; }
+.preview .tbopts .seg button { padding: 5px 8px; font-size: 11.5px; }
+.preview { overflow-y: auto; }
+
+/* backgrounds: pick a card, then "Set as background"; a spinner shows while it is being set */
+.bgset { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding: 10px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 30%, rgba(20,22,40,.9)); border: 1px solid var(--accent2); box-shadow: 0 8px 24px rgba(0,0,0,.35); backdrop-filter: blur(12px); }
+.bgset #bgSetName { flex: 1; font-weight: 600; }
+.bgset[hidden] { display: none; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin .8s linear infinite; flex: none; }
+.spin[hidden] { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.bggrid button.sel { border-color: #fff; box-shadow: 0 0 0 2px var(--accent2), 0 0 18px color-mix(in srgb, var(--accent2) 50%, transparent); }
+.bggrid button.busy::after { content: ""; position: absolute; inset: 0; background: rgba(10,12,25,.55) ; }
+.bggrid button.busy::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 40%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin .8s linear infinite; }

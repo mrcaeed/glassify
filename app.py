@@ -558,7 +558,8 @@ class Api:
         return True
 
     def bg_set_animated(self, name):
-        if name not in self.ANIMATED and not os.path.isfile(name):
+        scene = "".join(c for c in name if c.isalnum() or c in "-_")
+        if not (scene == name and os.path.isfile(os.path.join(RES, "ui", "wall", scene + ".html"))) and not os.path.isfile(name):
             return False
         self.bg_stop()
         s = load_settings(); s["background"] = {"kind": "animated", "value": name}; self.save_settings(s)

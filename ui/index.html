@@ -119,17 +119,20 @@
         <p class="lead" data-i18n="tb.lead">Glassify's own taskbar: your pinned apps and open windows on real see-through glass. The Windows taskbar hides while it runs and comes back when you turn it off.</p>
         <div class="card"><h3 data-i18n="tb.design">Design</h3><p class="muted" data-i18n="tb.pick">Click a design and it goes on your taskbar right away. Pick "Windows taskbar" to go back to the normal one. Click the clock on the Glassify taskbar to reach the icons next to the Windows clock.</p>
           <div class="dockdesigns" id="dockDesigns"></div>
+          <div class="tbopts" id="tbOpts"><h3 class="tbopts-h" data-i18n="tb.settings">Taskbar settings</h3>
           <div class="sliderrow"><span data-i18n="tb.opacity">Glass</span><small data-i18n="tb.clear">clear</small><input type="range" min="0" max="100" step="1" id="dockOpacity"><small data-i18n="tb.solid">solid</small><b id="dockOpacityVal"></b></div>
           <div class="sliderrow"><span data-i18n="tb.size">Icon size</span><input type="range" min="24" max="64" step="2" id="dockSize"><b id="dockSizeVal"></b></div>
           <div class="sliderrow"><span data-i18n="tb.hide">When a window is over the taskbar</span><div class="seg" id="dockHide"><button data-v="smart" data-i18n="tb.hSmart">Smart hide</button><button data-v="always" data-i18n="tb.hAlways">Always hide</button><button data-v="never" data-i18n="tb.hNever">Keep space</button></div></div>
           <div class="sliderrow"><span data-i18n="tb.round">Round icons (for icon styles other than Bubble, which is already round)</span><label class="toggle"><input type="checkbox" id="dockRound"><span></span></label></div>
           <div class="sliderrow"><span data-i18n="tb.compact">Compact (smaller, tighter)</span><label class="toggle"><input type="checkbox" id="dockCompact"><span></span></label></div>
           <div class="sliderrow"><span data-i18n="tb.blur">Frosted look (milky glass)</span><label class="toggle"><input type="checkbox" id="dockBlur"><span></span></label></div>
+          </div>
         </div>
       </section>
       <section class="page" id="page-bg">
         <h1 data-i18n="bg.title">Backgrounds</h1>
         <p class="lead" data-i18n="bg.lead">Moving glass scenes and stunning photos for your desktop. Click one and it is on your desktop right away.</p>
+        <div class="bgset" id="bgSet" hidden><span class="spin" id="bgSpin" hidden></span><span id="bgSetName"></span><button class="btn primary" id="bgSetBtn" data-i18n="bg.set">Set as background</button></div>
         <div class="bgtabs"><button data-t="anim" class="on"><span>&#x25B6;</span> <b data-i18n="bg.animated">Animated</b></button><button data-t="photo"><span>&#x25A3;</span> <b data-i18n="bg.photos">Photos</b></button></div>
         <div class="card bgbar">
           <input type="search" id="bgSearch" data-i18n-ph="bg.search" placeholder="Search: rain, night, sea…">
