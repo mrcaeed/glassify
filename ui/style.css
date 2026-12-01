@@ -105,10 +105,18 @@ p { margin: 0; color: var(--text2); }
 
 .theme.custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .theme .spin { aspect-ratio: 2; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
-.appstyles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+.appstyles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
 .appstyles button { border: 1px solid var(--stroke); background: var(--glass); border-radius: 14px; padding: 10px 6px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .appstyles button.on { border-color: var(--accent2); background: var(--glass2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent2) 40%, transparent); }
-.appstyles img { width: 54px; height: 54px; }
+.appstyles .pics { display: flex; gap: 2px; }
+.appstyles img { width: 46px; height: 46px; }
+.sliderrow { display: flex; align-items: center; gap: 14px; margin-top: 14px; color: var(--text2); }
+.sliderrow input[type=range] { flex: 1; accent-color: var(--accent2); }
+.sliderrow b { width: 44px; text-align: end; color: var(--text); }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+.swatches button.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent2); }
+.swatches input { width: 30px; height: 28px; border: 0; background: none; padding: 0; cursor: pointer; }
 .appstyles small { color: var(--muted); font-size: 11px; }
 .toolbar { display: flex; gap: 10px; align-items: center; margin: 16px 0 10px; }
 .search { flex: 1; border: 1px solid var(--stroke); background: rgba(0,0,0,.2); border-radius: 12px; padding: 8px 12px; color: var(--text); font: inherit; outline: none; }
@@ -224,3 +232,15 @@ p { margin: 0; color: var(--text2); }
 .tb-inner { display: flex; gap: 4px; padding: 4px 10px; transition: .4s; }
 .tb-inner img { width: 28px; height: 28px; }
 .pv-taskbar.tinted { background: color-mix(in srgb, var(--accent) 30%, rgb(20, 20, 26)); }
+
+/* taskbar designs: each tile runs the real dock page in demo mode */
+.dockdesigns { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+.dockdesigns button { position: relative; border: 1px solid var(--stroke); border-radius: 14px; padding: 0 0 8px; cursor: pointer; overflow: hidden; background: var(--glass); text-align: center; }
+.dockdesigns button.on { border-color: var(--accent2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent2) 45%, transparent); }
+.dockdesigns .frame { height: 92px; overflow: hidden; background: url(img/wallpaper.jpg) center/cover; position: relative; }
+.dockdesigns iframe { position: absolute; left: 0; bottom: 0; width: 400%; height: 150px; border: 0; transform: scale(.25); transform-origin: 0 100%; pointer-events: none; }
+.dockdesigns b { display: block; margin-top: 6px; font-size: 12.5px; }
+.sliderrow small { color: var(--muted); }
+.powered { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.powered a { display: inline-flex; align-items: center; gap: 8px; color: #E8C46A; font-weight: 600; }
+.powered img { width: 26px; height: 26px; border-radius: 7px; }

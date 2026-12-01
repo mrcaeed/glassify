@@ -706,17 +706,24 @@ def wallpaper(out, theme="aurora", w=2560, h=1440):
 
 
 def _app_one(job):
-    src, out = job[0], job[1]
-    style = job[2] if len(job) > 2 and job[2] else "crystal"
-    theme = job[3] if len(job) > 3 and job[3] else "aurora"
+    """job: src | out | style | theme | material | opacity | colour | app name | exe"""
+    job = list(job) + [""] * (9 - len(job))
+    src, out, style, theme, material, opacity, colour, name, exe = job[:9]
+    style = style or "liquid"
     try:
-        set_theme(theme)
-        set_material(job[4] if len(job) > 4 and job[4] else "clear")
-        save_ico(render_app(src, style), out)
+        import glass_styles
+        if style in glass_styles.STYLES:
+            c = (colour or "FFFFFF").lstrip("#")
+            rgb = tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) if len(c) == 6 else (255, 255, 255)
+            img = glass_styles.render(src, style, int(opacity or 100), rgb, name, exe)
+        else:   # the first generation of styles (crystal-in-frame, tile, bubble-in-frame, frost)
+            set_theme(theme or "aurora")
+            set_material(material or "clear")
+            img = render_app(src, style)
+        save_ico(img, out)
         return out
     except Exception as e:
         return "fail " + src + " " + str(e)
-
 
 def apps(pairs, workers=None):
     """pairs: list of (src_png, out_ico)."""

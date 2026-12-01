@@ -58,6 +58,10 @@ Glassify کل ویندوز ۱۱ را با یک کلیک شیشه‌ای می‌�
 
 Glass windows use Windhawk by Ramen Software and the mods *Translucent Windows* (Undisputed00x), *Windows 11 File Explorer Styler*, *Taskbar Styler* and *Start Menu Styler* (m417z and contributors). App icons belong to their owners. Glassify only restyles them on your own PC.
 
+## Developer
+
+Made by [@mrcaeed](https://t.me/mrcaeed) · Powered by [naviruvpn.com](https://naviruvpn.com)
+
 ## License
 
 MIT

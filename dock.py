@@ -162,7 +162,7 @@ class DockApi:
     def settings(self):
         s = load_settings()
         return {"style": s.get("dockStyle", "crystal"), "opacity": s.get("dockOpacity", 35), "size": s.get("dockSize", 48),
-                "lang": s.get("lang", "en"), "accent": s.get("accent", "#6E73FF")}
+                "lang": s.get("lang", "en"), "accent": s.get("accent", "#6E73FF"), "blur": bool(s.get("dockBlur", False))}
 
     def pins(self):
         """Apps pinned to the Windows taskbar, in one PowerShell call (name, shortcut, target)."""
@@ -227,6 +227,13 @@ class DockApi:
             print("region:", e)
         return True
 
+    def set_blur(self, on):
+        try:
+            set_accent(self._window.native.Handle.ToInt32(), bool(on))
+        except Exception:
+            pass
+        return True
+
     def save(self, key, value):
         s = load_settings()
         s[key] = value
@@ -256,14 +263,54 @@ def place(window, height):
     window.move(0, sh - height)
 
 
+STATE_FILE = os.path.join(DATA, "dock-taskbar.json")
+STOP_FILE = os.path.join(DATA, "dock.stop")
+
+
+def restore_taskbar_if_needed():
+    """Called by Glassify at start: if a dock died without cleaning up, give the Windows taskbar back."""
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            st = json.load(f)["state"]
+        set_taskbar_state(st)
+        os.remove(STATE_FILE)
+        return True
+    except Exception:
+        return False
+
+
 def main():
     api = DockApi()
+    try:
+        os.remove(STOP_FILE)
+    except OSError:
+        pass
     height = 150
     win = webview.create_window("Glassify Dock", os.path.join(RES, "ui", "dock.html"), js_api=api,
                                 width=1200, height=height, frameless=True, transparent=True, on_top=True,
                                 easy_drag=False, background_color="#000000", focus=False)
     api._window = win
-    before = taskbar_state()
+    if os.path.exists(STATE_FILE):            # a previous dock did not close cleanly: keep its original value
+        with open(STATE_FILE, encoding="utf-8") as f:
+            before = json.load(f)["state"]
+    else:
+        before = taskbar_state()
+        with open(STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"state": before}, f)
+
+    def watch_stop():
+        import time
+        while True:
+            time.sleep(0.7)
+            if os.path.exists(STOP_FILE):
+                try:
+                    os.remove(STOP_FILE)
+                except OSError:
+                    pass
+                win.destroy()
+                return
+
+    threading.Thread(target=watch_stop, daemon=True).start()
 
     def shown():
         place(win, height)
@@ -290,6 +337,10 @@ def main():
 
     def closing():
         set_taskbar_state(before)       # the Windows taskbar comes back exactly as it was
+        try:
+            os.remove(STATE_FILE)
+        except OSError:
+            pass
         return True
 
     win.events.shown += shown
@@ -298,6 +349,10 @@ def main():
         webview.start(gui="edgechromium", debug="--debug" in sys.argv)
     finally:
         set_taskbar_state(before)
+        try:
+            os.remove(STATE_FILE)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":

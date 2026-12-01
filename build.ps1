@@ -6,13 +6,15 @@ Remove-Item dist, build\pyi -Recurse -Force -ErrorAction SilentlyContinue
 
 # engine (console exe, used by the scripts, runs icon rendering in parallel)
 & $Python -m PyInstaller --noconfirm --onedir --console --name glassify-engine --paths engine `
-    --hidden-import glass_icons --hidden-import glass_styles `
+    --hidden-import glass_icons --hidden-import glass_styles --hidden-import svgicon `
+    --add-data "$PSScriptRoot\vendor\simple-icons;simple-icons" --add-data "$PSScriptRoot\vendor\glyphs;glyphs" `
     --workpath build\pyi --distpath build\pyi\dist --specpath build\pyi engine\glassify_engine.py
 if ($LASTEXITCODE) { throw 'engine build failed' }
 
 # window app (asks for admin: it changes system settings)
 & $Python -m PyInstaller --noconfirm --onedir --windowed --name Glassify --icon "$PSScriptRoot\build\glassify.ico" `
-    --paths engine --hidden-import glass_icons --hidden-import pystray._win32 `
+    --paths engine --hidden-import glass_icons --hidden-import glass_styles --hidden-import svgicon --hidden-import dock --hidden-import pystray._win32 `
+    --add-data "$PSScriptRoot\vendor\simple-icons;simple-icons" --add-data "$PSScriptRoot\vendor\glyphs;glyphs" `
     --add-data "$PSScriptRoot\ui;ui" --add-data "$PSScriptRoot\engine\glass_icons.py;engine" `
     --workpath build\pyi --distpath dist --specpath build\pyi app.py
 if ($LASTEXITCODE) { throw 'app build failed' }

@@ -16,6 +16,9 @@ HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 BASE = next((p for p in (os.path.join(HERE, "simple-icons"), os.path.join(HERE, "..", "vendor", "simple-icons"),
                          os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vendor", "simple-icons")) if os.path.isdir(p)), None)
 _index = None
+# our own symbols (PNG masks, white = symbol), e.g. Naviru
+GLYPHS = next((p for p in (os.path.join(HERE, "glyphs"), os.path.join(HERE, "..", "vendor", "glyphs"),
+                           os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vendor", "glyphs")) if os.path.isdir(p)), None)
 
 # a few Windows app names that differ from the brand title
 ALIASES = {
@@ -49,6 +52,10 @@ def _load_index():
     for f in os.listdir(BASE):
         if f.endswith(".svg"):
             _index[f[:-4]] = f[:-4]
+    if GLYPHS:
+        for f in os.listdir(GLYPHS):
+            if f.endswith(".png"):
+                _index[_norm(f[:-4])] = "png:" + f[:-4]
     meta = os.path.join(BASE, "_titles.json")
     if os.path.exists(meta):
         for title, slug in json.load(open(meta, encoding="utf-8")).items():
@@ -199,6 +206,16 @@ def _subpaths(d):
 
 
 def mask(slug, size=512, pad=0.0):
+    if slug.startswith("png:"):
+        m = Image.open(os.path.join(GLYPHS, slug[4:] + ".png")).convert("L")
+        bb = m.getbbox() or (0, 0, m.width, m.height)
+        g = m.crop(bb)
+        box = int(size * (1 - 2 * pad))
+        k = box / max(g.size)
+        g = g.resize((max(1, int(g.width * k)), max(1, int(g.height * k))), Image.LANCZOS)
+        out = Image.new("L", (size, size))
+        out.paste(g, ((size - g.width) // 2, (size - g.height) // 2))
+        return out
     path = os.path.join(BASE, slug + ".svg")
     svg = open(path, encoding="utf-8").read()
     d = re.search(r'<path[^>]*\sd="([^"]+)"', svg).group(1)

@@ -372,10 +372,12 @@ function Read-UrlIcon($path) {
 }
 
 # per-app style: settings.appStyle (default) and settings.appOverrides { "<shortcut path>": "crystal|tile|bubble|frost|off" }
-$G.AppStyle = if ($G.Settings -and $G.Settings.appStyle) { [string]$G.Settings.appStyle } else { 'crystal' }
+$G.AppStyle = if ($G.Settings -and $G.Settings.appStyle) { [string]$G.Settings.appStyle } else { 'bubble' }
+$G.IconOpacity = if ($G.Settings -and $null -ne $G.Settings.iconOpacity) { [int]$G.Settings.iconOpacity } else { 100 }
+$G.GlyphColor = if ($G.Settings -and $G.Settings.glyphColor) { ([string]$G.Settings.glyphColor).TrimStart('#').ToUpper() } else { 'FFFFFF' }
 $G.Overrides = @{}
 if ($G.Settings -and $G.Settings.appOverrides) { foreach ($p in $G.Settings.appOverrides.PSObject.Properties) { $G.Overrides[$p.Name] = [string]$p.Value } }
-$G.StyleLetter = @{ crystal = 'g'; tile = 't'; bubble = 'b'; frost = 'f' }
+$G.Styles = 'fade', 'bubble', 'liquid', 'crystal', 'neon', 'lens'
 
 function Get-Journal($path) { return (Read-State 'shortcuts' | Where-Object { $_.Path -eq $path } | Select-Object -First 1) }
 
@@ -419,9 +421,10 @@ function Get-ShortcutJob($path) {
         if ($ours) { return [pscustomobject]@{ Path = $path; Kind = $ext; Orig = $orig; Revert = $true } }
         return $null
     }
-    if (-not $G.StyleLetter.ContainsKey($style)) { $style = 'crystal' }
+    if ($G.Styles -notcontains $style) { $style = 'bubble' }
     $hash = Get-Hash "$target|$orig|$(if (-not $target) { $path })"
-    $name = $hash + $G.StyleLetter[$style] + '-' + $G.Material.Substring(0, 1) + $(if ($style -ne 'crystal') { '-' + $G.Theme })
+    # the file name carries every setting that changes the picture, so a change makes a new icon
+    $name = $hash + '-' + $style + '-' + $G.IconOpacity + $(if ($style -eq 'bubble') { '-' + $G.GlyphColor })
     $ico = Join-Path $G.AppIcons ($name + '.ico')
     if ($ours -and (($cur -split ',')[0] -eq $ico)) { return $null }
     $png = Join-Path $G.AppIcons ('src\' + $hash + '.png')
@@ -429,7 +432,8 @@ function Get-ShortcutJob($path) {
         $okGrab = if ($ours) { Save-OriginalIcon $path $ext $orig $png } else { Save-IconPng $path $png 256 }
         if (-not $okGrab) { Write-GLog "noicon $path"; return $null }
     }
-    return [pscustomobject]@{ Path = $path; Kind = $ext; Orig = $orig; Ico = $ico; Png = $png; Style = $style; Revert = $false }
+    return [pscustomobject]@{ Path = $path; Kind = $ext; Orig = $orig; Ico = $ico; Png = $png; Style = $style; Revert = $false
+        Name = [IO.Path]::GetFileNameWithoutExtension($path); Exe = $target }
 }
 
 function Set-UrlIcon($path, $file, $index) {
@@ -485,7 +489,7 @@ function Set-ShortcutsGlass([string[]]$paths) {
     $todo = @($jobs | Where-Object { -not $_.Revert -and -not (Test-Path -LiteralPath $_.Ico) } | Sort-Object Ico -Unique)
     if ($todo.Count) {
         $list = New-TempPath '.txt'
-        [IO.File]::WriteAllLines($list, [string[]]($todo | ForEach-Object { "$($_.Png)|$($_.Ico)|$($_.Style)|$($G.Theme)|$($G.Material)" }), (New-Object Text.UTF8Encoding $false))
+        [IO.File]::WriteAllLines($list, [string[]]($todo | ForEach-Object { "$($_.Png)|$($_.Ico)|$($_.Style)|$($G.Theme)|$($G.Material)|$($G.IconOpacity)|$($G.GlyphColor)|$($_.Name -replace '\|',' ')|$($_.Exe -replace '\|',' ')" }), (New-Object Text.UTF8Encoding $false))
         Invoke-Engine apps $list
     }
     $n = 0

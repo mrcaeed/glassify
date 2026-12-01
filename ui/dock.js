@@ -58,8 +58,20 @@ async function refresh() {
 async function start() {
   cfg = await pywebview.api.settings(); applyCfg(); tick(); await refresh();
   setInterval(tick, 10000); setInterval(refresh, 1500);
-  setInterval(async () => { const c = await pywebview.api.settings(); if (JSON.stringify(c) !== JSON.stringify(cfg)) { cfg = c; applyCfg(); setTimeout(syncRegion, 450); } }, 2000);
+  setInterval(async () => { const c = await pywebview.api.settings(); if (JSON.stringify(c) !== JSON.stringify(cfg)) { if (c.blur !== cfg.blur) pywebview.api.set_blur(c.blur); cfg = c; applyCfg(); setTimeout(syncRegion, 450); } }, 2000);
 }
-let started = false;
-const go = () => { if (!started && window.pywebview && pywebview.api && pywebview.api.state) { started = true; start(); } };
-window.addEventListener('pywebviewready', go); setInterval(go, 300);
+// demo mode (design previews inside Glassify): dock.html?demo=<style>&a=<0..100>
+const demo = new URLSearchParams(location.search).get('demo');
+if (demo) {
+  const q = new URLSearchParams(location.search);
+  cfg = { style: demo, opacity: +(q.get('a') || 35), size: 48, lang: 'en', accent: q.get('accent') || '#6E73FF' };
+  applyCfg();
+  const names = ['this-pc', 'folder', 'music', 'film', 'games', 'apps', 'code', 'downloads'];
+  apps = names.map((n, i) => ({ name: n, icon: 'img/themes/aurora/' + n + '.png', windows: i < 3 ? [{ title: n }] : [], active: i === 1 }));
+  render(); tick();
+  window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {} } };
+} else {
+  let started = false;
+  const go = () => { if (!started && window.pywebview && pywebview.api && pywebview.api.state) { started = true; start(); } };
+  window.addEventListener('pywebviewready', go); setInterval(go, 300);
+}

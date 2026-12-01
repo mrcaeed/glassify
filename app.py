@@ -1,5 +1,6 @@
 """Glassify: make Windows look like glass.  (UI: ui/index.html, engine: engine/, system changes: scripts/)"""
 import base64
+import hashlib
 import ctypes
 import io
 import json
@@ -41,7 +42,7 @@ DATA = os.path.join(os.environ["LOCALAPPDATA"], "Glassify")
 SETTINGS = os.path.join(DATA, "settings.json")
 PROFILES = os.path.join(RES, "profiles", "apps.json")
 DEFAULTS = {
-    "theme": "aurora", "accent": "#6E73FF", "lang": "", "material": "clear", "appStyle": "crystal",
+    "theme": "aurora", "accent": "#6E73FF", "lang": "", "material": "clear", "appStyle": "bubble", "iconOpacity": 100, "glyphColor": "#FFFFFF",
     "features": {"theme": True, "wallpaper": False, "system": True, "folders": True, "filetypes": True, "shortcuts": True,
                  "auto": True, "windows": False, "taskbar": False},
     "taskbarStyle": "LiquidGlass2", "windowEffect": "acrylicblur",
@@ -112,7 +113,7 @@ class Api:
             "version": APP_VERSION, "settings": s, "themes": THEMES, "admin": is_admin(),
             "build": windows_build(), "applied": j, "isApplied": any(j.values()),
             "windhawk": os.path.exists(r"C:\Program Files\Windhawk\windhawk.exe"),
-            "autostart": self.get_autostart(), "paused": self.is_paused(),
+            "autostart": self.get_autostart(), "paused": self.is_paused(), "dock": self.dock_running(),
             "update": self._updater.last if self._updater else {"state": "idle"},
             "autoUpdate": load_settings().get("autoUpdate", True),
         }
@@ -228,28 +229,40 @@ class Api:
             json.dump(s, f, indent=2)
         return True
 
-    def style_samples(self, theme):
-        """One of the user's apps drawn in each of the 4 styles (for the style picker)."""
+    def style_samples(self, theme=None):
+        """A few of the user's own apps drawn in every icon style, with the current opacity and symbol colour."""
         sys.path.insert(0, os.path.join(RES, "engine"))
-        import glass_icons as g
-        src_dir = os.path.join(DATA, "icons", "apps", "src")
+        import glass_styles as gs
+        s = load_settings()
+        op = int(s.get("iconOpacity", 100))
+        col = (s.get("glyphColor") or "#FFFFFF").lstrip("#")
+        rgb = tuple(int(col[i:i + 2], 16) for i in (0, 2, 4)) if len(col) == 6 else (255, 255, 255)
         prev = os.path.join(DATA, "preview")
-        cands = [os.path.join(src_dir, f) for f in os.listdir(src_dir) if f.endswith(".png")] if os.path.isdir(src_dir) else []
-        cands += [os.path.join(prev, f) for f in os.listdir(prev) if f.endswith(".src.png")] if os.path.isdir(prev) else []
-        if not cands:
-            return {}
-        src = sorted(cands, key=os.path.getsize)[len(cands) // 2]
-        g.set_theme(theme)
-        mat = load_settings().get("material", "clear")
-        g.set_material(mat)
+        os.makedirs(prev, exist_ok=True)
+        # sample apps: the taskbar pins (their names also find the brand symbols)
+        samples = [f for f in os.listdir(prev) if f.endswith(".src.png")]
+        if len(samples) < 3:
+            pins = os.path.join(os.environ["APPDATA"], r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar")
+            grab = os.path.join(SCRIPTS, "IconGrab.cs")
+            ps = ("Add-Type -ReferencedAssemblies System.Drawing -Path '%s'; Get-ChildItem -LiteralPath '%s' -Filter *.lnk | Select-Object -First 12 | "
+                  "ForEach-Object { [void][IconGrab]::Save($_.FullName, (Join-Path '%s' ($_.BaseName + '.src.png')), 256) }") % (grab, pins, prev)
+            subprocess.run(["powershell", "-NoProfile", "-Command", ps], creationflags=CREATE_NO_WINDOW, timeout=90)
+            samples = [f for f in os.listdir(prev) if f.endswith(".src.png")]
+        # prefer apps that have a brand symbol, so the samples show the archive at work
+        import svgicon
+        samples.sort(key=lambda f: 0 if svgicon.find(f[:-8]) else 1)
+        samples = samples[:3]
         out = {}
-        for st in ("crystal", "tile", "bubble", "frost"):
-            p = os.path.join(prev, f"style-{st}-{theme}-{mat}.png")
-            if not os.path.exists(p):
-                g.render_app(src, st).resize((112, 112), g.Image.LANCZOS).save(p)
-            out[st] = self._thumb(p, 112)
+        for st in gs.STYLES:
+            pics = []
+            for f in samples:
+                name = f[:-8]
+                p = os.path.join(prev, "s-%s-%s-%d-%s.png" % (st, hashlib.md5(name.encode()).hexdigest()[:8], op, col))
+                if not os.path.exists(p):
+                    gs.render(os.path.join(prev, f), st, op, rgb, name).resize((96, 96), gs.Image.LANCZOS).save(p)
+                pics.append(self._thumb(p, 96))
+            out[st] = pics
         return out
-
     def wallpaper_preview(self, theme):
         sys.path.insert(0, os.path.join(RES, "engine"))
         import glass_icons as g
@@ -363,6 +376,26 @@ class Api:
             self._tray.update_menu()
         return paused
 
+    # ---------------------------------------------------------------- Glassify Dock (own taskbar)
+    _dock_proc = None
+
+    def dock_running(self):
+        return bool(self._dock_proc and self._dock_proc.poll() is None)
+
+    def set_dock(self, on):
+        s = load_settings(); s["dock"] = bool(on); self.save_settings(s)
+        if on and not self.dock_running():
+            start_dock(self)
+        elif not on and self.dock_running():
+            open(os.path.join(DATA, "dock.stop"), "w").close()      # the dock closes itself and gives the taskbar back
+            try:
+                self._dock_proc.wait(8)
+            except Exception:
+                self._dock_proc.kill()
+                import dock
+                dock.restore_taskbar_if_needed()
+        return self.dock_running()
+
     def is_paused(self):
         return os.path.exists(os.path.join(DATA, "paused.flag"))
     def log(self, msg):
@@ -420,6 +453,9 @@ class Api:
 
     def quit(self):
         self._quitting = True
+        if self.dock_running():
+            self.set_dock(False)
+            s = load_settings(); s["dock"] = True; self.save_settings(s)   # it comes back next time
         if self._tray:
             try:
                 self._tray.stop()
@@ -459,6 +495,11 @@ def run_elevated(exe, args, on_tick=None):
     k32.GetExitCodeProcess(sei.hProcess, ctypes.byref(code))
     k32.CloseHandle(sei.hProcess)
     return code.value
+
+
+def start_dock(api):
+    args = [sys.executable, "--dock"] if FROZEN else [sys.executable, os.path.join(ROOT, "dock.py")]
+    api._dock_proc = subprocess.Popen(args, creationflags=CREATE_NO_WINDOW)
 
 
 def start_tray(api, window):
@@ -529,6 +570,10 @@ def has_webview2():
 
 
 def main():
+    if "--dock" in sys.argv:          # the same exe runs Glassify's own taskbar
+        import dock
+        dock.main()
+        return
     if not has_webview2():
         # the window is drawn with Microsoft Edge WebView2 (built into Windows 11); without it the UI can't render
         ctypes.windll.user32.MessageBoxW(None, "Glassify needs the Microsoft Edge WebView2 Runtime. The download page will open now.", "Glassify", 0x40)
@@ -560,6 +605,10 @@ def main():
     win.events.shown += on_shown
     win.events.closing += on_closing
     api._tray = start_tray(api, win)
+    import dock
+    dock.restore_taskbar_if_needed()      # in case a dock was killed without cleaning up
+    if load_settings().get("dock"):
+        start_dock(api)
     api._updater = Updater(DATA, APP_VERSION, load_settings().get("updateUrl"), on_ready=api._on_update_ready, log=api.log)
     api._updater.start(enabled=lambda: load_settings().get("autoUpdate", True))
     webview.start(debug=("--debug" in sys.argv), gui="edgechromium")

@@ -15,7 +15,7 @@ foreach ($p in Get-AllShortcuts) {
         $ours = Test-OurIcon $cur
         $icoPath = if ($ours) { ($cur -split ',')[0] } else { $null }
         $style = $null
-        if ($icoPath) { $b = [IO.Path]::GetFileNameWithoutExtension($icoPath); $letter = $b.Substring(16, 1); $style = @{ g = 'crystal'; t = 'tile'; b = 'bubble'; f = 'frost' }[$letter] }
+        if ($icoPath) { $parts = [IO.Path]::GetFileNameWithoutExtension($icoPath).Split('-'); $style = if ($parts.Count -gt 1) { $parts[1] } else { $null } }
         if (-not $groups.Contains($key)) {
             $before = $null
             if ($ours) { $before = Join-Path $G.AppIcons ('src\' + [IO.Path]::GetFileNameWithoutExtension($icoPath).Substring(0, 16) + '.png') }

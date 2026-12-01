@@ -27,7 +27,7 @@
       <a class="active" data-page="look"><i>&#xE790;</i><span data-i18n="nav.look">Look</span></a>
       <a data-page="icons"><i>&#xE8B9;</i><span data-i18n="nav.icons">Icons</span></a>
       <a data-page="apps"><i>&#xE71D;</i><span data-i18n="nav.apps">Apps</span></a>
-      <a data-page="windows"><i>&#xE737;</i><span data-i18n="nav.windows">Windows &amp; menus</span></a>
+      <a data-page="windows"><i>&#xE737;</i><span data-i18n="nav.windows">Taskbar</span></a>
       <a data-page="auto"><i>&#xE895;</i><span data-i18n="nav.auto">Automatic</span></a>
       <a data-page="restore"><i>&#xE777;</i><span data-i18n="nav.restore">Backup &amp; restore</span></a>
       <a data-page="settings"><i>&#xE713;</i><span data-i18n="nav.settings">Settings</span></a>
@@ -93,7 +93,10 @@
         <h1 data-i18n="apps.title">Your apps</h1>
         <p class="lead" data-i18n="apps.lead">Pick a glass style for all apps, then change any single app, or keep it as it is.</p>
         <div class="card"><h3 data-i18n="apps.style">Style for all apps</h3>
-          <div class="appstyles" id="appStyles"></div></div>
+          <div class="appstyles" id="appStyles"></div>
+          <div class="sliderrow"><span data-i18n="apps.opacity">Icon strength</span><input type="range" min="10" max="100" step="5" id="iconOpacity"><b id="iconOpacityVal">100%</b></div>
+          <div class="sliderrow" id="glyphRow"><span data-i18n="apps.color">Symbol colour</span><div class="swatches" id="glyphColors"></div></div>
+        </div>
         <div class="toolbar">
           <div class="seg" id="appFilter">
             <button data-v="all" class="on" data-i18n="apps.all">All</button>
@@ -107,21 +110,16 @@
       </section>
 
       <section class="page" id="page-windows">
-        <h1 data-i18n="win.title">Glass windows &amp; menus</h1>
-        <p class="lead" data-i18n="win.lead">Frosted, blurred glass behind File Explorer, classic windows, right-click menus, the taskbar and Start.</p>
-        <div class="card row"><div><h3 data-i18n="f.windows">Glass windows &amp; menus</h3><p data-i18n="f.windowsHint">File Explorer, dialogs, right-click and drop-down menus.</p></div><label class="toggle"><input type="checkbox" data-feature="windows"><span></span></label></div>
-        <div class="card row"><div><h3 data-i18n="win.effect">Glass effect</h3></div>
-          <div class="seg" id="effectSeg">
-            <button data-v="acrylicblur" data-i18n="win.blur">Blur</button>
-            <button data-v="acrylicsystem" data-i18n="win.acrylic">Acrylic</button>
-            <button data-v="mica" data-i18n="win.mica">Mica</button>
-          </div></div>
-        <div class="card row"><div><h3 data-i18n="f.taskbar">Glass taskbar &amp; Start</h3><p data-i18n="f.taskbarHint">A see-through taskbar and Start menu.</p></div><label class="toggle"><input type="checkbox" data-feature="taskbar"><span></span></label></div>
-        <div class="card"><h3 data-i18n="win.style">Taskbar style</h3>
-          <div class="styles" id="tbStyles"></div></div>
-        <div class="note"><b data-i18n="win.how">How it works</b><span data-i18n="win.howText">Windows doesn't let other apps make its windows see-through, so Glassify installs the open-source Windhawk engine and turns on four of its mods. Games and anti-cheat launchers are excluded. A system restore point is made first, and Restore removes Windhawk again.</span></div>
+        <h1 data-i18n="tb.title">Glass taskbar</h1>
+        <p class="lead" data-i18n="tb.lead">Glassify's own taskbar: your pinned apps and open windows on real see-through glass. The Windows taskbar hides while it runs and comes back when you turn it off.</p>
+        <div class="card row"><div><h3 data-i18n="tb.on">Use the Glassify taskbar</h3><p data-i18n="tb.onHint">Works instantly, no restart and no extra software.</p></div><label class="toggle"><input type="checkbox" id="dockToggle"><span></span></label></div>
+        <div class="card"><h3 data-i18n="tb.design">Design</h3>
+          <div class="dockdesigns" id="dockDesigns"></div>
+          <div class="sliderrow"><span data-i18n="tb.opacity">Glass</span><small data-i18n="tb.clear">clear</small><input type="range" min="0" max="100" step="1" id="dockOpacity"><small data-i18n="tb.solid">solid</small><b id="dockOpacityVal"></b></div>
+          <div class="sliderrow"><span data-i18n="tb.size">Icon size</span><input type="range" min="32" max="72" step="2" id="dockSize"><b id="dockSizeVal"></b></div>
+          <div class="sliderrow"><span data-i18n="tb.blur">Blur what's behind (frosted)</span><label class="toggle"><input type="checkbox" id="dockBlur"><span></span></label></div>
+        </div>
       </section>
-
       <section class="page" id="page-auto">
         <h1 data-i18n="auto.title">Automatic</h1>
         <p class="lead" data-i18n="auto.lead">Install an app or make a folder: it turns to glass by itself.</p>
@@ -154,6 +152,8 @@
       <section class="page" id="page-about">
         <h1>Glassify</h1>
         <p class="lead" data-i18n="ab.lead">Free and open source. Icons are drawn by code, so every theme and every app gets its own glass, made on your PC.</p>
+        <div class="card powered"><span data-i18n="ab.powered">Powered by</span> <a href="#" onclick="pywebview.api.open_url('https://naviruvpn.com');return false"><img src="img/naviru.png" alt=""> naviruvpn.com</a></div>
+        <div class="card powered"><span data-i18n="ab.dev">Developer</span> <a href="#" onclick="pywebview.api.open_url('https://t.me/mrcaeed');return false">@mrcaeed <small>(Telegram)</small></a></div>
         <div class="card"><p id="aboutVer"></p><p data-i18n="ab.credits">Glass windows use Windhawk and the mods Translucent Windows, Windows 11 File Explorer Styler, Taskbar Styler and Start Menu Styler by their authors.</p></div>
       </section>
     </main>

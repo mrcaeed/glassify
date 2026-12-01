@@ -6,7 +6,7 @@ const T = {
     'apps.title': 'برنامه‌های تو', 'apps.lead': 'یک طرح شیشه برای همهٔ برنامه‌ها انتخاب کن، بعد هر برنامه را جدا عوض کن یا دست‌نخورده نگه دار.',
     'apps.style': 'طرح همهٔ برنامه‌ها', 'apps.all': 'همه', 'apps.glass': 'شیشه‌ای', 'apps.plain': 'هنوز شیشه‌ای نشده', 'apps.search': 'جستجو',
     'apps.apply': 'اعمال روی برنامه‌ها', 'apps.loading': 'در حال پیدا کردن برنامه‌هایت…', 'apps.default': 'طرح کلی', 'apps.off': 'دست‌نخورده',
-    'style.crystal': 'شیشهٔ رنگی', 'style.tile': 'کاشی', 'style.bubble': 'حباب', 'style.frost': 'مات تک‌رنگ', 'custom': 'رنگ دلخواه', 'custom.wait': 'در حال ساخت…',
+    'style.crystal': 'کریستال', 'style.bubble': 'حباب آیفونی', 'style.liquid': 'شیشهٔ مایع', 'style.neon': 'نئون', 'style.lens': 'عدسی', 'style.fade': 'بدون شیشه (فقط کم‌رنگ)', 'apps.opacity': 'پررنگی آیکون', 'apps.color': 'رنگ نماد', 'custom': 'رنگ دلخواه', 'custom.wait': 'در حال ساخت…',
     'look.title': 'شیشه‌ات را انتخاب کن', 'look.lead': 'یک تم رنگی، همهٔ آیکون‌ها، رنگ اصلی و رنگ شیشه را تعیین می‌کند.',
     'look.accent': 'رنگ اصلی', 'look.accentHint': 'برای استارت، تسک‌بار و نوار عنوان. همراه تم عوض می‌شود مگر خودت انتخاب کنی.',
     'f.theme': 'شفافیت و رنگ‌ها', 'f.themeHint': 'شفافیت ویندوز را روشن می‌کند و استارت و تسک‌بار را به رنگ تم درمی‌آورد.',
@@ -36,7 +36,8 @@ const T = {
     'f.short.auto': 'حالت خودکار', 'f.short.windows': 'پنجره‌ها', 'f.short.taskbar': 'تسک‌بار', 'f.short.wallpaper': 'والپیپر',
     'look.material': 'نوع شیشه', 'look.materialHint': 'کریستال شفاف پشتش کاملاً دیده می‌شود؛ مات، شیری و نرم است.', 'look.clear': 'کریستال شفاف', 'look.frosted': 'مات',
     'f.wallpaper': 'والپیپر شیشه‌ای', 'f.wallpaperHint': 'یک والپیپر شفق‌گون با تکه‌های شیشهٔ شناور، به رنگ تم تو. والپیپر فعلی‌ات با «بازگردانی» برمی‌گردد.',
-    'nav.settings': 'تنظیمات', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
+    'nav.settings': 'تنظیمات', 'ab.powered': 'قدرت گرفته از', 'ab.dev': 'سازنده', 'tb.title': 'تسک‌بار شیشه‌ای', 'tb.lead': 'تسک‌بار مخصوص Glassify: برنامه‌های پین‌شده و پنجره‌های باز روی شیشهٔ واقعاً شفاف. تا وقتی روشنه تسک‌بار ویندوز مخفی می‌شه و با خاموش کردنش برمی‌گرده.',
+    'tb.on': 'استفاده از تسک‌بار Glassify', 'tb.onHint': 'فوراً کار می‌کنه، بدون ری‌استارت و بدون هیچ نرم‌افزار دیگه.', 'tb.design': 'طرح', 'tb.opacity': 'شیشه', 'tb.clear': 'شفاف', 'tb.solid': 'پر', 'tb.size': 'اندازهٔ آیکون', 'tb.blur': 'تار کردن پشت (مات)', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
     'set.autostart': 'اجرا با ویندوز', 'set.autostartHint': 'موقع ورود به ویندوز آرام کنار ساعت باز می‌شود.', 'set.pause': 'توقف حالت خودکار',
     'set.updates': 'آپدیت خودکار', 'set.updatesHint': 'نسخه‌های جدید بی‌صدا در پس‌زمینه دانلود می‌شوند و وقتی آماده شد نوتیفیکیشن می‌گیری.',
     'set.version': 'نسخه', 'set.check': 'بررسی آپدیت', 'set.install': 'به‌روزرسانی', 'upd.latest': 'آخرین نسخه را داری.', 'upd.ready': 'نسخهٔ {v} آماده نصب است.',
@@ -49,7 +50,7 @@ const T = {
     'st.admin': 'Run Glassify as administrator for the system parts.', apply: 'Apply glass', applying: 'Applying…',
     'f.short.theme': 'Colours', 'f.short.system': 'System icons', 'f.short.folders': 'Folders', 'f.short.filetypes': 'File types', 'f.short.shortcuts': 'Apps',
     'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar',
-    'apps.default': 'Default', 'apps.off': 'Keep original', 'style.crystal': 'Crystal', 'style.tile': 'Tile', 'style.bubble': 'Bubble', 'style.frost': 'Frost',
+    'apps.default': 'Default', 'apps.off': 'Keep original', 'style.crystal': 'Crystal', 'style.bubble': 'Bubble', 'style.liquid': 'Liquid', 'style.neon': 'Neon', 'style.lens': 'Lens', 'style.fade': 'Fade (no glass)',
     custom: 'Your colour', 'custom.wait': 'Building…', 'upd.latest': 'You have the latest version.', 'upd.ready': 'Version {v} is ready to install.',
     'upd.downloading': 'Downloading version {v}…', 'upd.offline': 'Could not reach the update server right now; it will try again later.', 'upd.checking': 'Checking…', 'f.short.wallpaper': 'Wallpaper', 'st.uac': 'Windows will ask for permission: choose Yes.',
   },
@@ -136,21 +137,37 @@ async function pickCustom(hex) {
 
 // ---------- apps page
 let apps = null, appFilter = 'all', stylesLoaded = false, curPage = 'look';
+const ICON_STYLES = ['bubble', 'liquid', 'crystal', 'neon', 'lens', 'fade'];
+const GLYPH_COLORS = ['#FFFFFF', '#FF5252', '#4FA8FF', '#FFC85A', '#4ADE80', '#FF7AD9', '#B48CFF', '#111111'];
 async function loadStyles() {
   stylesLoaded = true;
-  const samples = await pywebview.api.style_samples(S.theme);
-  $('#appStyles').innerHTML = ['crystal', 'tile', 'bubble', 'frost'].map(st => `<button data-v="${st}" class="${(S.appStyle || 'crystal') === st ? 'on' : ''}">
-    ${samples[st] ? `<img src="${samples[st]}">` : ''}<span>${tr('style.' + st)}</span></button>`).join('');
-  $$('#appStyles button').forEach(b => b.onclick = () => { S.appStyle = b.dataset.v; save(); $$('#appStyles button').forEach(x => x.classList.toggle('on', x === b)); });
+  const cur = S.appStyle || 'bubble';
+  $('#appStyles').innerHTML = ICON_STYLES.map(st => `<button data-v="${st}" class="${cur === st ? 'on' : ''}"><div class="pics"><i class="muted">…</i></div><span>${tr('style.' + st)}</span></button>`).join('');
+  $$('#appStyles button').forEach(b => b.onclick = () => { S.appStyle = b.dataset.v; save(); $$('#appStyles button').forEach(x => x.classList.toggle('on', x === b)); syncGlyphRow(); });
+  const op = S.iconOpacity ?? 100;
+  $('#iconOpacity').value = op; $('#iconOpacityVal').textContent = op + '%';
+  $('#iconOpacity').oninput = e => { $('#iconOpacityVal').textContent = e.target.value + '%'; };
+  $('#iconOpacity').onchange = async e => { S.iconOpacity = +e.target.value; await pywebview.api.save_settings(S); refreshSamples(); };
+  const gc = (S.glyphColor || '#FFFFFF').toUpperCase();
+  $('#glyphColors').innerHTML = GLYPH_COLORS.map(c => `<button data-c="${c}" class="${c === gc ? 'on' : ''}" style="background:${c}"></button>`).join('') + `<input type="color" id="glyphCustom" value="${gc}">`;
+  const pick = async c => { S.glyphColor = c.toUpperCase(); $$('#glyphColors button').forEach(x => x.classList.toggle('on', x.dataset.c === S.glyphColor)); await pywebview.api.save_settings(S); refreshSamples(); };
+  $$('#glyphColors button').forEach(b => b.onclick = () => pick(b.dataset.c));
+  $('#glyphCustom').onchange = e => pick(e.target.value);
+  syncGlyphRow();
+  refreshSamples();
 }
-async function loadApps() {
+function syncGlyphRow() { $('#glyphRow').style.display = (S.appStyle || 'bubble') === 'bubble' ? '' : 'none'; }
+async function refreshSamples() {
+  const samples = await pywebview.api.style_samples(S.theme);
+  $$('#appStyles button').forEach(b => { const pics = samples[b.dataset.v] || []; b.querySelector('.pics').innerHTML = pics.map(p => `<img src="${p}">`).join(''); });
+}async function loadApps() {
   apps = await pywebview.api.list_apps(); renderApps();
 }
 function renderApps() {
   if (!apps) return;
   const q = ($('#appSearch').value || '').toLowerCase();
   const list = apps.filter(a => (appFilter === 'all' || (appFilter === 'glass') === !!a.glass) && (!q || a.name.toLowerCase().includes(q)));
-  const opts = ['', 'crystal', 'tile', 'bubble', 'frost', 'off'];
+  const opts = ['', ...ICON_STYLES, 'off'];
   $('#appList').innerHTML = list.map((a, i) => `<div class="appcard ${a.glass ? 'glass' : ''}" data-i="${apps.indexOf(a)}">
       <div class="pics"><img src="${a.before}">${a.after ? `<i>&#xE76C;</i><img class="after" src="${a.after}">` : ''}</div>
       <b title="${a.name}"><span class="dot"></span>${a.name}</b>
@@ -166,12 +183,27 @@ function renderIconSet() {
   $('#iconset').innerHTML = [...FOLDER_SET, ...TILE_SET].map(n => `<img src="${img(S.theme, n)}" title="${n}">`).join('');
 }
 
-function renderStyles() {
-  $('#tbStyles').innerHTML = TB_STYLES.map(([k, n, d, shape]) => `<button class="${S.taskbarStyle === k ? 'on' : ''}" data-v="${k}">
-      <div class="tbmock ${shape}"><i></i><i></i><i></i><i></i><i></i></div>${n}<small>${d}</small></button>`).join('');
-  $$('#tbStyles button').forEach(b => b.onclick = () => { S.taskbarStyle = b.dataset.v; renderStyles(); renderPreview(); save(); });
-  $$('#effectSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === S.windowEffect); b.onclick = () => { S.windowEffect = b.dataset.v; renderStyles(); save(); }; });
+const DOCK_DESIGNS = [['crystal','Crystal'],['frosted','Frosted'],['lamp','Lamp'],['neon','Neon'],['bubbles','Bubbles'],['islands','Islands'],['shelf','3D Shelf'],['orbit','Orbit'],['aurora','Aurora'],['spotlight','Spotlight'],['floating','Floating'],['fullbar','Full bar'],['halo','Halo'],['wave','Wave'],['prism','Prism'],['ice','Ice']];
+function renderDock() {
+  const cur = S.dockStyle || 'crystal', a = S.dockOpacity ?? 35;
+  $('#dockDesigns').innerHTML = DOCK_DESIGNS.map(([k, n]) => `<button data-v="${k}" class="${cur === k ? 'on' : ''}"><div class="frame"><iframe src="dock.html?demo=${k}&a=${a}&accent=${encodeURIComponent(S.accent || '#6E73FF')}" loading="lazy"></iframe></div><b>${n}</b></button>`).join('');
+  $$('#dockDesigns button').forEach(b => b.onclick = () => { S.dockStyle = b.dataset.v; save(); $$('#dockDesigns button').forEach(x => x.classList.toggle('on', x === b)); });
 }
+function bindDock() {
+  $('#dockToggle').checked = !!state.dock;
+  $('#dockToggle').onchange = async e => { await pywebview.api.save_settings(S); e.target.checked = await pywebview.api.set_dock(e.target.checked); };
+  const op = $('#dockOpacity'), sz = $('#dockSize');
+  op.value = S.dockOpacity ?? 35; $('#dockOpacityVal').textContent = op.value + '%';
+  sz.value = S.dockSize ?? 48; $('#dockSizeVal').textContent = sz.value + 'px';
+  op.oninput = () => { $('#dockOpacityVal').textContent = op.value + '%'; S.dockOpacity = +op.value; save(); };
+  op.onchange = () => renderDock();
+  sz.oninput = () => { $('#dockSizeVal').textContent = sz.value + 'px'; S.dockSize = +sz.value; save(); };
+  $('#dockBlur').checked = !!S.dockBlur;
+  $('#dockBlur').onchange = e => { S.dockBlur = e.target.checked; save(); };
+  renderDock();
+}
+
+function renderStyles() { /* the Windhawk taskbar styles are gone: Glassify draws its own taskbar (see renderDock) */ }
 
 let userWall = '', wallCache = {};
 async function updateWall() {
@@ -243,7 +275,7 @@ async function init() {
   S = state.settings;
   if (S.theme.startsWith('custom-')) { try { await loadCustom('#' + S.theme.slice(7)); } catch (e) { S.theme = 'aurora'; } }
   setAccent(S.accent || (state.themes[S.theme] || {}).accent || '#6E73FF');
-  applyLang(); bindFeatures(); renderThemes(); renderIconSet(); renderStyles(); renderPreview();
+  applyLang(); bindFeatures(); renderThemes(); renderIconSet(); renderStyles(); renderPreview(); bindDock();
   $('#sysInfo').innerHTML = `Windows build ${state.build}<br>${state.admin ? '✓ Administrator' : '⚠ ' + tr('st.admin')}<br>v${state.version}`;
   $('#aboutVer').textContent = 'Version ' + state.version;
   userWall = await pywebview.api.get_wallpaper();
