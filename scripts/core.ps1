@@ -24,6 +24,12 @@ if (Test-Path $G.SettingsPath) { try { $G.Settings = Get-Content $G.SettingsPath
 $G.Theme = if ($G.Settings -and $G.Settings.theme) { [string]$G.Settings.theme } else { 'aurora' }
 $G.Material = if ($G.Settings -and $G.Settings.material -eq 'frosted') { 'frosted' } else { 'clear' }
 $G.Icons = Join-Path $G.IconsRoot ($G.Theme + '-' + $G.Material)
+# folders & system icons in the app-icon styles (bubble, liquid, crystal, neon, lens, fade)
+$G.SysStyle = if ($G.Settings -and $G.Settings.sysStyle) { [string]$G.Settings.sysStyle } else { 'bubble' }
+$G.SysOpacity = if ($G.Settings -and $null -ne $G.Settings.sysOpacity) { [int]$G.Settings.sysOpacity } else { 100 }
+$G.SysGlyph = if ($G.Settings -and $G.Settings.sysGlyphColor) { ([string]$G.Settings.sysGlyphColor).TrimStart('#').ToUpper() } else { 'FFFFFF' }
+$G.FolderColor = if ($G.Settings -and $G.Settings.folderColor) { ([string]$G.Settings.folderColor).TrimStart('#').ToUpper() } else { '6E73FF' }
+if ($G.SysStyle -ne 'classic') { $G.Icons = Join-Path $G.IconsRoot ('sys-' + $G.SysStyle + '-' + $G.SysOpacity + '-' + $G.SysGlyph + '-' + $G.FolderColor) }
 
 # icon engine: bundled exe in releases, python script while developing
 function Invoke-Engine {
@@ -91,7 +97,9 @@ function Icon($name) { Join-Path $G.Icons ($name + '.ico') }
 function Test-OurIcon($loc) { return ($loc -and ($loc -like "$($G.IconsRoot)*" -or $loc -like '*\GlassTheme\icons\*')) }
 
 function Initialize-ThemeIcons {
-    if (-not (Test-Path (Icon 'folder'))) { Invoke-Engine gen $G.Icons $G.Theme "--material=$($G.Material)" }
+    if (Test-Path (Icon 'folder')) { return }
+    if ($G.SysStyle -ne 'classic') { Invoke-Engine gen2 $G.Icons $G.SysStyle $G.SysOpacity $G.SysGlyph $G.FolderColor }
+    else { Invoke-Engine gen $G.Icons $G.Theme "--material=$($G.Material)" }
 }
 
 # ------------------------------------------------------------ JSON journal

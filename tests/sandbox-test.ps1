@@ -51,7 +51,7 @@ Snap '0-before'
 
 # install
 $setup = Get-ChildItem C:\dist -Filter 'Glassify-Setup-*.exe' | Select-Object -First 1
-$p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktopicon' -Wait -PassThru
+$p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktopicon' -PassThru; $p.WaitForExit(); Start-Sleep 5
 $report.install = $p.ExitCode
 $app = "${env:ProgramFiles}\Glassify"
 $report.installedFiles = Test-Path "$app\Glassify.exe"

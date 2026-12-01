@@ -93,6 +93,26 @@ Write-State 'registry' $left
 if (Want 'wallpaper') { $wp = (Get-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallPaper -ErrorAction SilentlyContinue).WallPaper; Set-DesktopWallpaper $wp }
 
 Write-Progress2 90 'Refreshing Windows'
-Update-Shell -RestartExplorer:(-not $NoRestart)
+# the Glassify taskbar may have hidden the Windows taskbar: bring it back, with its own auto-hide setting
+try {
+    Add-Type -Namespace GF -Name Tb -MemberDefinition @"
+[DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+[StructLayout(LayoutKind.Sequential)] public struct ABD { public int cb; public IntPtr h; public uint msg; public uint edge; public int l, t, r, b; public IntPtr lp; }
+[DllImport("shell32.dll")] public static extern IntPtr SHAppBarMessage(uint m, ref ABD d);
+"@
+    foreach ($c in 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd') {
+        $h = [IntPtr]::Zero
+        while (($h = [GF.Tb]::FindWindowEx([IntPtr]::Zero, $h, $c, $null)) -ne [IntPtr]::Zero) { [void][GF.Tb]::ShowWindow($h, 5) }
+    }
+    $st = Join-Path $env:LOCALAPPDATA 'Glassify\dock-taskbar.json'
+    if (Test-Path -LiteralPath $st) {
+        $d = New-Object GF.Tb+ABD; $d.cb = [Runtime.InteropServices.Marshal]::SizeOf($d)
+        $d.h = [GF.Tb]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, 'Shell_TrayWnd', $null)
+        $d.lp = [IntPtr][int](Get-Content -LiteralPath $st -Raw | ConvertFrom-Json).state
+        [void][GF.Tb]::SHAppBarMessage(10, [ref]$d)
+        Remove-Item -LiteralPath $st -Force
+    }
+} catch { }Update-Shell -RestartExplorer:(-not $NoRestart)
 Write-Progress2 100 'Restored'
 Write-GLog 'restore done'

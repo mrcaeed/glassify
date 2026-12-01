@@ -42,7 +42,7 @@ DATA = os.path.join(os.environ["LOCALAPPDATA"], "Glassify")
 SETTINGS = os.path.join(DATA, "settings.json")
 PROFILES = os.path.join(RES, "profiles", "apps.json")
 DEFAULTS = {
-    "theme": "aurora", "accent": "#6E73FF", "lang": "", "material": "clear", "appStyle": "bubble", "iconOpacity": 100, "glyphColor": "#FFFFFF",
+    "theme": "aurora", "accent": "#6E73FF", "lang": "", "material": "clear", "appStyle": "bubble", "iconOpacity": 100, "glyphColor": "#FFFFFF", "sysStyle": "bubble", "sysOpacity": 100, "sysGlyphColor": "#FFFFFF", "folderColor": "#6E73FF",
     "features": {"theme": True, "wallpaper": False, "system": True, "folders": True, "filetypes": True, "shortcuts": True,
                  "auto": True, "windows": False, "taskbar": False},
     "taskbarStyle": "LiquidGlass2", "windowEffect": "acrylicblur",
@@ -74,7 +74,7 @@ def load_settings():
     except Exception:
         pass
     if not s.get("lang"):
-        s["lang"] = "fa" if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x29 else "en"
+        s["lang"] = LANG_IDS.get(ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF, "en")
     return s
 
 
@@ -263,6 +263,63 @@ class Api:
                 pics.append(self._thumb(p, 96))
             out[st] = pics
         return out
+    def sys_style_samples(self):
+        """Folder, music folder and This PC in each style, with the chosen colours (for the Look page cards)."""
+        sys.path.insert(0, os.path.join(RES, "engine"))
+        import glass_styles as gs
+        s = load_settings()
+        prev = os.path.join(DATA, "preview")
+        os.makedirs(prev, exist_ok=True)
+        op = int(s.get("sysOpacity", 100))
+        gc, fc = (s.get("sysGlyphColor") or "#FFFFFF").lstrip("#"), (s.get("folderColor") or "#6E73FF").lstrip("#")
+        rgb = lambda h, d: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else d
+        out = {}
+        for st in gs.STYLES:
+            pics = []
+            for kind, g, n in (("folder", None, "folder"), ("folder", "music", "music"), ("tile", "monitor", "this-pc")):
+                p = os.path.join(prev, "sys-%s-%s-%d-%s-%s.png" % (n, st, op, gc, fc))
+                if not os.path.exists(p):
+                    gs.render_system(kind, g, st, op, rgb(gc, (255, 255, 255)), rgb(fc, (110, 115, 255))).resize((96, 96), gs.Image.LANCZOS).save(p)
+                pics.append(self._thumb(p, 96))
+            out[st] = pics
+        return out
+
+    def clear_overrides(self):
+        s = load_settings(); s["appOverrides"] = {}; self.save_settings(s)
+        return True
+
+    _sys_keys = ["folder", "music", "film", "downloads", "documents", "pictures", "games", "code", "this-pc", "recycle-full", "network", "file-audio"]
+
+    def preview_icons(self):
+        """Everything the live preview shows, drawn with the current settings (cached by setting)."""
+        sys.path.insert(0, os.path.join(RES, "engine"))
+        import glass_styles as gs
+        import glass_icons as gi
+        s = load_settings()
+        prev = os.path.join(DATA, "preview")
+        os.makedirs(prev, exist_ok=True)
+        st, op = s.get("sysStyle", "bubble"), int(s.get("sysOpacity", 100))
+        gc, fc = (s.get("sysGlyphColor") or "#FFFFFF").lstrip("#"), (s.get("folderColor") or "#6E73FF").lstrip("#")
+        rgb = lambda h, d: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else d
+        out = {"sys": {}, "apps": []}
+        glyphs = dict(gi.FOLDERS); glyphs.update(gi.TILES)
+        for n in self._sys_keys:
+            kind = "folder" if n in gi.FOLDERS else "tile"
+            p = os.path.join(prev, "sys-%s-%s-%d-%s-%s.png" % (n, st, op, gc, fc))
+            if not os.path.exists(p):
+                gs.render_system(kind, glyphs[n], st, op, rgb(gc, (255, 255, 255)), rgb(fc, (110, 115, 255))).resize((96, 96), gs.Image.LANCZOS).save(p)
+            out["sys"][n] = self._thumb(p, 96)
+        ast, aop = s.get("appStyle", "bubble"), int(s.get("iconOpacity", 100))
+        agc = (s.get("glyphColor") or "#FFFFFF").lstrip("#")
+        srcs = sorted(f for f in os.listdir(prev) if f.endswith(".src.png"))[:8]
+        for f in srcs:
+            name = f[:-8]
+            p = os.path.join(prev, "app-%s-%s-%d-%s.png" % (hashlib.md5(name.encode()).hexdigest()[:8], ast, aop, agc))
+            if not os.path.exists(p):
+                gs.render(os.path.join(prev, f), ast, aop, rgb(agc, (255, 255, 255)), name).resize((96, 96), gs.Image.LANCZOS).save(p)
+            out["apps"].append({"name": name, "after": self._thumb(p, 96), "before": self._thumb(os.path.join(prev, f), 96)})
+        return out
+
     def wallpaper_preview(self, theme):
         sys.path.insert(0, os.path.join(RES, "engine"))
         import glass_icons as g
@@ -319,10 +376,8 @@ class Api:
             except OSError:
                 pass
             self._js("onFinished(%s, %s)" % (json.dumps(action), json.dumps(ok)))
-            fa = load_settings().get("lang") == "fa"
             if ok:
-                self.notify("Glassify", ("همه‌چیز برگشت." if action == "restore" else "تمام شد! ویندوزت شیشه‌ای شد.") if fa
-                            else ("Everything is back." if action == "restore" else "Done! Windows is glass now."))
+                self.notify("Glassify", L("restored" if action == "restore" else "done"))
 
     _seen = 0
 
@@ -380,7 +435,13 @@ class Api:
     _dock_proc = None
 
     def dock_running(self):
-        return bool(self._dock_proc and self._dock_proc.poll() is None)
+        if self._dock_proc and self._dock_proc.poll() is None:
+            return True
+        try:
+            import dock
+            return dock.is_running()
+        except Exception:
+            return False
 
     def set_dock(self, on):
         s = load_settings(); s["dock"] = bool(on); self.save_settings(s)
@@ -388,11 +449,15 @@ class Api:
             start_dock(self)
         elif not on and self.dock_running():
             open(os.path.join(DATA, "dock.stop"), "w").close()      # the dock closes itself and gives the taskbar back
-            try:
-                self._dock_proc.wait(8)
-            except Exception:
-                self._dock_proc.kill()
-                import dock
+            import time
+            import dock
+            for _ in range(40):
+                if not dock.is_running():
+                    break
+                time.sleep(0.2)
+            else:
+                if self._dock_proc:
+                    self._dock_proc.kill()
                 dock.restore_taskbar_if_needed()
         return self.dock_running()
 
@@ -443,10 +508,7 @@ class Api:
         return bool(on)
 
     def _on_update_ready(self, info):
-        fa = load_settings().get("lang") == "fa"
-        self.notify("Glassify " + info["version"],
-                    ("نسخهٔ جدید دانلود شد. برای نصب، Glassify را باز کن و «به‌روزرسانی» را بزن." if fa
-                     else "A new version is downloaded. Open Glassify and click Update to install it."))
+        self.notify("Glassify " + info["version"], L("ready"))
         self._js("window.onUpdateReady && onUpdateReady(%s)" % json.dumps(info["version"]))
         if self._tray:
             self._tray.update_menu()
@@ -497,6 +559,28 @@ def run_elevated(exe, args, on_tick=None):
     return code.value
 
 
+# texts shown outside the window (tray menu, notifications) in the 10 interface languages
+TXT = {
+    "open": {"en": "Open Glassify", "fa": "باز کردن Glassify", "tr": "Glassify'ı aç", "ar": "فتح Glassify", "az": "Glassify-ı aç", "es": "Abrir Glassify", "it": "Apri Glassify", "pt": "Abrir o Glassify", "de": "Glassify öffnen", "fr": "Ouvrir Glassify"},
+    "pause": {"en": "Pause automatic mode", "fa": "توقف حالت خودکار", "tr": "Otomatik modu duraklat", "ar": "إيقاف الوضع التلقائي مؤقتًا", "az": "Avtomatik rejimi dayandır", "es": "Pausar el modo automático", "it": "Metti in pausa la modalità automatica", "pt": "Pausar o modo automático", "de": "Automatikmodus pausieren", "fr": "Mettre en pause le mode automatique"},
+    "autostart": {"en": "Start with Windows", "fa": "اجرا با ویندوز", "tr": "Windows ile başlat", "ar": "التشغيل مع ويندوز", "az": "Windows ilə başlat", "es": "Iniciar con Windows", "it": "Avvia con Windows", "pt": "Iniciar com o Windows", "de": "Mit Windows starten", "fr": "Démarrer avec Windows"},
+    "update": {"en": "Install update ", "fa": "نصب نسخهٔ ", "tr": "Güncellemeyi kur ", "ar": "تثبيت التحديث ", "az": "Yeniləməni quraşdır ", "es": "Instalar actualización ", "it": "Installa aggiornamento ", "pt": "Instalar atualização ", "de": "Update installieren ", "fr": "Installer la mise à jour "},
+    "restore": {"en": "Restore everything", "fa": "برگرداندن همه‌چیز", "tr": "Her şeyi geri yükle", "ar": "استعادة كل شيء", "az": "Hər şeyi bərpa et", "es": "Restaurar todo", "it": "Ripristina tutto", "pt": "Restaurar tudo", "de": "Alles wiederherstellen", "fr": "Tout restaurer"},
+    "quit": {"en": "Quit", "fa": "خروج", "tr": "Çıkış", "ar": "خروج", "az": "Çıxış", "es": "Salir", "it": "Esci", "pt": "Sair", "de": "Beenden", "fr": "Quitter"},
+    "done": {"en": "Done! Windows is glass now.", "fa": "تمام شد! ویندوزت شیشه‌ای شد.", "tr": "Bitti! Windows artık cam.", "ar": "تم! ويندوز أصبح زجاجيًا.", "az": "Hazırdır! Windows artıq şüşədir.", "es": "¡Hecho! Windows ya es de cristal.", "it": "Fatto! Ora Windows è di vetro.", "pt": "Pronto! O Windows agora é de vidro.", "de": "Fertig! Windows ist jetzt aus Glas.", "fr": "Terminé ! Windows est en verre."},
+    "restored": {"en": "Everything is back.", "fa": "همه‌چیز برگشت.", "tr": "Her şey geri geldi.", "ar": "عاد كل شيء.", "az": "Hər şey geri qayıtdı.", "es": "Todo ha vuelto.", "it": "Tutto è tornato com'era.", "pt": "Tudo voltou.", "de": "Alles ist zurück.", "fr": "Tout est revenu."},
+    "ready": {"en": "A new version is downloaded. Open Glassify and click Update to install it.", "fa": "نسخهٔ جدید دانلود شد. برای نصب، Glassify را باز کن و «به‌روزرسانی» را بزن.",
+              "tr": "Yeni sürüm indirildi. Kurmak için Glassify'ı aç ve Güncelle'ye tıkla.", "ar": "تم تنزيل إصدار جديد. افتح Glassify وانقر تحديث لتثبيته.", "az": "Yeni versiya yükləndi. Quraşdırmaq üçün Glassify-ı aç və Yenilə düyməsini bas.",
+              "es": "Se descargó una versión nueva. Abre Glassify y pulsa Actualizar para instalarla.", "it": "È stata scaricata una nuova versione. Apri Glassify e fai clic su Aggiorna per installarla.",
+              "pt": "Uma nova versão foi baixada. Abra o Glassify e clique em Atualizar para instalar.", "de": "Eine neue Version ist geladen. Öffne Glassify und klicke auf Aktualisieren.", "fr": "Une nouvelle version est téléchargée. Ouvrez Glassify et cliquez sur Mettre à jour."},
+}
+LANG_IDS = {0x29: "fa", 0x1F: "tr", 0x01: "ar", 0x2C: "az", 0x0A: "es", 0x10: "it", 0x16: "pt", 0x07: "de", 0x0C: "fr"}
+
+
+def L(key):
+    lang = load_settings().get("lang") or "en"
+    return TXT[key].get(lang) or TXT[key]["en"]
+
 def start_dock(api):
     args = [sys.executable, "--dock"] if FROZEN else [sys.executable, os.path.join(ROOT, "dock.py")]
     api._dock_proc = subprocess.Popen(args, creationflags=CREATE_NO_WINDOW)
@@ -510,24 +594,23 @@ def start_tray(api, window):
     except Exception:
         return None
     icon_img = Image.open(os.path.join(RES, "ui", "img", "logo.png"))
-    fa = load_settings().get("lang") == "fa"
-    T = (lambda en, f: f if fa else en)
+    T = (lambda en, f, key: L(key))
 
     def show(*_):
         window.show()
         window.restore()
 
     menu = pystray.Menu(
-        pystray.MenuItem(T("Open Glassify", "باز کردن Glassify"), show, default=True),
-        pystray.MenuItem(T("Pause automatic mode", "توقف حالت خودکار"), lambda *_: api.set_paused(not api.is_paused()),
+        pystray.MenuItem(T("Open Glassify", "", "open"), show, default=True),
+        pystray.MenuItem(T("", "", "pause"), lambda *_: api.set_paused(not api.is_paused()),
                          checked=lambda item: api.is_paused()),
-        pystray.MenuItem(T("Start with Windows", "اجرا با ویندوز"), lambda *_: api.set_autostart(not api.get_autostart()),
+        pystray.MenuItem(T("", "", "autostart"), lambda *_: api.set_autostart(not api.get_autostart()),
                          checked=lambda item: api.get_autostart()),
-        pystray.MenuItem(lambda item: T("Install update ", "نصب نسخهٔ ") + (api._updater.ready["version"] if api._updater and api._updater.ready else ""),
+        pystray.MenuItem(lambda item: T("", "", "update") + (api._updater.ready["version"] if api._updater and api._updater.ready else ""),
                          lambda *_: api.install_update(), visible=lambda item: bool(api._updater and api._updater.ready)),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem(T("Restore everything", "برگرداندن همه‌چیز"), lambda *_: (show(), api.run("restore"))),
-        pystray.MenuItem(T("Quit", "خروج"), lambda *_: api.quit()),
+        pystray.MenuItem(T("", "", "restore"), lambda *_: (show(), api.run("restore"))),
+        pystray.MenuItem(T("", "", "quit"), lambda *_: api.quit()),
     )
     tray = pystray.Icon("Glassify", icon_img, "Glassify", menu)
     tray.run_detached()

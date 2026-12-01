@@ -15,7 +15,7 @@
       <div class="brand-text"><b>Glassify</b><small data-i18n="tagline">Make Windows look like glass</small></div>
     </div>
     <div class="title-actions">
-      <button class="chip" id="langBtn">فارسی</button>
+      <select class="chip langsel" id="langBtn" title="Language"></select>
       <button class="winbtn" onclick="pywebview.api.window_action('min')" aria-label="Minimize">&#xE921;</button>
       <button class="winbtn close" onclick="pywebview.api.window_action('close')" aria-label="Close">&#xE8BB;</button>
     </div>
@@ -42,18 +42,15 @@
       <section class="page show" id="page-look">
         <h1 data-i18n="look.title">Pick your glass</h1>
         <p class="lead" data-i18n="look.lead">One colour theme drives every icon, the accent colour and the tint of the glass.</p>
-        <div class="themes" id="themes"></div>
-        <div class="card row">
-          <div>
-            <h3 data-i18n="look.material">Kind of glass</h3>
-            <p data-i18n="look.materialHint">Clear crystal shows everything behind it. Frosted is milky and soft.</p>
-          </div>
-          <div class="seg" id="materialSeg">
-            <button data-v="clear" data-i18n="look.clear">Clear crystal</button>
-            <button data-v="frosted" data-i18n="look.frosted">Frosted</button>
-          </div>
-        </div>
-        <div class="card row">
+        <div class="card"><h3 data-i18n="look.sys">Folders &amp; system icons</h3>
+          <p data-i18n="look.sysHint">Folders, This PC, Recycle Bin, drives and file types, in the same styles as your apps.</p>
+          <div class="appstyles" id="sysStyles"></div>
+          <div class="sliderrow"><span data-i18n="apps.opacity">Icon strength</span><input type="range" min="10" max="100" step="5" id="sysOpacity"><b id="sysOpacityVal">100%</b></div>
+          <div class="sliderrow" id="sysGlyphRow"><span data-i18n="apps.color">Symbol colour</span><div class="swatches" id="sysGlyphColors"></div></div>
+          <div class="sliderrow"><span data-i18n="look.folderColor">Folder colour</span><div class="swatches" id="folderColors"></div></div>
+          <div class="themes" id="themes" style="display:none"></div>
+          <div class="seg" id="materialSeg" style="display:none"><button data-v="clear"></button><button data-v="frosted"></button></div>
+        </div>        <div class="card row">
           <div>
             <h3 data-i18n="f.wallpaper">Glass wallpaper</h3>
             <p data-i18n="f.wallpaperHint">An aurora wallpaper with floating glass panes, drawn in your theme. Your current wallpaper comes back with Restore.</p>
@@ -104,6 +101,7 @@
             <button data-v="plain" data-i18n="apps.plain">Not glass yet</button>
           </div>
           <input class="search" id="appSearch" placeholder="Search" data-i18n-ph="apps.search">
+          <button class="btn ghost" id="appsAll" data-i18n="apps.all2">Apply to all</button>
           <button class="btn ghost" id="appsApply" data-i18n="apps.apply">Apply to apps</button>
         </div>
         <div class="applist" id="appList"><div class="muted" data-i18n="apps.loading">Looking for your apps…</div></div>
@@ -112,11 +110,12 @@
       <section class="page" id="page-windows">
         <h1 data-i18n="tb.title">Glass taskbar</h1>
         <p class="lead" data-i18n="tb.lead">Glassify's own taskbar: your pinned apps and open windows on real see-through glass. The Windows taskbar hides while it runs and comes back when you turn it off.</p>
-        <div class="card row"><div><h3 data-i18n="tb.on">Use the Glassify taskbar</h3><p data-i18n="tb.onHint">Works instantly, no restart and no extra software.</p></div><label class="toggle"><input type="checkbox" id="dockToggle"><span></span></label></div>
-        <div class="card"><h3 data-i18n="tb.design">Design</h3>
+        <div class="card"><h3 data-i18n="tb.design">Design</h3><p class="muted" data-i18n="tb.pick">Click a design and it goes on your taskbar right away. Pick "Windows taskbar" to go back to the normal one. Click the clock on the Glassify taskbar to reach the icons next to the Windows clock.</p>
           <div class="dockdesigns" id="dockDesigns"></div>
           <div class="sliderrow"><span data-i18n="tb.opacity">Glass</span><small data-i18n="tb.clear">clear</small><input type="range" min="0" max="100" step="1" id="dockOpacity"><small data-i18n="tb.solid">solid</small><b id="dockOpacityVal"></b></div>
-          <div class="sliderrow"><span data-i18n="tb.size">Icon size</span><input type="range" min="32" max="72" step="2" id="dockSize"><b id="dockSizeVal"></b></div>
+          <div class="sliderrow"><span data-i18n="tb.size">Icon size</span><input type="range" min="24" max="64" step="2" id="dockSize"><b id="dockSizeVal"></b></div>
+          <div class="sliderrow"><span data-i18n="tb.autohide">Hide automatically (comes back when the mouse touches the bottom)</span><label class="toggle"><input type="checkbox" id="dockAutoHide"><span></span></label></div>
+          <div class="sliderrow"><span data-i18n="tb.compact">Compact (smaller, tighter)</span><label class="toggle"><input type="checkbox" id="dockCompact"><span></span></label></div>
           <div class="sliderrow"><span data-i18n="tb.blur">Blur what's behind (frosted)</span><label class="toggle"><input type="checkbox" id="dockBlur"><span></span></label></div>
         </div>
       </section>
@@ -133,7 +132,7 @@
         <div class="card"><h3 data-i18n="rs.part">Restore only some parts</h3>
           <div class="checks" id="restoreChecks"></div>
           <button class="btn ghost" id="restorePart" data-i18n="rs.partBtn">Restore selected</button></div>
-        <div class="card row danger"><div><h3 data-i18n="rs.all">Restore everything</h3><p data-i18n="rs.allHint">Windows looks exactly like before Glassify. Windhawk is removed if Glassify installed it.</p></div><button class="btn danger" id="restoreAll" data-i18n="rs.allBtn">Restore all</button></div>
+        <div class="card row danger"><div><h3 data-i18n="rs.all">Restore everything</h3><p data-i18n="rs.allHint">Windows looks exactly like before Glassify.</p></div><button class="btn danger" id="restoreAll" data-i18n="rs.allBtn">Restore all</button></div>
         <p class="muted"><a href="#" onclick="pywebview.api.open_path('log');return false" data-i18n="rs.log">Open the log</a> · <a href="#" onclick="pywebview.api.open_path('data');return false" data-i18n="rs.data">Open data folder</a></p>
       </section>
 
@@ -146,7 +145,7 @@
         <div class="card row"><div><h3 data-i18n="set.version">Version</h3><p id="updStatus"></p></div>
           <div style="display:flex;gap:8px"><button class="btn ghost" id="checkUpd" data-i18n="set.check">Check now</button><button class="btn primary" id="installUpd" style="display:none" data-i18n="set.install">Update now</button></div></div>
         <div class="card row"><div><h3 data-i18n="set.lang">Language</h3></div>
-          <div class="seg" id="langSeg"><button data-v="fa">فارسی</button><button data-v="en">English</button></div></div>
+          <select class="langsel big" id="langSeg"></select></div>
       </section>
 
       <section class="page" id="page-about">
@@ -154,7 +153,7 @@
         <p class="lead" data-i18n="ab.lead">Free and open source. Icons are drawn by code, so every theme and every app gets its own glass, made on your PC.</p>
         <div class="card powered"><span data-i18n="ab.powered">Powered by</span> <a href="#" onclick="pywebview.api.open_url('https://naviruvpn.com');return false"><img src="img/naviru.png" alt=""> naviruvpn.com</a></div>
         <div class="card powered"><span data-i18n="ab.dev">Developer</span> <a href="#" onclick="pywebview.api.open_url('https://t.me/mrcaeed');return false">@mrcaeed <small>(Telegram)</small></a></div>
-        <div class="card"><p id="aboutVer"></p><p data-i18n="ab.credits">Glass windows use Windhawk and the mods Translucent Windows, Windows 11 File Explorer Styler, Taskbar Styler and Start Menu Styler by their authors.</p></div>
+        <div class="card"><p id="aboutVer"></p><p data-i18n="ab.credits">App symbols come from Simple Icons (CC0). App icons belong to their owners.</p></div>
       </section>
     </main>
 
@@ -180,6 +179,7 @@
     <button class="btn primary" id="applyBtn"><span data-i18n="apply">Apply glass</span></button>
   </footer>
 </div>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

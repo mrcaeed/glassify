@@ -437,12 +437,134 @@ def g_gear(d, cx, cy, s):
     d.ellipse((a[0], a[1], b[0], b[1]), fill=0)
 
 
+# ---- symbols for the apps that come with Windows (our own drawings, no logos)
+def g_calc(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.08)
+    a, b = p(-0.62, -0.85), p(0.62, 0.85)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.12), outline=255, width=w)
+    a, b = p(-0.42, -0.65), p(0.42, -0.3)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.04), fill=255)
+    for i in range(3):
+        for j in range(3):
+            c = p(-0.3 + i * 0.3, -0.02 + j * 0.27)
+            r = s * 0.055
+            d.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=255)
+
+
+def g_note(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.08)
+    a, b = p(-0.6, -0.8), p(0.6, 0.85)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.1), outline=255, width=w)
+    for i in range(3):
+        c = p(-0.35 + i * 0.35, -0.8)
+        d.line([c, (c[0], c[1] - s * 0.12)], fill=255, width=w)
+    for v in (-0.3, 0.05, 0.4):
+        d.line([p(-0.38, v), p(0.38, v)], fill=255, width=w)
+
+
+def g_brush(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.13)
+    d.line([p(0.7, -0.75), p(-0.15, 0.15)], fill=255, width=w)
+    a, b = p(-0.75, 0.05), p(-0.05, 0.8)
+    d.ellipse((a[0], a[1], b[0], b[1]), fill=255)
+
+
+def g_scissors(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.08)
+    for u in (-0.42, 0.42):
+        a, b = p(u - 0.24, 0.32), p(u + 0.24, 0.8)
+        d.ellipse((a[0], a[1], b[0], b[1]), outline=255, width=w)
+    d.line([p(-0.3, 0.38), p(0.45, -0.8)], fill=255, width=w)
+    d.line([p(0.3, 0.38), p(-0.45, -0.8)], fill=255, width=w)
+
+
+def g_camera(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.08)
+    a, b = p(-0.85, -0.45), p(0.85, 0.7)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.14), outline=255, width=w)
+    a, b = p(-0.3, -0.7), p(0.3, -0.42)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.05), fill=255)
+    a, b = p(-0.32, -0.2), p(0.32, 0.44)
+    d.ellipse((a[0], a[1], b[0], b[1]), outline=255, width=w)
+
+
+def g_clock(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.09)
+    a, b = p(-0.82, -0.82), p(0.82, 0.82)
+    d.ellipse((a[0], a[1], b[0], b[1]), outline=255, width=w)
+    d.line([p(0, -0.5), p(0, 0), p(0.38, 0.22)], fill=255, width=w, joint="curve")
+
+
+def g_terminal(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.09)
+    a, b = p(-0.88, -0.7), p(0.88, 0.7)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.12), outline=255, width=w)
+    d.line([p(-0.5, -0.25), p(-0.18, 0.02), p(-0.5, 0.29)], fill=255, width=w, joint="curve")
+    d.line([p(0.02, 0.32), p(0.5, 0.32)], fill=255, width=w)
+
+
+def g_bag(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.08)
+    d.polygon([p(-0.72, -0.35), p(0.72, -0.35), p(0.62, 0.82), p(-0.62, 0.82)], fill=255)
+    d.arc((p(-0.36, -0.85)[0], p(-0.36, -0.85)[1], p(0.36, -0.1)[0], p(0.36, -0.1)[1]), 180, 360, fill=255, width=w)
+    for u in (-0.3, 0.3):
+        c = p(u, -0.12); r = s * 0.05
+        d.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=0)
+
+
+def g_mail(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.08)
+    a, b = p(-0.88, -0.6), p(0.88, 0.6)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.1), outline=255, width=w)
+    d.line([p(-0.8, -0.5), p(0, 0.1), p(0.8, -0.5)], fill=255, width=w, joint="curve")
+
+
+def g_calendar(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.08)
+    a, b = p(-0.8, -0.65), p(0.8, 0.82)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.12), outline=255, width=w)
+    a, b = p(-0.8, -0.65), p(0.8, -0.3)
+    d.rectangle((a[0], a[1], b[0], b[1]), fill=255)
+    for u in (-0.4, 0.4):
+        d.line([p(u, -0.85), p(u, -0.55)], fill=255, width=w)
+    for i in range(3):
+        for j in range(2):
+            c = p(-0.45 + i * 0.45, 0.05 + j * 0.42); r = s * 0.06
+            d.rectangle((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=255)
+
+
+def g_chart(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.1)
+    d.line([p(-0.85, 0.5), p(-0.4, -0.05), p(0.05, 0.25), p(0.8, -0.6)], fill=255, width=w, joint="curve")
+    d.line([p(-0.85, 0.82), p(0.85, 0.82)], fill=255, width=_w(s, 0.07))
+
+
+def g_mic(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.08)
+    a, b = p(-0.28, -0.85), p(0.28, 0.25)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.14), fill=255)
+    d.arc((p(-0.55, -0.35)[0], p(-0.55, -0.35)[1], p(0.55, 0.55)[0], p(0.55, 0.55)[1]), 0, 180, fill=255, width=w)
+    d.line([p(0, 0.55), p(0, 0.85)], fill=255, width=w)
+
+
+def g_chat(d, cx, cy, s):
+    p = _P(cx, cy, s); w = _w(s, 0.09)
+    a, b = p(-0.85, -0.7), p(0.85, 0.45)
+    d.rounded_rectangle((a[0], a[1], b[0], b[1]), int(s * 0.32), outline=255, width=w)
+    d.polygon([p(-0.45, 0.35), p(-0.1, 0.4), p(-0.55, 0.85)], fill=255)
+    for u in (-0.4, 0, 0.4):
+        c = p(u, -0.12); r = s * 0.07
+        d.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=255)
+
+
 GLYPHS = {
     "doc": g_doc, "down": g_down, "pic": g_pic, "music": g_music, "play": g_play, "film": g_film,
     "layout": g_layout, "monitor": g_monitor, "game": g_game, "apps": g_apps, "code": g_code,
     "check": g_check, "star": g_star, "bin": g_bin, "binfull": lambda d, x, y, s: g_bin(d, x, y, s, True),
     "globe": g_globe, "user": g_user, "sliders": g_sliders, "drive": g_drive, "win": g_win,
     "zip": g_zip, "text": g_text, "pdf": g_pdf, "gear": g_gear,
+    "calc": g_calc, "note": g_note, "brush": g_brush, "scissors": g_scissors, "camera": g_camera, "clock": g_clock,
+    "terminal": g_terminal, "bag": g_bag, "mail": g_mail, "calendar": g_calendar, "chart": g_chart, "mic": g_mic, "chat": g_chat,
 }
 
 
@@ -705,6 +827,37 @@ def wallpaper(out, theme="aurora", w=2560, h=1440):
     _replace_into(out, lambda p: img.save(p, "JPEG", quality=92))
 
 
+def _hex(h, default=(255, 255, 255)):
+    h = (h or "").lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) if len(h) == 6 else default
+
+
+def _gen2_one(job):
+    out, name, kind, glyph, style, opacity, ghex, bhex, png = job
+    import glass_styles as gst
+    img = gst.render_system(kind, glyph, style, int(opacity), _hex(ghex), _hex(bhex, (110, 115, 255)))
+    save_ico(img, os.path.join(out, name + ".ico"))
+    if png:
+        small = img.resize((128, 128), Image.LANCZOS)
+        _replace_into(os.path.join(out, name + ".png"), lambda p: small.save(p, format="PNG"))
+    return name
+
+
+def gen2(out, style="bubble", opacity=100, ghex="FFFFFF", bhex="6E73FF", png=False, workers=None):
+    """Folder / system / file-type icons in the same styles as the app icons."""
+    os.makedirs(out, exist_ok=True)
+    jobs = [(out, n, "folder", g, style, opacity, ghex, bhex, png) for n, g in FOLDERS.items()]
+    jobs += [(out, n, "tile", g, style, opacity, ghex, bhex, png) for n, g in TILES.items()]
+    if workers == 1:
+        for j in jobs:
+            _gen2_one(j)
+        return
+    from multiprocessing import Pool
+    with Pool(workers or max(2, (os.cpu_count() or 4) - 1)) as p:
+        for n in p.imap_unordered(_gen2_one, jobs):
+            print("ok", n, flush=True)
+
+
 def _app_one(job):
     """job: src | out | style | theme | material | opacity | colour | app name | exe"""
     job = list(job) + [""] * (9 - len(job))
@@ -768,6 +921,9 @@ def main(argv):
     if cmd == "gen":
         # gen <outdir> [theme] [--png]
         gen(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else "aurora", "--png" in sys.argv)
+    elif cmd == "gen2":
+        # gen2 <outdir> <style> <opacity> <glyphHex> <folderHex> [--png]
+        gen2(sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6], "--png" in sys.argv)
     elif cmd == "apps":
         # apps <listfile>  (lines: src.png|out.ico)
         pairs = [tuple(l.rstrip("\n").split("|")) for l in open(sys.argv[2], encoding="utf-8-sig") if "|" in l]

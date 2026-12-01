@@ -38,6 +38,21 @@ ALIASES = {
 }
 
 
+# apps that come with Windows: our own symbols (drawn by glass_icons), "gl:<glyph>"
+WINDOWS_APPS = {
+    "chatgpt": "chat", "openai": "chat", "copilot": "chat", "microsoft copilot": "chat", "notepad": "note", "calculator": "calc", "settings": "gear", "paint": "brush", "paint 3d": "brush", "snipping tool": "scissors",
+    "photos": "pic", "camera": "camera", "clock": "clock", "alarms & clock": "clock", "terminal": "terminal", "windows terminal": "terminal",
+    "command prompt": "terminal", "windows powershell": "terminal", "powershell": "terminal", "microsoft store": "bag", "store": "bag",
+    "mail": "mail", "outlook (new)": "mail", "calendar": "calendar", "task manager": "chart", "control panel": "sliders",
+    "sound recorder": "mic", "voice recorder": "mic", "media player": "play", "windows media player": "play", "file explorer": "folder2", "windows explorer": "folder2", "windows sandbox client": "monitor",
+    "microsoft edge": "globe", "edge": "globe", "this pc": "monitor", "recycle bin": "bin", "word": "doc", "excel": "chart",
+    "powerpoint": "play", "onenote": "note", "microsoft teams": "user", "teams": "user", "visual studio code": "code", "vs code": "code",
+    "remote desktop connection": "monitor", "character map": "text", "disk cleanup": "bin", "registry editor": "apps", "services": "gear",
+    "event viewer": "doc", "system information": "monitor", "resource monitor": "chart", "performance monitor": "chart", "task scheduler": "clock",
+    "computer management": "gear", "windows defender firewall with advanced security": "user", "speech recognition": "mic",
+}
+
+
 def _norm(s):
     return re.sub(r"[^a-z0-9+]", "", (s or "").lower().replace("+", "plus").replace(".", "dot").replace("&", "and"))
 
@@ -70,6 +85,8 @@ def find(name, exe=""):
     cands = []
     n = (name or "").strip().lower()
     n = re.sub(r"\s*(\(.*?\)|x64|x86|64-bit|32-bit|\d{4}|\d+(\.\d+)+)\s*", " ", n).strip()
+    if n in WINDOWS_APPS:
+        return "gl:" + WINDOWS_APPS[n]
     if n in ALIASES:
         cands.append(ALIASES[n])
     cands += [_norm(n), _norm(n.split(" ")[0]) if " " in n else None]
@@ -206,6 +223,15 @@ def _subpaths(d):
 
 
 def mask(slug, size=512, pad=0.0):
+    if slug.startswith("gl:"):
+        import glass_icons as gi
+        name = slug[3:]
+        if name == "folder2":
+            m = Image.new("L", (1024, 1024)); d = ImageDraw.Draw(m)
+            d.rounded_rectangle((272, 340, 500, 420), 30, fill=255); d.rounded_rectangle((272, 385, 752, 690), 40, fill=255)
+        else:
+            m = gi.glyph_mask(name, 512, 512, int(1024 * (1 - 2 * pad)))
+        return m.resize((size, size), Image.LANCZOS)
     if slug.startswith("png:"):
         m = Image.open(os.path.join(GLYPHS, slug[4:] + ".png")).convert("L")
         bb = m.getbbox() or (0, 0, m.width, m.height)

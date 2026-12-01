@@ -1,5 +1,5 @@
 /* Glassify Dock: every design is a class on <body>. --a is the glass opacity (0..1) from the slider. */
-:root { --a: .35; --size: 48px; --accent: #6E73FF; --accent2: #6EDCFF; --gap: 10px; --pad: 10px; --r: 22px; }
+:root { --a: .35; --size: 48px; --accent: #6E73FF; --accent2: #6EDCFF; --gap: 10px; --pad: 10px; --r: 22px; --bend: 14px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #fff; user-select: none; }
 .stage { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; perspective: 900px; }
@@ -100,3 +100,153 @@ body.prism .dock { border: 2px solid transparent; background: linear-gradient(rg
 /* 16 Ice: cold blue crystal with frost sparkle */
 body.ice .dock { background: linear-gradient(rgba(200,235,255, calc(var(--a) + .1)), rgba(120,180,255, var(--a))); border-color: rgba(220,245,255,.9);
   box-shadow: inset 0 0 18px rgba(255,255,255,.55), 0 0 22px rgba(130,200,255,.45); }
+
+/* ===== press glow (Liquid Glass "illumination"): every design lights up where you click ===== */
+.item::selection { background: none; }
+.item.pressed::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,0) 65%); animation: press .5s ease-out forwards; }
+@keyframes press { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.4); } }
+
+/* 17 LED: a bright little LED glows under every app, colour of your accent */
+body.led .dock { background: rgba(12,14,26, var(--a)); }
+body.led .item .ind { opacity: 1; width: 7px; height: 7px; margin-left: -3.5px; bottom: -9px; background: #333a; box-shadow: none; }
+body.led .item.open .ind { background: var(--accent2); box-shadow: 0 0 6px 2px var(--accent2), 0 0 18px 6px color-mix(in srgb, var(--accent2) 60%, transparent); }
+body.led .item.active .ind { background: #fff; width: 7px; margin-left: -3.5px; border-radius: 50%; box-shadow: 0 0 8px 3px #fff, 0 0 22px 8px var(--accent2); }
+/* 18 Stage lights: soft beams always shine down on every icon */
+body.stage .dock { background: rgba(10,10,20, var(--a)); overflow: visible; }
+body.stage .item::before { content: ""; position: absolute; left: 50%; bottom: 40%; width: 150%; height: 240%; transform: translateX(-50%); pointer-events: none;
+  background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, rgba(255,240,200,.22) 15deg, transparent 30deg); }
+body.stage .item.open::before { background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, color-mix(in srgb, var(--accent2) 45%, transparent) 15deg, transparent 30deg); }
+/* 19 Lanterns: a warm lantern glow behind each icon */
+body.lantern .dock { background: rgba(30,18,8, var(--a)); border-color: rgba(255,200,120,.45); }
+body.lantern .item::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; pointer-events: none; animation: flicker 3s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255,190,90,.55), rgba(255,140,40,.15) 45%, transparent 70%); }
+body.lantern .item:nth-child(3n)::before { animation-delay: -1s; } body.lantern .item:nth-child(2n)::before { animation-delay: -2s; }
+@keyframes flicker { 0%,100% { opacity: .85; } 40% { opacity: 1; } 60% { opacity: .7; } }
+/* 20 RGB strip: a gaming LED strip runs along the bottom edge */
+body.rgb .dock { background: rgba(10,10,18, var(--a)); }
+body.rgb .dock::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -2px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, #ff004c, #ffae00, #3cff00, #00e1ff, #7a00ff, #ff004c); background-size: 200% 100%; animation: rgb 3s linear infinite;
+  box-shadow: 0 0 12px 2px rgba(255,255,255,.35), 0 0 24px 6px rgba(120,80,255,.45); }
+@keyframes rgb { to { background-position: 200% 0; } }
+/* 21 Cyber: magenta and cyan neon edges with a scanline */
+body.cyber .dock { background: rgba(8,4,20, var(--a)); border: 1px solid #ff2bd6; box-shadow: 0 0 10px #ff2bd6, inset 0 0 10px #ff2bd655, 3px 3px 0 #00f0ff, 0 0 30px #00f0ff55; }
+body.cyber .dock::before { background: repeating-linear-gradient(transparent 0 3px, rgba(0,240,255,.08) 3px 4px); inset: 0; border-radius: inherit; animation: scan 6s linear infinite; }
+@keyframes scan { to { background-position: 0 40px; } }
+/* 22 Liquid: Apple-style thick lens glass that glows when touched */
+body.liquid .dock { background: rgba(255,255,255, calc(var(--a) * .35)); border: 1.5px solid rgba(255,255,255,.65);
+  box-shadow: inset 2px 2px 1px rgba(255,255,255,.65), inset -2px -2px 2px rgba(255,255,255,.25), inset 0 0 22px rgba(255,255,255,.2), 0 12px 32px rgba(0,0,0,.28); border-radius: 28px; }
+body.liquid .dock::before { inset: 4px 10% auto 10%; height: 40%; border-radius: 24px; background: linear-gradient(rgba(255,255,255,.45), transparent); }
+body.liquid .item:hover { filter: drop-shadow(0 0 10px rgba(255,255,255,.65)); }
+/* 23 Pebbles: every app on its own glass pebble */
+body.pebbles .dock { background: transparent; border: 0; box-shadow: none; }
+body.pebbles .dock::before { display: none; }
+body.pebbles .item { padding: 7px; width: calc(var(--size) + 14px); height: calc(var(--size) + 14px); border-radius: 30%;
+  background: linear-gradient(150deg, rgba(255,255,255, calc(var(--a) + .25)), rgba(255,255,255, calc(var(--a) * .4)));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.8), inset 0 -2px 4px rgba(0,0,0,.12), 0 6px 14px rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.5); }
+/* 24 Capsules: tall glass capsules with a light at the foot */
+body.capsule .dock { background: transparent; border: 0; box-shadow: none; }
+body.capsule .dock::before { display: none; }
+body.capsule .item { width: calc(var(--size) + 8px); height: calc(var(--size) * 1.7); padding: 4px 4px 22px; border-radius: 999px;
+  background: linear-gradient(rgba(255,255,255, calc(var(--a) * .5)), rgba(255,255,255, calc(var(--a) + .15))); border: 1px solid rgba(255,255,255,.55); }
+body.capsule .item::after { content: ""; position: absolute; bottom: 7px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff6; }
+body.capsule .item.open::after { background: var(--accent2); box-shadow: 0 0 10px 3px var(--accent2); }
+/* 25 Sunset: warm golden glass */
+body.sunset .dock { background: linear-gradient(120deg, rgba(255,120,80, var(--a)), rgba(255,200,90, var(--a)), rgba(255,90,150, var(--a))); border-color: rgba(255,230,180,.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 30px rgba(255,150,80,.4), 0 10px 30px rgba(0,0,0,.3); }
+/* 26 Galaxy: stars twinkle inside the glass */
+body.galaxy .dock { background: radial-gradient(1px 1px at 10% 30%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 25%, #fff, transparent),
+  radial-gradient(1px 1px at 75% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 35%, #fff, transparent), linear-gradient(120deg, rgba(30,20,80, calc(var(--a) + .3)), rgba(70,20,110, calc(var(--a) + .3)));
+  animation: twinkle 4s ease-in-out infinite; }
+@keyframes twinkle { 50% { filter: brightness(1.25) saturate(1.2); } }
+/* 27 Underglow: each open app throws coloured light onto the glass below it */
+body.underglow .dock { background: rgba(255,255,255, calc(var(--a) * .4)); }
+body.underglow .item.open::before { content: ""; position: absolute; left: -20%; right: -20%; bottom: -16px; height: 26px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent2) 85%, transparent), transparent 70%); filter: blur(4px); }
+/* 28 Rings: thin glowing rings around every app */
+body.rings .item { border-radius: 50%; padding: 6px; width: calc(var(--size) + 12px); height: calc(var(--size) + 12px); border: 1.5px solid rgba(255,255,255,.45); }
+body.rings .item.open { border-color: var(--accent2); box-shadow: 0 0 10px var(--accent2), inset 0 0 8px color-mix(in srgb, var(--accent2) 50%, transparent); }
+/* 29 Smoke: dark smoked glass with a bright rim */
+body.smoke .dock { background: rgba(10,10,14, calc(var(--a) + .25)); border: 1px solid rgba(255,255,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 30px rgba(0,0,0,.5); }
+/* 30 Pulse: open apps breathe with light */
+body.pulse .item.open img { animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 50% { filter: drop-shadow(0 0 12px var(--accent2)) brightness(1.15); } }
+/* 31 Mirror: a glossy black floor reflects the icons */
+body.mirror .dock { background: linear-gradient(rgba(255,255,255, calc(var(--a) * .3)) 60%, rgba(0,0,0, calc(var(--a) + .3)) 60%); }
+body.mirror .item img { -webkit-box-reflect: below 6px linear-gradient(transparent 50%, rgba(255,255,255,.4)); }
+/* 32 Aqua: bubbly glossy water glass */
+body.aqua .dock { background: linear-gradient(rgba(140,220,255, calc(var(--a) + .15)), rgba(30,120,220, calc(var(--a) + .15))); border-color: rgba(220,245,255,.85);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.8), inset 0 -8px 16px rgba(0,60,140,.35), 0 10px 26px rgba(0,60,140,.4); }
+body.aqua .dock::before { background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.05)); inset: 2px 8px 55% 8px; }
+/* ===================== 33-44: shapes ===================== */
+/* 33 Clear: almost invisible glass, only a thin bright rim and a soft shine (the most see-through) */
+body.clear .dock { background: rgba(255,255,255, calc(var(--a) * .18)); border: 1px solid rgba(255,255,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.2), 0 6px 18px rgba(0,0,0,.18); }
+body.clear .dock::before { background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0)); }
+/* 34 Arc: the bar bends like a rainbow, the middle icons sit highest (offsets set by dock.js) */
+body.arc .dock, body.smile .dock { padding-top: calc(var(--pad) + var(--bend)); border-radius: 50% 50% var(--r) var(--r) / calc(var(--bend) * 2.2) calc(var(--bend) * 2.2) var(--r) var(--r);
+  background: linear-gradient(rgba(255,255,255, calc(var(--a) * .7)), rgba(255,255,255, calc(var(--a) * .25))); }
+body.arc .dock::before, body.smile .dock::before { border-radius: inherit; inset: 1px 1px 55% 1px; }
+/* 35 Smile: the bar curves down in the middle, like a smile */
+body.smile .dock { padding-top: var(--pad); padding-bottom: calc(var(--pad) + 2px); border-radius: var(--r) var(--r) 50% 50% / var(--r) var(--r) calc(var(--bend) * 2.2) calc(var(--bend) * 2.2); }
+/* 36 Drawer: a small glass handle; the apps slide out when the mouse comes */
+body.drawer .item:not(.start) { width: 0; opacity: 0; margin: 0 calc(var(--gap) / -2); transition: width .4s cubic-bezier(.2,.9,.3,1), opacity .3s, margin .4s; }
+body.drawer .dock:hover .item:not(.start), body.drawer.open .item:not(.start) { width: var(--size); opacity: 1; margin: 0; }
+body.drawer .dock { border-radius: 999px; background: rgba(255,255,255, calc(var(--a) * .6)); }
+body.drawer .sep { display: none; }
+body.drawer:not(.open) .dock:not(:hover) .clock { display: none; }
+body.drawer .start { order: 2; }
+body.drawer .dock::after { content: "‹ ›"; position: absolute; right: -2px; top: 50%; transform: translate(100%, -50%); opacity: .7; font-size: 14px; letter-spacing: 2px; }
+body.drawer .dock:hover::after { opacity: 0; }
+/* 37 Tilt 3D: a thick glass slab tilted back in 3D, icons stand up on it */
+body.tilt3d .dock { background: transparent; border: 0; box-shadow: none; padding-bottom: 22px; }
+body.tilt3d .dock::before { content: ""; position: absolute; inset: 30% -10px 0 -10px; transform: perspective(420px) rotateX(58deg); transform-origin: 50% 100%; border-radius: 14px;
+  background: linear-gradient(rgba(255,255,255, calc(var(--a) + .15)), rgba(255,255,255, calc(var(--a) * .4))); border: 1px solid rgba(255,255,255,.7);
+  box-shadow: 0 6px 0 rgba(255,255,255,.35), 0 7px 0 rgba(0,0,0,.25), 0 22px 30px rgba(0,0,0,.45), inset 0 0 22px rgba(255,255,255,.25); }
+body.tilt3d .items, body.tilt3d .clock { position: relative; z-index: 1; }
+body.tilt3d .item img { -webkit-box-reflect: below 1px linear-gradient(transparent 65%, rgba(255,255,255,.28)); }
+/* 38 Cubes: every app sits in a small 3D glass cube */
+body.cube .dock { background: transparent; border: 0; box-shadow: none; gap: 16px; }
+body.cube .dock::before { display: none; }
+body.cube .items { gap: 16px; }
+body.cube .item { padding: 7px; width: calc(var(--size) + 14px); height: calc(var(--size) + 14px); border-radius: 8px; transform-style: preserve-3d;
+  background: linear-gradient(160deg, rgba(255,255,255, calc(var(--a) + .2)), rgba(255,255,255, calc(var(--a) * .3))); border: 1px solid rgba(255,255,255,.7);
+  box-shadow: 6px -6px 0 -1px rgba(255,255,255, calc(var(--a) * .7)), 6px -6px 0 0 rgba(255,255,255,.45), 0 10px 16px rgba(0,0,0,.35); }
+/* 39 Coverflow: icons turn towards the middle like albums on a shelf (angles set by dock.js) */
+body.coverflow .stage { perspective: 600px; }
+body.coverflow .dock { background: linear-gradient(transparent, rgba(255,255,255, calc(var(--a) * .5))); border: 0; border-top: 1px solid rgba(255,255,255,.35); border-radius: 6px; }
+body.coverflow .item { transform: perspective(260px) rotateY(var(--ry, 0deg)); transition: transform .3s; }
+body.coverflow .item:hover { transform: perspective(260px) rotateY(0deg) translateY(-8px) scale(1.3); }
+body.coverflow .item img { -webkit-box-reflect: below 2px linear-gradient(transparent 60%, rgba(255,255,255,.3)); }
+/* 40 Minimal: a slim line of small icons, nothing else */
+body.minimal { --size: 30px; --gap: 8px; --pad: 5px; }
+body.minimal .dock { background: rgba(255,255,255, calc(var(--a) * .35)); border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+body.minimal .dock::before, body.minimal .sep { display: none; }
+body.minimal .clock b { font-size: 12px; } body.minimal .clock small { display: none; }
+body.minimal .item:hover { transform: translateY(-3px) scale(1.15); margin: 0 2px; }
+body.minimal .item .ind { bottom: -5px; width: 3px; height: 3px; }
+/* 41 Island: a dark glass pill, like a phone's dynamic island */
+body.island .dock { background: rgba(0,0,0, calc(var(--a) + .35)); border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.5); padding-left: 14px; padding-right: 18px; }
+body.island .dock::before { display: none; }
+body.island .item.active .ind { background: #fff; box-shadow: 0 0 8px #fff; }
+/* 42 Tube: a round glass tube lying on its side, shiny on top and bottom */
+body.tube .dock { border-radius: 999px; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255, calc(var(--a) * .25)) 30%, rgba(255,255,255, calc(var(--a) * .15)) 60%, rgba(255,255,255,.35));
+  border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 -3px 6px rgba(255,255,255,.3), inset 0 3px 2px rgba(255,255,255,.6), 0 12px 26px rgba(0,0,0,.3); }
+body.tube .dock::before { inset: 3px 24px auto 24px; height: 28%; border-radius: 99px; background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,0)); }
+/* 43 Split: three floating glass groups: start, apps, clock */
+body.split .dock { background: transparent; border: 0; box-shadow: none; gap: 22px; }
+body.split .dock::before, body.split .sep { display: none; }
+body.split .items { gap: var(--gap); padding: 8px 14px; border-radius: 20px; background: rgba(255,255,255, calc(var(--a) * .5)); border: 1px solid rgba(255,255,255,.5); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+body.split .clock { padding: 8px 14px; border-radius: 20px; height: auto; align-self: stretch; background: rgba(255,255,255, calc(var(--a) * .5)); border: 1px solid rgba(255,255,255,.5); }
+body.split .start { margin-right: 18px; padding: 8px; width: calc(var(--size) + 16px); height: calc(var(--size) + 16px); border-radius: 50%; background: rgba(255,255,255, calc(var(--a) * .5)); border: 1px solid rgba(255,255,255,.5); }
+/* 44 Hologram: the glass shimmers with a moving light sweep */
+body.holo .dock { background: rgba(255,255,255, calc(var(--a) * .3)); overflow: hidden; }
+body.holo .dock::before { inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(160,220,255,.35) 52%, transparent 65%);
+  background-size: 250% 100%; animation: sweep 4.5s ease-in-out infinite; }
+@keyframes sweep { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+
+/* compact: the whole dock smaller and tighter (setting "Compact") */
+body.compact { --gap: 6px; --pad: 6px; }
+body.compact .clock small { display: none; }
+body.compact .stage { padding-bottom: 4px; }

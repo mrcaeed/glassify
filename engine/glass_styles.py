@@ -216,6 +216,86 @@ def bubble(src, color=(255, 255, 255), shape="circle", glyph=None):
     return out
 
 
+# ------------------------------------------------------------------ folders & system icons in the same styles
+def _gm(name, cx, cy, s):
+    """A glyph from the icon set (drawn at 1024) as an N x N mask."""
+    import glass_icons as gi
+    return gi.glyph_mask(name, cx * 2, cy * 2, s * 2).resize((N, N), Image.LANCZOS)
+
+
+def _folder_shape():
+    m = Image.new("L", (N, N))
+    d = ImageDraw.Draw(m)
+    d.rounded_rectangle((52, 98, 228, 170), 28, fill=255)        # tab
+    d.rounded_rectangle((52, 130, 460, 420), 34, fill=255)       # body
+    return m
+
+
+def flat_system(kind, glyph, rgb):
+    """A clean flat icon (folder or round tile) in one colour with a white symbol: the base the glass styles start from."""
+    rgb = tuple(rgb)
+    dark = tuple(int(c * 0.72) for c in rgb)
+    light = tuple(min(255, int(c + (255 - c) * 0.25)) for c in rgb)
+    out = Image.new("RGBA", (N, N))
+    if kind == "folder":
+        back = _folder_shape()
+        out = Image.alpha_composite(out, _solid(dark, back))
+        front = Image.new("L", (N, N)); ImageDraw.Draw(front).rounded_rectangle((52, 176, 460, 420), 34, fill=255)
+        grad = Image.linear_gradient("L").resize((N, N))
+        body = Image.composite(Image.new("RGBA", (N, N), rgb + (255,)), Image.new("RGBA", (N, N), light + (255,)), grad)
+        body.putalpha(front)
+        out = Image.alpha_composite(out, body)
+        if glyph and glyph != "OPEN":
+            out = Image.alpha_composite(out, _solid((255, 255, 255), _gm(glyph, 256, 300, 150)))
+    else:
+        disc = Image.new("L", (N, N)); ImageDraw.Draw(disc).rounded_rectangle((60, 60, 452, 452), 110, fill=255)
+        grad = Image.linear_gradient("L").resize((N, N))
+        body = Image.composite(Image.new("RGBA", (N, N), dark + (255,)), Image.new("RGBA", (N, N), light + (255,)), grad)
+        body.putalpha(disc)
+        out = Image.alpha_composite(out, body)
+        out = Image.alpha_composite(out, _solid((255, 255, 255), _gm(glyph, 256, 262, 230)))
+    return out
+
+
+def system_symbol(kind, glyph):
+    """The one-colour symbol for the Bubble style: a folder outline with its sign cut out, or the tile's sign."""
+    if kind == "folder":
+        m = _folder_shape()
+        m = Image.eval(m, lambda v: v)
+        sh = m.resize((int(N * .62), int(N * .62)), Image.LANCZOS)
+        out = Image.new("L", (N, N)); out.paste(sh, ((N - sh.width) // 2, (N - sh.height) // 2 + 6))
+        if glyph and glyph != "OPEN":
+            g = _gm(glyph, 256, 288, 92)
+            out = ImageChops.subtract(out, g)
+        return out
+    return _gm(glyph, 256, 256, 190)
+
+
+def render_system(kind, glyph, style="bubble", opacity=100, color=(255, 255, 255), base_rgb=(110, 115, 255)):
+    import os as _os, tempfile
+    flat = flat_system(kind, glyph, base_rgb)
+    if style == "fade":
+        im = flat
+    elif style == "bubble":
+        tmp = _os.path.join(tempfile.gettempdir(), "glassify-flat-%s.png" % _os.urandom(4).hex())
+        flat.save(tmp)
+        try:
+            im = bubble(tmp, color, glyph=system_symbol(kind, glyph))
+        finally:
+            _os.remove(tmp)
+    else:
+        tmp = _os.path.join(tempfile.gettempdir(), "glassify-flat-%s.png" % _os.urandom(4).hex())
+        flat.save(tmp)
+        try:
+            im = STYLES.get(style, liquid)(tmp)
+        finally:
+            _os.remove(tmp)
+    if opacity < 100:
+        k = max(0, min(100, opacity)) / 100.0
+        im.putalpha(im.getchannel("A").point(lambda v: int(v * k)))
+    return im
+
+
 def fade(src):
     """No glass at all: the original icon, only lighter or stronger (see opacity in render)."""
     return _load(src)

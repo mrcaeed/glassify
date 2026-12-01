@@ -1,4 +1,4 @@
-; Glassify installer (Inno Setup 6)
+﻿; Glassify installer (Inno Setup 6)
 #define AppVer "1.0.0"
 
 [Setup]
@@ -53,6 +53,6 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 var Code: Integer;
 begin
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM Glassify.exe /F', '', SW_HIDE, ewWaitUntilTerminated, Code);
-  Sleep(800);
+  Sleep(2500);   { the app and its taskbar need a moment to let go of their files }
   Result := '';
 end;
