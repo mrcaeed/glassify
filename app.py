@@ -453,7 +453,9 @@ class Api:
                 "flowers": "Category:Featured_pictures_of_flowers", "plants": "Category:Featured_pictures_of_plants",
                 "animals": "Category:Featured_pictures_of_animals", "cities": "Category:Featured_pictures_of_cityscapes",
                 "space": "Category:Featured_pictures_of_astronomy", "sea": "Category:Featured_pictures_of_coasts",
-                "beaches": "Category:Featured_pictures_of_beaches", "waterfalls": "Category:Featured_pictures_of_waterfalls"}
+                "beaches": "Category:Featured_pictures_of_beaches", "waterfalls": "Category:Featured_pictures_of_waterfalls",
+                "rain": "search:rain", "night": "search:night", "snow": "search:snow winter", "sunset": "search:sunset",
+                "forest": "search:forest", "clouds": "search:clouds sky", "underwater": "search:underwater"}
     ANIMATED = ["aurora", "liquid", "bubbles", "ocean", "rain", "starfield", "particles"]
 
     def copy_text(self, text):
@@ -471,6 +473,69 @@ class Api:
             return {"designs": c.get("designs", []), "css": c.get("css", ""), "photoCategories": c.get("photoCategories", {})}
         except Exception:
             return {"designs": [], "css": "", "photoCategories": {}}
+
+    # ---------------------------------------------------------------- online moving backgrounds (free-licence videos)
+    _VID_CATS = {"rain": "rain", "sea": "sea waves ocean", "nature": "nature landscape", "forest": "forest trees", "waterfall": "waterfall",
+                 "snow": "snow falling", "clouds": "clouds timelapse", "night": "night city lights", "space": "space stars", "fire": "fire flames"}
+
+    def bg_videos(self, key, cont=""):
+        """Landscape videos with free licences from Wikimedia Commons, each with a 1080p (or 720p) web version."""
+        import urllib.request, urllib.parse, re
+        if key.startswith("q:"):
+            words = "".join(ch for ch in key[2:] if ch.isalnum() or ch in " -")[:60].strip()
+        else:
+            words = self._VID_CATS.get(key, "")
+        if not words:
+            return {"items": [], "cont": ""}
+        q = {"action": "query", "format": "json", "generator": "search", "gsrsearch": words + " filetype:video", "gsrnamespace": "6",
+             "gsrlimit": "40", "prop": "videoinfo", "viprop": "url|size|derivatives|extmetadata", "viurlwidth": "480",
+             "viextmetadatafilter": "Artist|LicenseShortName"}
+        if cont:
+            q["gsroffset"] = cont
+        req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q),
+                                     headers={"User-Agent": "Glassify/%s (Windows wallpaper app)" % APP_VERSION})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            return {"items": [], "cont": "", "error": str(e)}
+        items = []
+        for p in (data.get("query") or {}).get("pages", {}).values():
+            vi = (p.get("videoinfo") or [{}])[0]
+            w, h = vi.get("width", 0), vi.get("height", 0)
+            if w < 1280 or w < h * 1.3:
+                continue
+            ders = {d.get("transcodekey"): d.get("src") for d in vi.get("derivatives") or []}
+            src = ders.get("1080p.vp9.webm") or ders.get("720p.vp9.webm") or ders.get("720p.webm")
+            if not src or not vi.get("thumburl"):
+                continue
+            md = vi.get("extmetadata") or {}
+            artist = re.sub("<[^>]+>", "", (md.get("Artist") or {}).get("value", ""))[:60]
+            items.append({"thumb": vi["thumburl"], "url": src, "title": p.get("title", "")[5:],
+                          "credit": "%s · %s" % (artist or "Wikimedia Commons", (md.get("LicenseShortName") or {}).get("value", ""))})
+        c = data.get("continue") or {}
+        return {"items": items, "cont": str(c.get("gsroffset") or "")}
+
+    def bg_set_video(self, url):
+        """Download the web version once (usually 10-60 MB), then play it behind the icons."""
+        import urllib.request, hashlib
+        if not url.startswith("https://upload.wikimedia.org/"):
+            return False
+        d = os.path.join(DATA, "backgrounds"); os.makedirs(d, exist_ok=True)
+        out = os.path.join(d, "v-" + hashlib.md5(url.encode()).hexdigest()[:16] + ".webm")
+        if not os.path.exists(out):
+            req = urllib.request.Request(url, headers={"User-Agent": "Glassify/%s (Windows wallpaper app)" % APP_VERSION})
+            tmp = out + ".part"
+            with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
+                while True:
+                    chunk = r.read(1 << 20)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    if f.tell() > 300 * 1024 * 1024:        # never more than 300 MB
+                        raise ValueError("too large")
+            os.replace(tmp, out)
+        return self.bg_set_animated(out)
 
     def bg_photos(self, cat, cont=""):
         """High-quality free photos (Wikimedia Commons featured pictures, free licences): wide ones only."""

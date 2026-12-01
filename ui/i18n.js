@@ -9,6 +9,7 @@ const LOCALES = { en: 'en-GB', fa: 'fa-IR', tr: 'tr-TR', ar: 'ar', az: 'az-Latn-
 
 const I18N = {
 tr: {
+  'bg.videos': 'Çevrimiçi videolar', 'bg.dlvideo': 'Video indiriliyor (birkaç düzine MB) ve ayarlanıyor…', 'bg.c.forest': 'Orman', 'bg.c.snow': 'Kar', 'bg.c.sunset': 'Gün batımı', 'bg.c.clouds': 'Bulutlar', 'bg.c.waterfall': 'Şelale', 'bg.c.fire': 'Ateş',
   'bg.set': 'Arka plan yap', 'bg.setting': 'Ayarlanıyor…', 'bg.downloading': '4K fotoğraf indiriliyor ve ayarlanıyor…', 'bg.done': 'Tamam! Arka planın ayarlandı.', 'bg.failed': 'Olmadı. İnterneti kontrol edip tekrar dene.',
   'tb.settings': 'Görev çubuğu ayarları',
   'tb.blur': 'Buzlu görünüm (süt camı)', 'tb.round': 'Yuvarlak simgeler (Baloncuk dışındaki stiller için; Baloncuk zaten yuvarlak)',
@@ -47,6 +48,7 @@ tr: {
   'st.uac': 'Windows izin isteyecek: Evet\'i seç.',
 },
 ar: {
+  'bg.videos': 'فيديوهات عبر الإنترنت', 'bg.dlvideo': 'جارٍ تنزيل الفيديو (عشرات الميغابايت) وتعيينه…', 'bg.c.forest': 'غابة', 'bg.c.snow': 'ثلج', 'bg.c.sunset': 'غروب', 'bg.c.clouds': 'غيوم', 'bg.c.waterfall': 'شلال', 'bg.c.fire': 'نار',
   'bg.set': 'تعيين كخلفية', 'bg.setting': 'جارٍ التعيين…', 'bg.downloading': 'جارٍ تنزيل صورة 4K وتعيينها…', 'bg.done': 'تم! تغيّرت خلفيتك.', 'bg.failed': 'لم ينجح. تحقق من الإنترنت وحاول مجددًا.',
   'tb.settings': 'إعدادات شريط المهام',
   'tb.blur': 'مظهر مصنفر (زجاج حليبي)', 'tb.round': 'أيقونات دائرية (لغير نمط الفقاعة؛ فالفقاعة دائرية أصلًا)',
@@ -85,6 +87,7 @@ ar: {
   'st.uac': 'سيطلب ويندوز الإذن: اختر نعم.',
 },
 az: {
+  'bg.videos': 'Onlayn videolar', 'bg.dlvideo': 'Video yüklənir (bir neçə on MB) və qoyulur…', 'bg.c.forest': 'Meşə', 'bg.c.snow': 'Qar', 'bg.c.sunset': 'Gün batımı', 'bg.c.clouds': 'Buludlar', 'bg.c.waterfall': 'Şəlalə', 'bg.c.fire': 'Od',
   'bg.set': 'Fon kimi qoy', 'bg.setting': 'Qoyulur…', 'bg.downloading': '4K foto yüklənir və qoyulur…', 'bg.done': 'Hazırdır! Fonun dəyişdi.', 'bg.failed': 'Alınmadı. İnterneti yoxla və yenidən cəhd et.',
   'tb.settings': 'Tapşırıq paneli ayarları',
   'tb.blur': 'Tutqun görünüş (süd şüşəsi)', 'tb.round': 'Dairəvi ikonlar (Qabarcıqdan başqa üslublar üçün; Qabarcıq onsuz da dairəvidir)',
@@ -123,6 +126,7 @@ az: {
   'st.uac': 'Windows icazə istəyəcək: Bəli seç.',
 },
 es: {
+  'bg.videos': 'Vídeos en línea', 'bg.dlvideo': 'Descargando el vídeo (unas decenas de MB) y aplicándolo…', 'bg.c.forest': 'Bosque', 'bg.c.snow': 'Nieve', 'bg.c.sunset': 'Atardecer', 'bg.c.clouds': 'Nubes', 'bg.c.waterfall': 'Cascada', 'bg.c.fire': 'Fuego',
   'bg.set': 'Poner como fondo', 'bg.setting': 'Aplicando…', 'bg.downloading': 'Descargando la foto 4K y aplicándola…', 'bg.done': '¡Listo! Tu fondo ha cambiado.', 'bg.failed': 'No funcionó. Revisa internet e inténtalo de nuevo.',
   'tb.settings': 'Ajustes de la barra',
   'tb.blur': 'Aspecto esmerilado (cristal lechoso)', 'tb.round': 'Iconos redondos (para estilos que no sean Burbuja; Burbuja ya es redonda)',
@@ -161,6 +165,7 @@ es: {
   'st.uac': 'Windows pedirá permiso: elige Sí.',
 },
 it: {
+  'bg.videos': 'Video online', 'bg.dlvideo': 'Scarico il video (qualche decina di MB) e lo imposto…', 'bg.c.forest': 'Foresta', 'bg.c.snow': 'Neve', 'bg.c.sunset': 'Tramonto', 'bg.c.clouds': 'Nuvole', 'bg.c.waterfall': 'Cascata', 'bg.c.fire': 'Fuoco',
   'bg.set': 'Imposta come sfondo', 'bg.setting': 'Impostazione…', 'bg.downloading': 'Scarico la foto 4K e la imposto…', 'bg.done': 'Fatto! Lo sfondo è cambiato.', 'bg.failed': 'Non è riuscito. Controlla internet e riprova.',
   'tb.settings': 'Impostazioni barra',
   'tb.blur': 'Effetto satinato (vetro latteo)', 'tb.round': 'Icone rotonde (per stili diversi da Bolla, che è già rotonda)',
@@ -199,6 +204,7 @@ it: {
   'st.uac': 'Windows chiederà il permesso: scegli Sì.',
 },
 pt: {
+  'bg.videos': 'Vídeos online', 'bg.dlvideo': 'Baixando o vídeo (algumas dezenas de MB) e definindo…', 'bg.c.forest': 'Floresta', 'bg.c.snow': 'Neve', 'bg.c.sunset': 'Pôr do sol', 'bg.c.clouds': 'Nuvens', 'bg.c.waterfall': 'Cachoeira', 'bg.c.fire': 'Fogo',
   'bg.set': 'Definir como fundo', 'bg.setting': 'Definindo…', 'bg.downloading': 'Baixando a foto 4K e definindo…', 'bg.done': 'Pronto! Seu fundo mudou.', 'bg.failed': 'Não deu certo. Verifique a internet e tente de novo.',
   'tb.settings': 'Configurações da barra',
   'tb.blur': 'Visual fosco (vidro leitoso)', 'tb.round': 'Ícones redondos (para estilos que não sejam Bolha; Bolha já é redonda)',
@@ -237,6 +243,7 @@ pt: {
   'st.uac': 'O Windows vai pedir permissão: escolha Sim.',
 },
 de: {
+  'bg.videos': 'Online-Videos', 'bg.dlvideo': 'Video wird geladen (einige Dutzend MB) und festgelegt…', 'bg.c.forest': 'Wald', 'bg.c.snow': 'Schnee', 'bg.c.sunset': 'Sonnenuntergang', 'bg.c.clouds': 'Wolken', 'bg.c.waterfall': 'Wasserfall', 'bg.c.fire': 'Feuer',
   'bg.set': 'Als Hintergrund festlegen', 'bg.setting': 'Wird festgelegt…', 'bg.downloading': '4K-Foto wird geladen und festgelegt…', 'bg.done': 'Fertig! Dein Hintergrund ist gesetzt.', 'bg.failed': 'Hat nicht geklappt. Prüfe das Internet und versuche es erneut.',
   'tb.settings': 'Taskleisten-Einstellungen',
   'tb.blur': 'Milchglas-Look', 'tb.round': 'Runde Symbole (für andere Stile als Blase; Blase ist schon rund)',
@@ -275,6 +282,7 @@ de: {
   'st.uac': 'Windows fragt nach Erlaubnis: Wähle Ja.',
 },
 fr: {
+  'bg.videos': 'Vidéos en ligne', 'bg.dlvideo': 'Téléchargement de la vidéo (quelques dizaines de Mo) et application…', 'bg.c.forest': 'Forêt', 'bg.c.snow': 'Neige', 'bg.c.sunset': 'Coucher de soleil', 'bg.c.clouds': 'Nuages', 'bg.c.waterfall': 'Cascade', 'bg.c.fire': 'Feu',
   'bg.set': 'Définir comme fond', 'bg.setting': 'Application…', 'bg.downloading': 'Téléchargement de la photo 4K et application…', 'bg.done': 'C\'est fait ! Votre fond a changé.', 'bg.failed': 'Échec. Vérifiez internet et réessayez.',
   'tb.settings': 'Réglages de la barre',
   'tb.blur': 'Effet dépoli (verre laiteux)', 'tb.round': 'Icônes rondes (pour les styles autres que Bulle, déjà ronde)',

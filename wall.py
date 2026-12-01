@@ -76,10 +76,34 @@ def saver_on():
     return bool(k32.GetSystemPowerStatus(ctypes.byref(s)) and s.saver)
 
 
+MEDIA = os.path.join(DATA, "backgrounds")
+PLAYER = """<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}
+video,img{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover}</style></head><body><script>
+const f = __FILE__, vid = /\\.(mp4|webm|mkv|mov)$/i.test(f);
+const el = document.createElement(vid ? 'video' : 'img');
+if (vid) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; }
+el.src = encodeURIComponent(f); document.body.appendChild(el);
+window.pause = p => { if (vid) p ? el.pause() : el.play(); };
+</script></body></html>"""
+
+
 def page_for(arg):
-    """Our own scenes live in ui/wall/<name>.html; a user's own video/image file gets a small player page."""
+    """Our own scenes live in ui/wall/<name>.html. A video or picture (the user's own, or one downloaded from the
+    Backgrounds page) is played by a small page that sits next to it in %LOCALAPPDATA%\\Glassify\\backgrounds,
+    so the built-in web server can serve both."""
     if arg.lower().endswith((".mp4", ".webm", ".mkv", ".mov", ".gif", ".jpg", ".jpeg", ".png", ".webp")) and os.path.isfile(arg):
-        return os.path.join(RES, "ui", "wall", "player.html"), arg
+        os.makedirs(MEDIA, exist_ok=True)
+        src = os.path.abspath(arg)
+        if os.path.dirname(src).lower() != os.path.abspath(MEDIA).lower():
+            import shutil
+            dst = os.path.join(MEDIA, os.path.basename(src))
+            if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(src):
+                shutil.copyfile(src, dst)
+            src = dst
+        page = os.path.join(MEDIA, "player.html")
+        with open(page, "w", encoding="utf-8") as fh:
+            fh.write(PLAYER.replace("__FILE__", json.dumps(os.path.basename(src))))
+        return page, ""
     name = "".join(c for c in arg if c.isalnum() or c in "-_") or "aurora"
     return os.path.join(RES, "ui", "wall", name + ".html"), ""
 

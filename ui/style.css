@@ -337,3 +337,6 @@ select.langsel.big { padding: 8px 30px 8px 12px; border-radius: 10px; border: 1p
 .bggrid button.busy::after { content: ""; position: absolute; inset: 0; background: rgba(10,12,25,.55) ; }
 .bggrid button.busy::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 40%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
   border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin .8s linear infinite; }
+.bgtabs { grid-template-columns: repeat(3, 1fr); }
+.bggrid button.vid .frame::after { content: "\25B6"; position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; color: #fff; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.5); }
