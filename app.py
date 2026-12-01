@@ -394,7 +394,7 @@ class Api:
                 pass
             self._js("onFinished(%s, %s)" % (json.dumps(action), json.dumps(ok)))
             if ok:
-                self.notify("Glassy Naviru", L("restored" if action == "restore" else "done"))
+                self.notify("Glassy", L("restored" if action == "restore" else "done"))
 
     _seen = 0
 
@@ -911,7 +911,7 @@ class Api:
         return bool(on)
 
     def _on_update_ready(self, info):
-        self.notify("Glassy Naviru " + info["version"], L("ready"))
+        self.notify("Glassy " + info["version"], L("ready"))
         self._js("window.onUpdateReady && onUpdateReady(%s, %s)" % (json.dumps(info["version"]), json.dumps(info.get("notes") or {})))
         if self._tray:
             self._tray.update_menu()
@@ -964,7 +964,7 @@ def run_elevated(exe, args, on_tick=None):
 
 # texts shown outside the window (tray menu, notifications) in the 10 interface languages
 TXT = {
-    "open": {"en": "Open Glassy Naviru", "fa": "باز کردن Glassy Naviru", "tr": "Glassy Naviru'ı aç", "ar": "فتح Glassy Naviru", "az": "Glassify-ı aç", "es": "Abrir Glassy Naviru", "it": "Apri Glassy Naviru", "pt": "Abrir o Glassy Naviru", "de": "Glassy Naviru öffnen", "fr": "Ouvrir Glassy Naviru"},
+    "open": {"en": "Open Glassy", "fa": "باز کردن Glassy", "tr": "Glassy'ı aç", "ar": "فتح Glassy", "az": "Glassify-ı aç", "es": "Abrir Glassy", "it": "Apri Glassy", "pt": "Abrir o Glassy", "de": "Glassy öffnen", "fr": "Ouvrir Glassy"},
     "pause": {"en": "Pause automatic mode", "fa": "توقف حالت خودکار", "tr": "Otomatik modu duraklat", "ar": "إيقاف الوضع التلقائي مؤقتًا", "az": "Avtomatik rejimi dayandır", "es": "Pausar el modo automático", "it": "Metti in pausa la modalità automatica", "pt": "Pausar o modo automático", "de": "Automatikmodus pausieren", "fr": "Mettre en pause le mode automatique"},
     "autostart": {"en": "Start with Windows", "fa": "اجرا با ویندوز", "tr": "Windows ile başlat", "ar": "التشغيل مع ويندوز", "az": "Windows ilə başlat", "es": "Iniciar con Windows", "it": "Avvia con Windows", "pt": "Iniciar com o Windows", "de": "Mit Windows starten", "fr": "Démarrer avec Windows"},
     "update": {"en": "Install update ", "fa": "نصب نسخهٔ ", "tr": "Güncellemeyi kur ", "ar": "تثبيت التحديث ", "az": "Yeniləməni quraşdır ", "es": "Instalar actualización ", "it": "Installa aggiornamento ", "pt": "Instalar atualização ", "de": "Update installieren ", "fr": "Installer la mise à jour "},
@@ -972,10 +972,10 @@ TXT = {
     "quit": {"en": "Quit", "fa": "خروج", "tr": "Çıkış", "ar": "خروج", "az": "Çıxış", "es": "Salir", "it": "Esci", "pt": "Sair", "de": "Beenden", "fr": "Quitter"},
     "done": {"en": "Done! Windows is glass now.", "fa": "تمام شد! ویندوزت شیشه‌ای شد.", "tr": "Bitti! Windows artık cam.", "ar": "تم! ويندوز أصبح زجاجيًا.", "az": "Hazırdır! Windows artıq şüşədir.", "es": "¡Hecho! Windows ya es de cristal.", "it": "Fatto! Ora Windows è di vetro.", "pt": "Pronto! O Windows agora é de vidro.", "de": "Fertig! Windows ist jetzt aus Glas.", "fr": "Terminé ! Windows est en verre."},
     "restored": {"en": "Everything is back.", "fa": "همه‌چیز برگشت.", "tr": "Her şey geri geldi.", "ar": "عاد كل شيء.", "az": "Hər şey geri qayıtdı.", "es": "Todo ha vuelto.", "it": "Tutto è tornato com'era.", "pt": "Tudo voltou.", "de": "Alles ist zurück.", "fr": "Tout est revenu."},
-    "ready": {"en": "A new version is downloaded. Open Glassy Naviru and click Update to install it.", "fa": "نسخهٔ جدید دانلود شد. برای نصب، Glassy Naviru را باز کن و «به‌روزرسانی» را بزن.",
-              "tr": "Yeni sürüm indirildi. Kurmak için Glassy Naviru'ı aç ve Güncelle'ye tıkla.", "ar": "تم تنزيل إصدار جديد. افتح Glassy Naviru وانقر تحديث لتثبيته.", "az": "Yeni versiya yükləndi. Quraşdırmaq üçün Glassify-ı aç və Yenilə düyməsini bas.",
-              "es": "Se descargó una versión nueva. Abre Glassy Naviru y pulsa Actualizar para instalarla.", "it": "È stata scaricata una nuova versione. Apri Glassy Naviru e fai clic su Aggiorna per installarla.",
-              "pt": "Uma nova versão foi baixada. Abra o Glassy Naviru e clique em Atualizar para instalar.", "de": "Eine neue Version ist geladen. Öffne Glassy Naviru und klicke auf Aktualisieren.", "fr": "Une nouvelle version est téléchargée. Ouvrez Glassy Naviru et cliquez sur Mettre à jour."},
+    "ready": {"en": "A new version is downloaded. Open Glassy and click Update to install it.", "fa": "نسخهٔ جدید دانلود شد. برای نصب، Glassy را باز کن و «به‌روزرسانی» را بزن.",
+              "tr": "Yeni sürüm indirildi. Kurmak için Glassy'ı aç ve Güncelle'ye tıkla.", "ar": "تم تنزيل إصدار جديد. افتح Glassy وانقر تحديث لتثبيته.", "az": "Yeni versiya yükləndi. Quraşdırmaq üçün Glassify-ı aç və Yenilə düyməsini bas.",
+              "es": "Se descargó una versión nueva. Abre Glassy y pulsa Actualizar para instalarla.", "it": "È stata scaricata una nuova versione. Apri Glassy e fai clic su Aggiorna per installarla.",
+              "pt": "Uma nova versão foi baixada. Abra o Glassy e clique em Atualizar para instalar.", "de": "Eine neue Version ist geladen. Öffne Glassy und klicke auf Aktualisieren.", "fr": "Une nouvelle version est téléchargée. Ouvrez Glassy et cliquez sur Mettre à jour."},
 }
 TXT["liveoff"] = {"en": "Your internet connection dropped, so the live camera stopped. A calm background is showing instead.",
                   "fa": "اینترنتت قطع شد، برای همین دوربین زنده متوقف شد و یک بک‌گراند ساده جایش گذاشته شد.",
@@ -1030,7 +1030,7 @@ def start_tray(api, window):
         pystray.MenuItem(T("", "", "restore"), lambda *_: (show(), api.run("restore"))),
         pystray.MenuItem(T("", "", "quit"), lambda *_: api.quit()),
     )
-    tray = pystray.Icon("Glassify", icon_img, "Glassy Naviru", menu)
+    tray = pystray.Icon("Glassify", icon_img, "Glassy", menu)
     tray.run_detached()
     return tray
 
@@ -1091,12 +1091,12 @@ def main():
         return
     if not has_webview2():
         # the window is drawn with Microsoft Edge WebView2 (built into Windows 11); without it the UI can't render
-        ctypes.windll.user32.MessageBoxW(None, "Glassy Naviru needs the Microsoft Edge WebView2 Runtime. The download page will open now.", "Glassy Naviru", 0x40)
+        ctypes.windll.user32.MessageBoxW(None, "Glassy needs the Microsoft Edge WebView2 Runtime. The download page will open now.", "Glassy", 0x40)
         os.startfile("https://go.microsoft.com/fwlink/p/?LinkId=2124703")
         return
     api = Api()
     win = webview.create_window(
-        "Glassy Naviru", os.path.join(RES, "ui", "index.html"), js_api=api,
+        "Glassy", os.path.join(RES, "ui", "index.html"), js_api=api,
         width=1280, height=820, min_size=(1060, 700), frameless=True, easy_drag=False,
         transparent=True, background_color="#000000",
     )
@@ -1132,7 +1132,7 @@ def main():
                 except OSError:
                     pass
                 # the live camera lost the internet: it already switched to a calm background; say why
-                api.notify("Glassy Naviru", L("liveoff"))
+                api.notify("Glassy", L("liveoff"))
             if os.path.exists(req):
                 try:
                     os.remove(req)
@@ -1164,7 +1164,7 @@ def main():
             for m in api.get_messages():
                 if m["id"] in told:
                     continue
-                api.notify((m["title"].get(lang) or m["title"].get("en") or "Glassy Naviru"), (m["text"].get(lang) or m["text"].get("en") or ""))
+                api.notify((m["title"].get(lang) or m["title"].get("en") or "Glassy"), (m["text"].get(lang) or m["text"].get("en") or ""))
                 told.add(m["id"])
             s = load_settings(); s["notifiedMessages"] = list(told)[-200:]; api.save_settings(s)
             import time

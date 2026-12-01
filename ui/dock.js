@@ -106,7 +106,7 @@ const ML = {
   minimize: { en: 'Minimize', fa: 'کوچک کردن', tr: 'Simge durumuna küçült', ar: 'تصغير', az: 'Kiçilt', es: 'Minimizar', it: 'Riduci', pt: 'Minimizar', de: 'Minimieren', fr: 'Réduire' },
   close: { en: 'Close', fa: 'بستن', tr: 'Kapat', ar: 'إغلاق', az: 'Bağla', es: 'Cerrar', it: 'Chiudi', pt: 'Fechar', de: 'Schließen', fr: 'Fermer' },
   folder: { en: 'Open file location', fa: 'محل فایل', tr: 'Dosya konumunu aç', ar: 'فتح موقع الملف', az: 'Fayl yerini aç', es: 'Abrir ubicación', it: 'Apri percorso file', pt: 'Abrir local do arquivo', de: 'Dateipfad öffnen', fr: 'Ouvrir l\'emplacement' },
-  glassify: { en: 'Glassy Naviru settings', fa: 'تنظیمات Glassy Naviru', tr: 'Glassy Naviru ayarları', ar: 'إعدادات Glassy Naviru', az: 'Glassy Naviru ayarları', es: 'Ajustes de Glassy Naviru', it: 'Impostazioni Glassy Naviru', pt: 'Configurações do Glassy Naviru', de: 'Glassify-Einstellungen', fr: 'Réglages Glassy Naviru' },
+  glassify: { en: 'Glassy settings', fa: 'تنظیمات Glassy', tr: 'Glassy ayarları', ar: 'إعدادات Glassy', az: 'Glassy ayarları', es: 'Ajustes de Glassy', it: 'Impostazioni Glassy', pt: 'Configurações do Glassy', de: 'Glassify-Einstellungen', fr: 'Réglages Glassy' },
 };
 function menu(el, a) {
   closeMenu();

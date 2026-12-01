@@ -453,6 +453,8 @@ def load_settings():
 def _pretty(exe, title):
     """A readable app name: the file description of the program (e.g. "WhatsApp", "ChatGPT"), else its file name."""
     base = os.path.splitext(os.path.basename(exe.split("|")[0]))[0]
+    if base.lower() == "glassify":
+        return "Glassy"
     try:
         ver = ctypes.windll.version
         n = ver.GetFileVersionInfoSizeW(exe, None)
