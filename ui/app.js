@@ -1,0 +1,312 @@
+// Glassify UI
+const T = {
+  fa: {
+    tagline: 'ویندوزت را شیشه‌ای کن', 'nav.look': 'ظاهر و تم', 'nav.icons': 'آیکون‌ها', 'nav.windows': 'پنجره‌ها و منوها', 'nav.auto': 'خودکار',
+    'nav.restore': 'پشتیبان و بازگردانی', 'nav.about': 'درباره', 'nav.apps': 'برنامه‌ها',
+    'apps.title': 'برنامه‌های تو', 'apps.lead': 'یک طرح شیشه برای همهٔ برنامه‌ها انتخاب کن، بعد هر برنامه را جدا عوض کن یا دست‌نخورده نگه دار.',
+    'apps.style': 'طرح همهٔ برنامه‌ها', 'apps.all': 'همه', 'apps.glass': 'شیشه‌ای', 'apps.plain': 'هنوز شیشه‌ای نشده', 'apps.search': 'جستجو',
+    'apps.apply': 'اعمال روی برنامه‌ها', 'apps.loading': 'در حال پیدا کردن برنامه‌هایت…', 'apps.default': 'طرح کلی', 'apps.off': 'دست‌نخورده',
+    'style.crystal': 'شیشهٔ رنگی', 'style.tile': 'کاشی', 'style.bubble': 'حباب', 'style.frost': 'مات تک‌رنگ', 'custom': 'رنگ دلخواه', 'custom.wait': 'در حال ساخت…',
+    'look.title': 'شیشه‌ات را انتخاب کن', 'look.lead': 'یک تم رنگی، همهٔ آیکون‌ها، رنگ اصلی و رنگ شیشه را تعیین می‌کند.',
+    'look.accent': 'رنگ اصلی', 'look.accentHint': 'برای استارت، تسک‌بار و نوار عنوان. همراه تم عوض می‌شود مگر خودت انتخاب کنی.',
+    'f.theme': 'شفافیت و رنگ‌ها', 'f.themeHint': 'شفافیت ویندوز را روشن می‌کند و استارت و تسک‌بار را به رنگ تم درمی‌آورد.',
+    'icons.title': 'آیکون‌های شیشه‌ای', 'icons.lead': 'همهٔ آیکون‌ها با تم انتخابی تو کشیده می‌شوند. آیکون برنامه‌ها از روی خود برنامه‌های تو شیشه‌ای می‌شوند.',
+    'f.system': 'سیستم و همهٔ پوشه‌ها', 'f.systemHint': 'This PC، سطل زباله، شبکه، درایوها و آیکون پوشه در همه‌جا؛ حتی پوشه‌هایی که بعداً می‌سازی.',
+    'f.folders': 'آیکون هوشمند پوشه‌ها', 'f.foldersHint': 'Desktop، Downloads، Music… و پوشه‌های خودت نماد مناسب می‌گیرند (فیلم، موزیک، بازی، کد…). پوشه‌هایی که قبلاً آیکون داده بودی هم شیشه‌ای می‌شوند.',
+    'f.shortcuts': 'آیکون برنامه‌ها', 'f.shortcutsHint': 'برنامه‌های منوی استارت، دسکتاپ و تسک‌بار شیشهٔ رنگی می‌شوند: بدنهٔ نیمه‌شفاف، لبهٔ ضخیم و برق شیشه.',
+    'f.filetypes': 'آیکون انواع فایل', 'f.filetypesHint': 'موزیک، ویدیو، عکس، سند، فایل فشرده و کد.',
+    'icons.yours': 'برنامه‌های خودت، شیشه‌ای', 'icons.loading': 'در حال ساختن چند تا از برنامه‌هایت…', 'icons.set': 'مجموعه آیکون‌ها',
+    'win.title': 'پنجره‌ها و منوهای شیشه‌ای', 'win.lead': 'شیشهٔ مات و تار پشت File Explorer، پنجره‌ها، منوی راست‌کلیک، تسک‌بار و استارت.',
+    'f.windows': 'پنجره‌ها و منوهای شیشه‌ای', 'f.windowsHint': 'File Explorer، پنجره‌های معمولی، منوهای راست‌کلیک و کشویی.',
+    'win.effect': 'نوع شیشه', 'win.blur': 'تار', 'win.acrylic': 'آکریلیک', 'win.mica': 'میکا',
+    'f.taskbar': 'تسک‌بار و استارت شیشه‌ای', 'f.taskbarHint': 'تسک‌بار و منوی استارت شفاف.', 'win.style': 'سبک تسک‌بار',
+    'win.how': 'چطور کار می‌کند', 'win.howText': 'ویندوز اجازه نمی‌دهد برنامهٔ دیگری پنجره‌هایش را شفاف کند؛ برای همین Glassify موتور متن‌باز Windhawk را نصب و چهار ماژولش را روشن می‌کند. بازی‌ها و لانچرهای ضدتقلب مستثنا هستند. قبلش یک نقطهٔ بازگشت سیستم ساخته می‌شود و «بازگردانی» Windhawk را هم پاک می‌کند.',
+    'auto.title': 'خودکار', 'auto.lead': 'برنامه نصب کن یا پوشه بساز؛ خودش شیشه‌ای می‌شود.',
+    'f.auto': 'همه‌چیز همیشه شیشه‌ای', 'f.autoHint': 'یک سرویس کوچک همراه ویندوز اجرا می‌شود و برنامه‌های جدید را در چند ثانیه، پوشه‌های جدید دسکتاپ را بر اساس محتوا و انواع فایل جدید را شیشه‌ای می‌کند.',
+    'rs.title': 'پشتیبان و بازگردانی', 'rs.lead': 'هر تغییری که Glassify می‌دهد اول ثبت می‌شود. بازگردانی هر مقدار، آیکون و پوشه را دقیقاً مثل قبل برمی‌گرداند.',
+    'rs.status': 'تغییرات Glassify', 'rs.part': 'فقط بعضی بخش‌ها را برگردان', 'rs.partBtn': 'برگرداندن موارد انتخابی',
+    'rs.all': 'برگرداندن همه‌چیز', 'rs.allHint': 'ویندوز دقیقاً مثل قبل از Glassify می‌شود. اگر Windhawk را Glassify نصب کرده باشد پاک می‌شود.', 'rs.allBtn': 'برگرداندن همه',
+    'rs.log': 'گزارش', 'rs.data': 'پوشهٔ داده‌ها', 'stat.reg': 'تنظیم', 'stat.folders': 'پوشه', 'stat.apps': 'برنامه',
+    'ab.lead': 'رایگان و متن‌باز. آیکون‌ها با کد کشیده می‌شوند، پس هر تم و هر برنامه شیشهٔ خودش را دارد که روی کامپیوتر خودت ساخته می‌شود.',
+    'ab.credits': 'پنجره‌های شیشه‌ای از Windhawk و ماژول‌های Translucent Windows، File Explorer Styler، Taskbar Styler و Start Menu Styler استفاده می‌کنند.',
+    'pv.title': 'پیش‌نمایش زنده', 'pv.hint': 'والپیپر خودت، انتخاب‌های خودت', 'pv.explorer': 'فایل‌ها',
+    'st.ready': 'آماده', 'st.done': 'تمام شد! ویندوزت شیشه‌ای شد.', 'st.restored': 'همه‌چیز برگشت.', 'st.fail': 'یک مشکلی پیش آمد؛ گزارش را ببین.',
+    'st.admin': 'برای بخش‌های سیستمی، برنامه را با Run as administrator باز کن.', apply: 'شیشه‌ای کن', applying: 'در حال اعمال…',
+    'f.short.theme': 'رنگ‌ها', 'f.short.system': 'آیکون سیستم', 'f.short.folders': 'پوشه‌ها', 'f.short.filetypes': 'نوع فایل', 'f.short.shortcuts': 'برنامه‌ها',
+    'f.short.auto': 'حالت خودکار', 'f.short.windows': 'پنجره‌ها', 'f.short.taskbar': 'تسک‌بار', 'f.short.wallpaper': 'والپیپر',
+    'look.material': 'نوع شیشه', 'look.materialHint': 'کریستال شفاف پشتش کاملاً دیده می‌شود؛ مات، شیری و نرم است.', 'look.clear': 'کریستال شفاف', 'look.frosted': 'مات',
+    'f.wallpaper': 'والپیپر شیشه‌ای', 'f.wallpaperHint': 'یک والپیپر شفق‌گون با تکه‌های شیشهٔ شناور، به رنگ تم تو. والپیپر فعلی‌ات با «بازگردانی» برمی‌گردد.',
+    'nav.settings': 'تنظیمات', 'set.title': 'تنظیمات', 'set.lead': 'Glassify کنار ساعت می‌نشیند. روی آیکونش راست‌کلیک کن تا باز کنی، حالت خودکار را متوقف کنی، همه‌چیز را برگردانی یا ببندی.',
+    'set.autostart': 'اجرا با ویندوز', 'set.autostartHint': 'موقع ورود به ویندوز آرام کنار ساعت باز می‌شود.', 'set.pause': 'توقف حالت خودکار',
+    'set.updates': 'آپدیت خودکار', 'set.updatesHint': 'نسخه‌های جدید بی‌صدا در پس‌زمینه دانلود می‌شوند و وقتی آماده شد نوتیفیکیشن می‌گیری.',
+    'set.version': 'نسخه', 'set.check': 'بررسی آپدیت', 'set.install': 'به‌روزرسانی', 'upd.latest': 'آخرین نسخه را داری.', 'upd.ready': 'نسخهٔ {v} آماده نصب است.',
+    'upd.downloading': 'در حال دانلود نسخهٔ {v}…', 'upd.offline': 'الان به سرور آپدیت وصل نشد؛ بعداً خودکار دوباره امتحان می‌کند.', 'upd.checking': 'در حال بررسی…',
+    'set.pauseHint': 'تا وقتی خاموشش نکنی، برنامه‌ها و پوشه‌های جدید دست‌نخورده می‌مانند.', 'set.lang': 'زبان', 'st.uac': 'برای اعمال، ویندوز اجازه می‌خواهد؛ «Yes» را بزن.',
+  },
+  en: {
+    'stat.reg': 'settings', 'stat.folders': 'folders', 'stat.apps': 'apps',
+    'st.ready': 'Ready', 'st.done': 'Done! Windows is glass now.', 'st.restored': 'Everything is back.', 'st.fail': 'Something went wrong, see the log.',
+    'st.admin': 'Run Glassify as administrator for the system parts.', apply: 'Apply glass', applying: 'Applying…',
+    'f.short.theme': 'Colours', 'f.short.system': 'System icons', 'f.short.folders': 'Folders', 'f.short.filetypes': 'File types', 'f.short.shortcuts': 'Apps',
+    'f.short.auto': 'Automatic', 'f.short.windows': 'Windows', 'f.short.taskbar': 'Taskbar',
+    'apps.default': 'Default', 'apps.off': 'Keep original', 'style.crystal': 'Crystal', 'style.tile': 'Tile', 'style.bubble': 'Bubble', 'style.frost': 'Frost',
+    custom: 'Your colour', 'custom.wait': 'Building…', 'upd.latest': 'You have the latest version.', 'upd.ready': 'Version {v} is ready to install.',
+    'upd.downloading': 'Downloading version {v}…', 'upd.offline': 'Could not reach the update server right now; it will try again later.', 'upd.checking': 'Checking…', 'f.short.wallpaper': 'Wallpaper', 'st.uac': 'Windows will ask for permission: choose Yes.',
+  },
+};
+// [Taskbar Styler theme, name, note, mock shape]
+const TB_STYLES = [
+  ['LiquidGlass2', 'Liquid Glass', 'floating, crystal clear', 'float clear'],
+  ['OS26_Liquid_Glass_variant_ClearMacDock', 'Crystal Dock', 'Mac-style clear dock', 'dock clear'],
+  ['OS26_Liquid_Glass_variant_ClearTaskbar', 'Crystal Bar', 'full width, clear', 'full clear'],
+  ['FrostedAcrylic', 'Frosted Acrylic', 'soft frosted blur', 'full frost'],
+  ['FrostyGlass', 'Frosty Glass', 'frosted, floating', 'float frost'],
+  ['TranslucentTaskbar', 'Translucent', 'see-through, classic', 'full trans'],
+  ['SimplyTransparent', 'Invisible', 'no bar at all, just icons', 'full none'],
+  ['DockLike', 'Dock', 'centred dock', 'dock frost'],
+  ['Luminosity_variant_Dock', 'Luminosity', 'glowing dock', 'dock glow'],
+  ['FluentGlass', 'Fluent Glass', 'tinted glass', 'full tint'],
+  ['TintedGlass', 'Tinted Glass', 'theme-coloured glass', 'float tint'],
+  ['WindowGlass', 'Window Glass', 'Aero-inspired', 'full aero'],
+  ['WindowGlass_variant_Split', 'Window Glass Split', 'three glass islands', 'split aero'],
+  ['Bubbles', 'Bubbles', 'each app in a bubble', 'bubbles'],
+  ['Pills', 'Pills', 'rounded pill groups', 'split pill'],
+  ['Squircle', 'Squircle', 'soft rounded corners', 'float squircle'],
+];
+const FOLDER_SET = ['folder', 'documents', 'downloads', 'pictures', 'music', 'videos', 'film', 'games', 'apps', 'code', 'done', 'favorites', 'desktop', 'folder-open'];
+const TILE_SET = ['this-pc', 'recycle-empty', 'recycle-full', 'network', 'user', 'control-panel', 'drive', 'drive-system', 'settings',
+  'file-audio', 'file-video', 'file-image', 'file-text', 'file-doc', 'file-archive', 'file-code', 'file-app'];
+
+let S = null, state = null, appImgs = [], baseEn = {};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const tr = k => (S.lang === 'fa' ? T.fa[k] : (T.en[k] || baseEn[k])) || baseEn[k] || k;
+let customIcons = {};
+const img = (theme, n) => theme.startsWith('custom-') ? (customIcons[n] || '') : `img/${S.material === 'frosted' ? 'themes-frosted' : 'themes'}/${theme}/${n}.png`;
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'fa' ? 'rtl' : 'ltr';
+  $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
+  $('#langBtn').textContent = S.lang === 'fa' ? 'English' : 'فارسی';
+  renderStats(); renderRestoreChecks();
+}
+
+function save() { pywebview.api.save_settings(S); }
+
+function setAccent(hex) {
+  document.documentElement.style.setProperty('--accent', hex);
+  $('#accent').value = hex; $('#accentHex').textContent = hex.toUpperCase();
+}
+
+function renderThemes() {
+  $('#themes').innerHTML = Object.entries(state.themes).map(([k, t]) => `
+    <div class="theme ${k === S.theme ? 'sel' : ''}" data-theme="${k}">
+      <div class="ic">${['folder', 'music', 'this-pc', 'recycle-full'].map(n => `<img src="${img(k, n)}">`).join('')}</div>
+      <b><i style="background:${t.accent}"></i>${t.name}</b>
+    </div>`).join('') + customCard();
+  $('#customPick').oninput = e => { $('#customDot').style.background = e.target.value; };
+  $('#customPick').onchange = e => pickCustom(e.target.value);
+  $$('.theme[data-theme]').forEach(el => el.onclick = () => {
+    S.theme = el.dataset.theme; S.accent = state.themes[S.theme].accent;
+    setAccent(S.accent); renderThemes(); renderIconSet(); renderPreview(); save();
+  });
+}
+
+function customCard() {
+  const on = S.theme.startsWith('custom-');
+  const hex = on ? '#' + S.theme.slice(7) : '#FF4FA3';
+  const pics = on && customIcons.folder ? ['folder', 'music', 'this-pc', 'recycle-full'].map(n => `<img src="${customIcons[n]}">`).join('') : '';
+  return `<div class="theme custom ${on ? 'sel' : ''}">
+      ${pics ? `<div class="ic">${pics}</div>` : `<div class="spin" id="customSpin">🎨</div>`}
+      <b><i id="customDot" style="background:${hex}"></i>${tr('custom')}</b>
+      <input type="color" id="customPick" value="${hex}"></div>`;
+}
+async function loadCustom(hex) {
+  const r = await pywebview.api.custom_theme(hex);
+  customIcons = r.icons; return r.theme;
+}
+async function pickCustom(hex) {
+  const sp = $('#customSpin'); if (sp) sp.textContent = tr('custom.wait');
+  S.theme = await loadCustom(hex); S.accent = hex.toUpperCase();
+  setAccent(S.accent); renderThemes(); renderIconSet(); renderPreview(); save(); stylesLoaded = false; if (curPage === 'apps') loadStyles();
+}
+
+// ---------- apps page
+let apps = null, appFilter = 'all', stylesLoaded = false, curPage = 'look';
+async function loadStyles() {
+  stylesLoaded = true;
+  const samples = await pywebview.api.style_samples(S.theme);
+  $('#appStyles').innerHTML = ['crystal', 'tile', 'bubble', 'frost'].map(st => `<button data-v="${st}" class="${(S.appStyle || 'crystal') === st ? 'on' : ''}">
+    ${samples[st] ? `<img src="${samples[st]}">` : ''}<span>${tr('style.' + st)}</span></button>`).join('');
+  $$('#appStyles button').forEach(b => b.onclick = () => { S.appStyle = b.dataset.v; save(); $$('#appStyles button').forEach(x => x.classList.toggle('on', x === b)); });
+}
+async function loadApps() {
+  apps = await pywebview.api.list_apps(); renderApps();
+}
+function renderApps() {
+  if (!apps) return;
+  const q = ($('#appSearch').value || '').toLowerCase();
+  const list = apps.filter(a => (appFilter === 'all' || (appFilter === 'glass') === !!a.glass) && (!q || a.name.toLowerCase().includes(q)));
+  const opts = ['', 'crystal', 'tile', 'bubble', 'frost', 'off'];
+  $('#appList').innerHTML = list.map((a, i) => `<div class="appcard ${a.glass ? 'glass' : ''}" data-i="${apps.indexOf(a)}">
+      <div class="pics"><img src="${a.before}">${a.after ? `<i>&#xE76C;</i><img class="after" src="${a.after}">` : ''}</div>
+      <b title="${a.name}"><span class="dot"></span>${a.name}</b>
+      <select>${opts.map(o => `<option value="${o}" ${(a.override || '') === o ? 'selected' : ''}>${o ? (o === 'off' ? tr('apps.off') : tr('style.' + o)) : tr('apps.default')}</option>`).join('')}</select>
+    </div>`).join('');
+  $$('#appList select').forEach(sel => sel.onchange = () => {
+    const a = apps[+sel.closest('.appcard').dataset.i]; a.override = sel.value || null;
+    pywebview.api.set_app_style(a.paths, sel.value || null);
+  });
+}
+
+function renderIconSet() {
+  $('#iconset').innerHTML = [...FOLDER_SET, ...TILE_SET].map(n => `<img src="${img(S.theme, n)}" title="${n}">`).join('');
+}
+
+function renderStyles() {
+  $('#tbStyles').innerHTML = TB_STYLES.map(([k, n, d, shape]) => `<button class="${S.taskbarStyle === k ? 'on' : ''}" data-v="${k}">
+      <div class="tbmock ${shape}"><i></i><i></i><i></i><i></i><i></i></div>${n}<small>${d}</small></button>`).join('');
+  $$('#tbStyles button').forEach(b => b.onclick = () => { S.taskbarStyle = b.dataset.v; renderStyles(); renderPreview(); save(); });
+  $$('#effectSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === S.windowEffect); b.onclick = () => { S.windowEffect = b.dataset.v; renderStyles(); save(); }; });
+}
+
+let userWall = '', wallCache = {};
+async function updateWall() {
+  let url = userWall || 'img/wallpaper.jpg';
+  if (S.features.wallpaper) { url = wallCache[S.theme] || (wallCache[S.theme] = await pywebview.api.wallpaper_preview(S.theme)); }
+  $('#desk').style.backgroundImage = `url(${url})`;
+}
+
+function renderPreview() {
+  if (userWall !== null) updateWall();
+  const f = S.features, th = S.theme;
+  const sysOn = f.system || f.folders;
+  const folderImg = n => sysOn ? img(th, n) : 'img/win/folder.png';
+  const desk = [['this-pc', 'This PC'], ['recycle-full', 'Recycle'], ['folder', 'Projects'], ['music', 'Music'], ['film', 'Movies'], ['games', 'Games']];
+  $('#deskIcons').innerHTML = desk.map(([n, l]) => {
+    const isTile = TILE_SET.includes(n);
+    const src = isTile ? (f.system ? img(th, n) : `img/win/${n}.png`) : (n === 'folder' ? folderImg('folder') : (f.folders ? img(th, n) : 'img/win/folder.png'));
+    return `<div><img src="${src}"><span>${l}</span></div>`;
+  }).join('') + appImgs.slice(0, 4).map(a => `<div><img src="${f.shortcuts ? a.after : a.before}"><span>App</span></div>`).join('');
+  const files = ['documents', 'downloads', 'pictures', 'music', 'videos', 'code'];
+  $('#pvFiles').innerHTML = files.map(n => `<img src="${f.folders ? img(th, n) : (f.system ? img(th, 'folder') : 'img/win/folder.png')}">`).join('');
+  $('#pvWindow').classList.toggle('glass', !!f.windows);
+  $('#pvTaskbar').classList.toggle('glass', !!f.taskbar);
+  const shape = (TB_STYLES.find(s => s[0] === S.taskbarStyle) || TB_STYLES[0])[3];
+  $('#pvTaskbar').className = $('#pvTaskbar').className.replace(/\bshape-\S+/g, '').trim() + (f.taskbar ? ' ' + shape.split(' ').map(x => 'shape-' + x).join(' ') : '');
+  $('#pvTaskbar').classList.toggle('tinted', !f.taskbar && !!f.theme);
+  const tb = appImgs.length ? appImgs.slice(0, 7).map(a => f.shortcuts ? a.after : a.before) : [];
+  $('#tbIcons').innerHTML = [`img/win/start.png`, ...tb].map(s => `<img src="${s}">`).join('');
+}
+
+function renderStats() {
+  if (!state) return;
+  const a = state.applied;
+  $('#stats').innerHTML = `<div><b>${a.registry}</b><small>${tr('stat.reg')}</small></div><div><b>${a.folders}</b><small>${tr('stat.folders')}</small></div><div><b>${a.shortcuts}</b><small>${tr('stat.apps')}</small></div>`;
+}
+function renderRestoreChecks() {
+  const keys = ['theme', 'wallpaper', 'system', 'folders', 'filetypes', 'shortcuts', 'auto', 'windows', 'taskbar'];
+  $('#restoreChecks').innerHTML = keys.map(k => `<label><input type="checkbox" value="${k}">${tr('f.short.' + k)}</label>`).join('');
+}
+
+function bindFeatures() {
+  $$('[data-feature]').forEach(cb => {
+    cb.checked = !!S.features[cb.dataset.feature];
+    cb.onchange = () => { S.features[cb.dataset.feature] = cb.checked; renderPreview(); save(); };
+  });
+}
+
+function busy(on) { $('#applyBtn').disabled = on; $('#restoreAll').disabled = on; $('#restorePart').disabled = on; }
+window.onProgress = (pct, msg) => { $('#bar').style.width = pct + '%'; $('#statusText').textContent = msg; };
+window.onFinished = async (action, ok) => {
+  busy(false);
+  $('#bar').style.width = ok ? '100%' : '0';
+  $('#statusText').textContent = ok ? tr(action === 'apply' ? 'st.done' : 'st.restored') : tr('st.fail');
+  $('#applyBtn span').textContent = tr('apply');
+  state = await pywebview.api.get_state(); renderStats();
+  if (action !== 'restore' || ok) { apps = null; if (curPage === 'apps') loadApps(); }
+};
+window.onAppPreviews = items => {
+  appImgs = items;
+  $('#appPreviews').innerHTML = items.length ? items.map(a => `<div class="ba"><img src="${a.before}"><span>&#xE76C;</span><img src="${a.after}"></div>`).join('') : '';
+  renderPreview();
+};
+
+async function init() {
+  // English source text lives in the HTML
+  $$('[data-i18n]').forEach(el => { baseEn[el.dataset.i18n] = el.textContent; });
+  $$('[data-i18n-ph]').forEach(el => { baseEn[el.dataset.i18nPh] = el.placeholder; });
+  state = await pywebview.api.get_state();
+  S = state.settings;
+  if (S.theme.startsWith('custom-')) { try { await loadCustom('#' + S.theme.slice(7)); } catch (e) { S.theme = 'aurora'; } }
+  setAccent(S.accent || (state.themes[S.theme] || {}).accent || '#6E73FF');
+  applyLang(); bindFeatures(); renderThemes(); renderIconSet(); renderStyles(); renderPreview();
+  $('#sysInfo').innerHTML = `Windows build ${state.build}<br>${state.admin ? '✓ Administrator' : '⚠ ' + tr('st.admin')}<br>v${state.version}`;
+  $('#aboutVer').textContent = 'Version ' + state.version;
+  userWall = await pywebview.api.get_wallpaper();
+  updateWall();
+  pywebview.api.app_previews();
+
+  $$('.nav a').forEach(a => a.onclick = () => {
+    curPage = a.dataset.page;
+    $$('.nav a').forEach(x => x.classList.toggle('active', x === a));
+    $$('.page').forEach(p => p.classList.toggle('show', p.id === 'page-' + a.dataset.page));
+    if (curPage === 'apps') { if (!stylesLoaded) loadStyles(); if (!apps) loadApps(); }
+  });
+  $$('#appFilter button').forEach(b => b.onclick = () => { appFilter = b.dataset.v; $$('#appFilter button').forEach(x => x.classList.toggle('on', x === b)); renderApps(); });
+  $('#appSearch').oninput = renderApps;
+  $('#appsApply').onclick = async () => { await pywebview.api.save_settings(S); if (await pywebview.api.run('apps')) { busy(true); onProgress(5, tr('applying')); } };
+  // settings page
+  const syncSettings = () => $$('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.lang));
+  $('#langBtn').onclick = () => { S.lang = S.lang === 'fa' ? 'en' : 'fa'; applyLang(); syncSettings(); save(); };
+  $('#autostart').checked = !!state.autostart;
+  $('#paused').checked = !!state.paused;
+  $('#autostart').onchange = async e => { e.target.checked = await pywebview.api.set_autostart(e.target.checked); };
+  $('#paused').onchange = e => pywebview.api.set_paused(e.target.checked);
+  $$('#langSeg button').forEach(b => b.onclick = () => { S.lang = b.dataset.v; applyLang(); syncSettings(); save(); });
+  syncSettings();
+  // updates
+  const showUpd = u => {
+    u = u || { state: 'idle' };
+    const v = u.version || '';
+    const txt = { latest: tr('upd.latest'), ready: tr('upd.ready'), downloading: tr('upd.downloading'), offline: tr('upd.offline'), busy: tr('upd.checking') }[u.state] || '';
+    $('#updStatus').textContent = 'v' + state.version + (txt ? ' — ' + txt.replace('{v}', v) : '');
+    $('#installUpd').style.display = u.state === 'ready' ? '' : 'none';
+  };
+  window.onUpdateReady = v => showUpd({ state: 'ready', version: v });
+  $('#autoUpdate').checked = state.autoUpdate !== false;
+  $('#autoUpdate').onchange = e => pywebview.api.set_auto_update(e.target.checked);
+  $('#checkUpd').onclick = async () => { showUpd({ state: 'busy' }); showUpd(await pywebview.api.check_update()); };
+  $('#installUpd').onclick = () => pywebview.api.install_update();
+  showUpd(state.update);
+  // kind of glass
+  const syncMaterial = () => $$('#materialSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.material || 'clear')));
+  $$('#materialSeg button').forEach(b => b.onclick = async () => {
+    S.material = b.dataset.v; syncMaterial(); await pywebview.api.save_settings(S);
+    if (S.theme.startsWith('custom-')) await loadCustom('#' + S.theme.slice(7));
+    renderThemes(); renderIconSet(); renderPreview(); stylesLoaded = false; if (curPage === 'apps') loadStyles();
+  });
+  syncMaterial();
+  $('#accent').oninput = e => { S.accent = e.target.value; setAccent(S.accent); };
+  $('#accent').onchange = save;
+  $('#applyBtn').onclick = async () => {
+    await pywebview.api.save_settings(S);
+    if (await pywebview.api.run('apply')) { busy(true); $('#applyBtn span').textContent = tr('applying'); onProgress(2, state.admin ? tr('applying') : tr('st.uac')); }
+  };
+  $('#restoreAll').onclick = async () => { if (await pywebview.api.run('restore')) { busy(true); onProgress(2, '…'); } };
+  $('#restorePart').onclick = async () => {
+    const only = $$('#restoreChecks input:checked').map(i => i.value);
+    if (only.length && await pywebview.api.run('restore', only)) { busy(true); onProgress(2, '…'); }
+  };
+}
+let started = false;
+async function start() {
+  if (started || !(window.pywebview && pywebview.api && pywebview.api.get_state)) return;
+  started = true;
+  try { await init(); } catch (e) { started = false; const s = document.getElementById('statusText'); if (s) s.textContent = 'UI error: ' + e; try { pywebview.api.log(String(e && e.stack || e)); } catch (_) {} }
+}
+window.addEventListener('pywebviewready', start);
+const poll = setInterval(() => { if (started) clearInterval(poll); else start(); }, 300);

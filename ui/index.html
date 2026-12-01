@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glassify</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- title bar -->
+  <header class="titlebar pywebview-drag-region">
+    <div class="brand">
+      <img class="logo-img" src="img/logo.png" alt="">
+      <div class="brand-text"><b>Glassify</b><small data-i18n="tagline">Make Windows look like glass</small></div>
+    </div>
+    <div class="title-actions">
+      <button class="chip" id="langBtn">فارسی</button>
+      <button class="winbtn" onclick="pywebview.api.window_action('min')" aria-label="Minimize">&#xE921;</button>
+      <button class="winbtn close" onclick="pywebview.api.window_action('close')" aria-label="Close">&#xE8BB;</button>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- navigation -->
+    <nav class="nav">
+      <a class="active" data-page="look"><i>&#xE790;</i><span data-i18n="nav.look">Look</span></a>
+      <a data-page="icons"><i>&#xE8B9;</i><span data-i18n="nav.icons">Icons</span></a>
+      <a data-page="apps"><i>&#xE71D;</i><span data-i18n="nav.apps">Apps</span></a>
+      <a data-page="windows"><i>&#xE737;</i><span data-i18n="nav.windows">Windows &amp; menus</span></a>
+      <a data-page="auto"><i>&#xE895;</i><span data-i18n="nav.auto">Automatic</span></a>
+      <a data-page="restore"><i>&#xE777;</i><span data-i18n="nav.restore">Backup &amp; restore</span></a>
+      <a data-page="settings"><i>&#xE713;</i><span data-i18n="nav.settings">Settings</span></a>
+      <a data-page="about"><i>&#xE946;</i><span data-i18n="nav.about">About</span></a>
+      <div class="nav-foot">
+        <div class="sys" id="sysInfo"></div>
+      </div>
+    </nav>
+
+    <!-- pages -->
+    <main class="pages">
+      <section class="page show" id="page-look">
+        <h1 data-i18n="look.title">Pick your glass</h1>
+        <p class="lead" data-i18n="look.lead">One colour theme drives every icon, the accent colour and the tint of the glass.</p>
+        <div class="themes" id="themes"></div>
+        <div class="card row">
+          <div>
+            <h3 data-i18n="look.material">Kind of glass</h3>
+            <p data-i18n="look.materialHint">Clear crystal shows everything behind it. Frosted is milky and soft.</p>
+          </div>
+          <div class="seg" id="materialSeg">
+            <button data-v="clear" data-i18n="look.clear">Clear crystal</button>
+            <button data-v="frosted" data-i18n="look.frosted">Frosted</button>
+          </div>
+        </div>
+        <div class="card row">
+          <div>
+            <h3 data-i18n="f.wallpaper">Glass wallpaper</h3>
+            <p data-i18n="f.wallpaperHint">An aurora wallpaper with floating glass panes, drawn in your theme. Your current wallpaper comes back with Restore.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" data-feature="wallpaper"><span></span></label>
+        </div>
+        <div class="card row">
+          <div>
+            <h3 data-i18n="look.accent">Accent colour</h3>
+            <p data-i18n="look.accentHint">Used for Start, taskbar highlights and title bars. It follows the theme unless you pick your own.</p>
+          </div>
+          <label class="swatch"><input type="color" id="accent"><span id="accentHex">#6E73FF</span></label>
+        </div>
+        <div class="card row">
+          <div>
+            <h3 data-i18n="f.theme">Transparency &amp; colours</h3>
+            <p data-i18n="f.themeHint">Turns on Windows transparency and tints Start and the taskbar with your theme.</p>
+          </div>
+          <label class="toggle"><input type="checkbox" data-feature="theme"><span></span></label>
+        </div>
+      </section>
+
+      <section class="page" id="page-icons">
+        <h1 data-i18n="icons.title">Glass icons</h1>
+        <p class="lead" data-i18n="icons.lead">Every icon is drawn for you, in the theme you picked. App icons are turned into glass from your own apps, so nothing looks out of place.</p>
+        <div class="card row"><div><h3 data-i18n="f.system">System &amp; every folder</h3><p data-i18n="f.systemHint">This PC, Recycle Bin, network, drives and the folder icon used everywhere, including folders you create later.</p></div><label class="toggle"><input type="checkbox" data-feature="system"><span></span></label></div>
+        <div class="card row"><div><h3 data-i18n="f.folders">Smart folder icons</h3><p data-i18n="f.foldersHint">Desktop, Downloads, Music… and your own folders get a matching glyph (film, music, games, code…). Folders you had customised become glass too.</p></div><label class="toggle"><input type="checkbox" data-feature="folders"><span></span></label></div>
+        <div class="card row"><div><h3 data-i18n="f.shortcuts">App icons</h3><p data-i18n="f.shortcutsHint">Start menu, desktop and taskbar apps become coloured glass: see-through body, thick glass edge and a gloss highlight.</p></div><label class="toggle"><input type="checkbox" data-feature="shortcuts"><span></span></label></div>
+        <div class="card row"><div><h3 data-i18n="f.filetypes">File type icons</h3><p data-i18n="f.filetypesHint">Music, video, pictures, documents, archives and code files.</p></div><label class="toggle"><input type="checkbox" data-feature="filetypes"><span></span></label></div>
+        <h2 data-i18n="icons.yours">Your apps, in glass</h2>
+        <div class="beforeafter" id="appPreviews"><div class="muted" data-i18n="icons.loading">Rendering a few of your apps…</div></div>
+        <h2 data-i18n="icons.set">The icon set</h2>
+        <div class="iconset" id="iconset"></div>
+      </section>
+
+      <section class="page" id="page-apps">
+        <h1 data-i18n="apps.title">Your apps</h1>
+        <p class="lead" data-i18n="apps.lead">Pick a glass style for all apps, then change any single app, or keep it as it is.</p>
+        <div class="card"><h3 data-i18n="apps.style">Style for all apps</h3>
+          <div class="appstyles" id="appStyles"></div></div>
+        <div class="toolbar">
+          <div class="seg" id="appFilter">
+            <button data-v="all" class="on" data-i18n="apps.all">All</button>
+            <button data-v="glass" data-i18n="apps.glass">Glass</button>
+            <button data-v="plain" data-i18n="apps.plain">Not glass yet</button>
+          </div>
+          <input class="search" id="appSearch" placeholder="Search" data-i18n-ph="apps.search">
+          <button class="btn ghost" id="appsApply" data-i18n="apps.apply">Apply to apps</button>
+        </div>
+        <div class="applist" id="appList"><div class="muted" data-i18n="apps.loading">Looking for your apps…</div></div>
+      </section>
+
+      <section class="page" id="page-windows">
+        <h1 data-i18n="win.title">Glass windows &amp; menus</h1>
+        <p class="lead" data-i18n="win.lead">Frosted, blurred glass behind File Explorer, classic windows, right-click menus, the taskbar and Start.</p>
+        <div class="card row"><div><h3 data-i18n="f.windows">Glass windows &amp; menus</h3><p data-i18n="f.windowsHint">File Explorer, dialogs, right-click and drop-down menus.</p></div><label class="toggle"><input type="checkbox" data-feature="windows"><span></span></label></div>
+        <div class="card row"><div><h3 data-i18n="win.effect">Glass effect</h3></div>
+          <div class="seg" id="effectSeg">
+            <button data-v="acrylicblur" data-i18n="win.blur">Blur</button>
+            <button data-v="acrylicsystem" data-i18n="win.acrylic">Acrylic</button>
+            <button data-v="mica" data-i18n="win.mica">Mica</button>
+          </div></div>
+        <div class="card row"><div><h3 data-i18n="f.taskbar">Glass taskbar &amp; Start</h3><p data-i18n="f.taskbarHint">A see-through taskbar and Start menu.</p></div><label class="toggle"><input type="checkbox" data-feature="taskbar"><span></span></label></div>
+        <div class="card"><h3 data-i18n="win.style">Taskbar style</h3>
+          <div class="styles" id="tbStyles"></div></div>
+        <div class="note"><b data-i18n="win.how">How it works</b><span data-i18n="win.howText">Windows doesn't let other apps make its windows see-through, so Glassify installs the open-source Windhawk engine and turns on four of its mods. Games and anti-cheat launchers are excluded. A system restore point is made first, and Restore removes Windhawk again.</span></div>
+      </section>
+
+      <section class="page" id="page-auto">
+        <h1 data-i18n="auto.title">Automatic</h1>
+        <p class="lead" data-i18n="auto.lead">Install an app or make a folder: it turns to glass by itself.</p>
+        <div class="card row"><div><h3 data-i18n="f.auto">Keep everything glass</h3><p data-i18n="f.autoHint">A tiny background helper starts with Windows and glasses new apps within seconds, new desktop folders by their content, and new file types.</p></div><label class="toggle"><input type="checkbox" data-feature="auto"><span></span></label></div>
+      </section>
+
+      <section class="page" id="page-restore">
+        <h1 data-i18n="rs.title">Backup &amp; restore</h1>
+        <p class="lead" data-i18n="rs.lead">Every change Glassify makes is written to a journal first. Restore puts each value, icon and folder back exactly as it was.</p>
+        <div class="card"><h3 data-i18n="rs.status">What Glassify changed</h3><div class="stats" id="stats"></div></div>
+        <div class="card"><h3 data-i18n="rs.part">Restore only some parts</h3>
+          <div class="checks" id="restoreChecks"></div>
+          <button class="btn ghost" id="restorePart" data-i18n="rs.partBtn">Restore selected</button></div>
+        <div class="card row danger"><div><h3 data-i18n="rs.all">Restore everything</h3><p data-i18n="rs.allHint">Windows looks exactly like before Glassify. Windhawk is removed if Glassify installed it.</p></div><button class="btn danger" id="restoreAll" data-i18n="rs.allBtn">Restore all</button></div>
+        <p class="muted"><a href="#" onclick="pywebview.api.open_path('log');return false" data-i18n="rs.log">Open the log</a> · <a href="#" onclick="pywebview.api.open_path('data');return false" data-i18n="rs.data">Open data folder</a></p>
+      </section>
+
+      <section class="page" id="page-settings">
+        <h1 data-i18n="set.title">Settings</h1>
+        <p class="lead" data-i18n="set.lead">Glassify sits next to the clock. Right-click its icon to open it, pause automatic mode, restore or quit.</p>
+        <div class="card row"><div><h3 data-i18n="set.autostart">Start with Windows</h3><p data-i18n="set.autostartHint">Opens quietly next to the clock when you sign in.</p></div><label class="toggle"><input type="checkbox" id="autostart"><span></span></label></div>
+        <div class="card row"><div><h3 data-i18n="set.pause">Pause automatic mode</h3><p data-i18n="set.pauseHint">New apps and folders stay as they are until you turn this off.</p></div><label class="toggle"><input type="checkbox" id="paused"><span></span></label></div>
+        <div class="card row"><div><h3 data-i18n="set.updates">Automatic updates</h3><p data-i18n="set.updatesHint">New versions download quietly in the background. You get a notification when one is ready to install.</p></div><label class="toggle"><input type="checkbox" id="autoUpdate"><span></span></label></div>
+        <div class="card row"><div><h3 data-i18n="set.version">Version</h3><p id="updStatus"></p></div>
+          <div style="display:flex;gap:8px"><button class="btn ghost" id="checkUpd" data-i18n="set.check">Check now</button><button class="btn primary" id="installUpd" style="display:none" data-i18n="set.install">Update now</button></div></div>
+        <div class="card row"><div><h3 data-i18n="set.lang">Language</h3></div>
+          <div class="seg" id="langSeg"><button data-v="fa">فارسی</button><button data-v="en">English</button></div></div>
+      </section>
+
+      <section class="page" id="page-about">
+        <h1>Glassify</h1>
+        <p class="lead" data-i18n="ab.lead">Free and open source. Icons are drawn by code, so every theme and every app gets its own glass, made on your PC.</p>
+        <div class="card"><p id="aboutVer"></p><p data-i18n="ab.credits">Glass windows use Windhawk and the mods Translucent Windows, Windows 11 File Explorer Styler, Taskbar Styler and Start Menu Styler by their authors.</p></div>
+      </section>
+    </main>
+
+    <!-- live preview -->
+    <aside class="preview">
+      <div class="pv-head"><span data-i18n="pv.title">Live preview</span><small data-i18n="pv.hint">your wallpaper, your choices</small></div>
+      <div class="desk" id="desk">
+        <div class="desk-icons" id="deskIcons"></div>
+        <div class="pv-window" id="pvWindow">
+          <div class="pv-title"><span>&#xE8B7;</span> <b data-i18n="pv.explorer">Explorer</b><em>— ✕</em></div>
+          <div class="pv-side"><i></i><i></i><i></i><i></i></div>
+          <div class="pv-files" id="pvFiles"></div>
+          <div class="pv-menu" id="pvMenu"><div>Open</div><div>Copy</div><div>Rename</div><div>Properties</div></div>
+        </div>
+        <div class="pv-taskbar" id="pvTaskbar"><div class="tb-inner" id="tbIcons"></div></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- action bar -->
+  <footer class="actionbar">
+    <div class="status"><div class="bar"><i id="bar"></i></div><span id="statusText" data-i18n="st.ready">Ready</span></div>
+    <button class="btn primary" id="applyBtn"><span data-i18n="apply">Apply glass</span></button>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

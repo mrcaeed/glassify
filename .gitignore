@@ -1,0 +1,10 @@
+build/
+dist/
+__pycache__/
+tests/results/
+vendor/si-extract/
+vendor/*.tgz
+*.pyc
+icon-*.png
+dock-preview*.png
+shot-*.png

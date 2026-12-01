@@ -1,0 +1,102 @@
+/* Glassify Dock: every design is a class on <body>. --a is the glass opacity (0..1) from the slider. */
+:root { --a: .35; --size: 48px; --accent: #6E73FF; --accent2: #6EDCFF; --gap: 10px; --pad: 10px; --r: 22px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #fff; user-select: none; }
+.stage { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; perspective: 900px; }
+.dock { position: relative; display: flex; align-items: flex-end; gap: var(--gap); padding: var(--pad) calc(var(--pad) + 6px); border-radius: var(--r);
+  background: rgba(255, 255, 255, var(--a)); border: 1px solid rgba(255, 255, 255, calc(var(--a) + .25));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.15), 0 10px 30px rgba(0,0,0,.35); transition: all .35s; }
+.dock::before { /* gloss band */ content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: var(--r) var(--r) 40% 40% / var(--r) var(--r) 14px 14px;
+  background: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,0)); pointer-events: none; }
+.items { display: flex; align-items: flex-end; gap: var(--gap); }
+.item { position: relative; width: var(--size); height: var(--size); display: grid; place-items: center; cursor: pointer;
+  transition: transform .18s cubic-bezier(.3,1.6,.5,1), margin .18s; transform-origin: 50% 100%; }
+.item img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); pointer-events: none; }
+.item:hover { transform: translateY(-6px) scale(1.28); margin: 0 8px; }
+.item.near { transform: translateY(-3px) scale(1.12); margin: 0 3px; }
+.item:active { transform: translateY(-2px) scale(1.12); }
+.item.bounce { animation: bounce .55s 2; }
+@keyframes bounce { 50% { transform: translateY(-18px); } }
+.item .ind { position: absolute; bottom: -7px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 6px #fff; opacity: 0; transition: .2s; }
+.item.open .ind { opacity: 1; }
+.item.active .ind { width: 16px; margin-left: -8px; border-radius: 3px; background: var(--accent2); box-shadow: 0 0 10px var(--accent2); }
+.start img { filter: drop-shadow(0 0 10px var(--accent)); }
+.sep { width: 1px; align-self: stretch; margin: 4px 2px; background: linear-gradient(transparent, rgba(255,255,255,.5), transparent); }
+.clock { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6px; height: var(--size); line-height: 1.15; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.clock b { font-size: 15px; font-weight: 600; }
+.clock small { opacity: .8; }
+.lightbar { display: none; }
+.tip { position: fixed; padding: 4px 10px; border-radius: 8px; background: rgba(20,22,40,.85); border: 1px solid rgba(255,255,255,.2); font-size: 12px; pointer-events: none; opacity: 0; transition: opacity .15s; white-space: nowrap; }
+
+/* ============ designs ============ */
+/* 1 Crystal: crystal-clear floating glass */
+body.crystal .dock { background: rgba(255,255,255, calc(var(--a) * .5)); }
+/* 2 Frosted: milky frosted glass */
+body.frosted .dock { background: rgba(235,240,255, calc(var(--a) + .2)); backdrop-filter: blur(20px); }
+body.frosted .clock { color: #fff; }
+/* 3 Lamp: a little lamp glows under every icon, light falls upward */
+body.lamp .dock { background: rgba(20,22,40, var(--a)); }
+body.lamp .item::after { content: ""; position: absolute; bottom: -9px; left: 50%; width: 70%; height: 6px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(#fff6d0, #ffbf47 45%, transparent 70%); box-shadow: 0 0 14px 4px rgba(255,190,70,.55); }
+body.lamp .item::before { content: ""; position: absolute; bottom: -4px; left: 50%; width: 120%; height: 160%; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,200,90,.35), transparent 65%); pointer-events: none; }
+body.lamp .item .ind { display: none; }
+body.lamp .item.open::after { background: radial-gradient(#fff, #7fd9ff 45%, transparent 70%); box-shadow: 0 0 16px 6px rgba(110,220,255,.7); }
+/* 4 Neon: glass tube outline */
+body.neon .dock { background: rgba(10,10,25, var(--a)); border: 2px solid var(--accent2); box-shadow: 0 0 12px var(--accent2), inset 0 0 12px var(--accent2), 0 0 40px color-mix(in srgb, var(--accent) 60%, transparent); }
+body.neon .dock::before { display: none; }
+body.neon .item:hover img { filter: drop-shadow(0 0 8px var(--accent2)); }
+/* 5 Bubbles: every app in its own glass bubble */
+body.bubbles .dock { background: transparent; border: 0; box-shadow: none; }
+body.bubbles .dock::before { display: none; }
+body.bubbles .item { width: calc(var(--size) + 16px); height: calc(var(--size) + 16px); padding: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.85), rgba(255,255,255, var(--a)) 22%, rgba(255,255,255, calc(var(--a) * .4)) 60%, rgba(255,255,255,.5) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), inset -4px -6px 12px rgba(255,255,255,.25), 0 8px 18px rgba(0,0,0,.3); }
+/* 6 Islands: three separate glass islands */
+body.islands .dock { background: transparent; border: 0; box-shadow: none; gap: 16px; }
+body.islands .dock::before { display: none; }
+body.islands .items, body.islands .clock { padding: 8px 12px; border-radius: 18px; background: rgba(255,255,255, var(--a)); border: 1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 8px 20px rgba(0,0,0,.3); }
+/* 7 Shelf 3D: icons stand on a tilted glass shelf with reflections */
+body.shelf .dock { background: transparent; border: 0; box-shadow: none; padding-bottom: 18px; }
+body.shelf .dock::before { display: none; }
+body.shelf .dock::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; transform: rotateX(62deg); transform-origin: 50% 100%;
+  background: linear-gradient(rgba(255,255,255, calc(var(--a) + .2)), rgba(255,255,255, calc(var(--a) * .3))); border: 1px solid rgba(255,255,255,.6); border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(255,255,255,.4), 0 14px 26px rgba(0,0,0,.45); }
+body.shelf .item img { -webkit-box-reflect: below 2px linear-gradient(transparent 60%, rgba(255,255,255,.35)); }
+body.shelf .items, body.shelf .clock { position: relative; z-index: 1; }
+/* 8 Orbit: round glass pods */
+body.orbit .dock { border-radius: 999px; padding: 8px 18px; }
+body.orbit .item { border-radius: 50%; background: rgba(255,255,255,.12); padding: 6px; width: calc(var(--size) + 10px); height: calc(var(--size) + 10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+/* 9 Aurora: living light behind the glass */
+body.aurora .dock { background: linear-gradient(120deg, rgba(110,115,255, var(--a)), rgba(110,220,255, var(--a)), rgba(240,120,220, var(--a)), rgba(110,115,255, var(--a)));
+  background-size: 300% 100%; animation: aurora 10s linear infinite; }
+@keyframes aurora { to { background-position: 300% 0; } }
+/* 10 Spotlight: a beam from above lights the icon under the mouse */
+body.spotlight .dock { background: rgba(15,16,30, var(--a)); }
+body.spotlight .item::before { content: ""; position: absolute; left: 50%; bottom: 20%; width: 160%; height: 260%; transform: translateX(-50%);
+  background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(255,255,230,.35) 20deg, transparent 40deg); opacity: 0; transition: opacity .25s; pointer-events: none; }
+body.spotlight .item:hover::before { opacity: 1; }
+/* 11 Floating: no bar at all, just icons with a soft reflection */
+body.floating .dock { background: transparent; border: 0; box-shadow: none; }
+body.floating .dock::before { display: none; }
+body.floating .item img { -webkit-box-reflect: below 3px linear-gradient(transparent 55%, rgba(255,255,255,.3)); }
+/* 12 Classic bar: full width glass bar like Windows, pinned to the bottom */
+body.fullbar .stage { padding-bottom: 0; }
+body.fullbar .dock { width: 100%; border-radius: 0; justify-content: center; border-width: 1px 0 0; }
+body.fullbar .clock { position: absolute; right: 14px; bottom: 10px; }
+body.fullbar .item:hover { transform: translateY(-2px) scale(1.08); margin: 0; }
+/* 13 Halo: the open app wears a glowing ring */
+body.halo .item.open img { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--accent2)); }
+body.halo .item.active::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--accent2); box-shadow: 0 0 14px var(--accent2); animation: spin 3s linear infinite; border-top-color: transparent; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* 14 Wave: icons breathe in a soft wave */
+body.wave .item { animation: wave 3.2s ease-in-out infinite; }
+body.wave .item:nth-child(2n) { animation-delay: .4s; } body.wave .item:nth-child(3n) { animation-delay: .8s; }
+@keyframes wave { 50% { transform: translateY(-4px); } }
+/* 15 Prism: a rainbow edge like light through a prism */
+body.prism .dock { border: 2px solid transparent; background: linear-gradient(rgba(255,255,255, var(--a)), rgba(255,255,255, var(--a))) padding-box,
+  linear-gradient(90deg, #ff5f6d, #ffc371, #6eff9a, #6edcff, #b06eff, #ff5f6d) border-box; background-size: auto, 200% 100%; animation: prism 6s linear infinite; }
+@keyframes prism { to { background-position: 0 0, 200% 0; } }
+/* 16 Ice: cold blue crystal with frost sparkle */
+body.ice .dock { background: linear-gradient(rgba(200,235,255, calc(var(--a) + .1)), rgba(120,180,255, var(--a))); border-color: rgba(220,245,255,.9);
+  box-shadow: inset 0 0 18px rgba(255,255,255,.55), 0 0 22px rgba(130,200,255,.45); }
