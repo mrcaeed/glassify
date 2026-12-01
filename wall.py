@@ -89,7 +89,10 @@ const f = __FILE__, vid = /\\.(mp4|webm|mkv|mov)$/i.test(f);
 const el = document.createElement(vid ? 'video' : 'img');
 if (vid) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; }
 el.src = encodeURIComponent(f); document.body.appendChild(el);
-window.pause = p => { if (vid) p ? el.pause() : el.play(); };
+let want = true;
+window.pause = p => { want = !p; if (vid) p ? el.pause() : el.play(); };
+// if Windows/Chromium pauses the video by itself (window covered, focus moved), start it again
+if (vid) setInterval(() => { if (want && el.paused) el.play().catch(() => {}); }, 1000);
 </script></body></html>"""
 
 
