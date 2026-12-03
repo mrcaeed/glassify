@@ -14,7 +14,7 @@
 ## What it does
 
 - **Glass icons for everything.** Folders, This PC, the Recycle Bin, drives, file types and the icons of **your own apps** are redrawn as glass on your PC, in the colour you pick. There are six styles: Bubble, Liquid, Crystal, Neon, Lens and Fade.
-- **A glass taskbar with 55+ designs.** These include crystal, liquid glass, neon, aurora, prism, galaxy and LED, plus curved and floating designs. You can choose round icons and smart hide. It keeps the real Windows features: right-click an app and you get its own jump list, and the clock, Wi-Fi, sound, language, touch keyboard and hidden-icons buttons all work.
+- **A glass taskbar with 55+ designs.** These include a Mac-style dock whose icons grow under the mouse, crystal, liquid glass, neon, aurora, prism, galaxy and LED, plus curved and floating designs. You can choose round icons and smart hide. It keeps the real Windows features: right-click an app and you get its own jump list, and the clock, Wi-Fi, sound, language, touch keyboard and hidden-icons buttons all work.
 - **Living wallpapers.** Glassy has 21 animated glass scenes of its own, plus live cameras from around the world sorted by country. It can also play hundreds of free-licence videos and 4K photos from Wikimedia Commons, in 23 categories, or any video or picture of your own. Moving wallpapers pause by themselves during games and full-screen video.
 - **Stars & fandom.** Football players and clubs, anime, games and films open on the sites that publish them as live wallpapers. When you download one there, Glassy offers to set it at once.
 - **Live preview.** The preview shows your own wallpaper and your choices before anything is changed.

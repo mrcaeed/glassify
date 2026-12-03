@@ -111,5 +111,57 @@ Check $ok 'D: compatibility mode draws the window'
 Check $gpu 'D: WebView2 really runs without GPU'
 StopAll
 
+# E: Glassy's own taskbar in Mac style: it shows, icons grow under the mouse, and the Windows taskbar comes back when it closes
+Reset @{ dock = $false; dockStyle = 'mac'; dockSize = 44 }
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class W32 {
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t);
+  [StructLayout(LayoutKind.Sequential)] public struct APPBARDATA { public int cbSize; public IntPtr hWnd; public uint msg; public uint edge; public int l, t, r, b; public IntPtr lParam; }
+  [DllImport("shell32.dll")] public static extern uint SHAppBarMessage(uint m, ref APPBARDATA d);
+  public static uint TaskbarState() { var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(d); return SHAppBarMessage(4, ref d); }
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+  // visible top-level windows of a process, as "title" lines
+  public static string[] Windows(uint pid) {
+    var list = new System.Collections.Generic.List<string>();
+    EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p);
+      if (p == pid && IsWindowVisible(h)) { var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256); list.Add(sb.ToString()); } return true; }, IntPtr.Zero);
+    return list.ToArray();
+  }
+}
+'@
+$before = [W32]::TaskbarState()
+$apps = @(Start-Process notepad -PassThru; Start-Process explorer 'C:\Windows' -PassThru)
+$dockProc = Start-Process $Exe '--dock' -PassThru
+$dockWin = $false
+# (by process, not FindWindow: PowerShell turns $null into "" so FindWindow($null, ...) never matches)
+function DockShown { -not $dockProc.HasExited -and ([W32]::Windows([uint32]$dockProc.Id) -contains 'Glassify Dock') }
+for ($i = 0; $i -lt 60 -and -not $dockWin; $i++) { Start-Sleep 1; $dockWin = DockShown }
+"dock process alive: $(-not $dockProc.HasExited)  windows: $([W32]::Windows([uint32]$dockProc.Id) -join ' | ')"
+Get-Process Glassify -ErrorAction SilentlyContinue | ForEach-Object { "Glassify pid $($_.Id): $([W32]::Windows([uint32]$_.Id) -join ' | ')" }
+Start-Sleep 8
+[W32]::SetCursorPos(5, 5) | Out-Null; Start-Sleep 1; Shot 'E-mac-dock'
+$b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+for ($x = [int]($b.Width / 2 - 260); $x -le [int]($b.Width / 2 - 60); $x += 10) { [W32]::SetCursorPos($x, $b.Height - 36) | Out-Null; Start-Sleep -Milliseconds 30 }
+Start-Sleep 1; Shot 'E-mac-dock-hover'
+[W32]::SetCursorPos(5, 5) | Out-Null; Start-Sleep 1
+Check $dockWin 'E: Mac-style taskbar window opens'
+Check (-not $dockProc.HasExited) 'E: taskbar process keeps running'
+Check (DockShown) 'E: taskbar still shown after hovering'
+New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
+$gone = $false
+for ($i = 0; $i -lt 20 -and -not $gone; $i++) { Start-Sleep 1; $gone = -not (DockShown) }
+Start-Sleep 2
+Check $gone 'E: taskbar closes when asked'
+Check ([W32]::TaskbarState() -eq $before) 'E: Windows taskbar setting restored'
+Save 'E'
+$apps | Stop-Process -Force -ErrorAction SilentlyContinue
+StopAll
+
 if ($fail.Count) { "FAILED: $($fail -join '; ')"; exit 1 }
 'all start-up tests passed'

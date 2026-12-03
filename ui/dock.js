@@ -69,6 +69,18 @@ function bind() {
     const a = apps[+el.dataset.i]; tip(a.windows && a.windows.length ? a.windows[0].title : a.name, el);
   };
   box.onmouseleave = () => { bind.hover = null; $('#tip').style.opacity = 0; box.querySelectorAll('.near').forEach(x => x.classList.remove('near')); };
+  const dk = $('#dock');
+  // Mac style: magnify only while the mouse is on the bar, or on an icon that has already grown above it
+  addEventListener('mousemove', e => {
+    if (!cfg || cfg.style !== 'mac' || $('#menu')) return;
+    const r = dk.getBoundingClientRect();
+    let top = r.top;
+    if (magnify.on) document.querySelectorAll('.item img').forEach(i => { const q = i.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right) top = Math.min(top, q.top); });
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= top && e.clientY <= r.bottom) { magnifyOn(); magnify(e); }
+    else magnifyOff();
+  });
+  dk.addEventListener('mouseleave', () => magnifyOff());
+  document.documentElement.addEventListener('mouseleave', () => magnifyOff());
   $('#start').onclick = () => pywebview.api.start();
   $('#start').onmouseenter = e => tip('Start', e.currentTarget);
   $('#start').onmouseleave = () => $('#tip').style.opacity = 0;
@@ -127,10 +139,11 @@ function menu(el, a) {
 function closeMenu() { const m = $('#menu'); if (m) { m.remove(); syncRegion.last = ''; syncRegion(); } }
 
 function tip(text, el) {
-  const tp = $('#tip'); tp.textContent = text;
-  const r = el.getBoundingClientRect();
+  const tp = $('#tip'); tp.textContent = text; tip.el = el;
+  const pic = cfg && cfg.style === 'mac' && el.classList.contains('item') ? el.querySelector('img') : null;
+  const r = (pic || el).getBoundingClientRect();
   tp.style.left = Math.max(4, Math.min(innerWidth - tp.offsetWidth - 4, r.left + r.width / 2 - tp.offsetWidth / 2)) + 'px';
-  tp.style.top = (r.top - 40) + 'px'; tp.style.opacity = 1;
+  tp.style.top = (r.top - (pic ? 34 : 40)) + 'px'; tp.style.opacity = 1;
 }
 
 // the dock never grows wider than the screen: the app strip scrolls instead
@@ -172,12 +185,54 @@ function shape() {
 function syncRegion(wide) {
   const k = window.devicePixelRatio || 1;
   if (wide === true) { syncRegion.last = 'wide'; pywebview.api.set_region(0, 0, innerWidth * k, innerHeight * k, 0); return; }
+  if (magnify.on) return;                                     // Mac style: the dock is growing under the mouse
   const r = $('#dock').getBoundingClientRect();
   const top = Math.max(0, r.top - 64), radius = cfg && cfg.style === 'fullbar' ? 0 : 28;
   const key = [r.left, top, r.width, r.bottom].map(Math.round).join(',');
   if (key === syncRegion.last) return;                      // nothing moved: leave the window alone
   syncRegion.last = key;
   pywebview.api.set_region(r.left * k - 4, top * k, (r.width + 8) * k, (r.bottom - top + 6) * k, radius * k);
+}
+
+// Mac style: icons grow smoothly with the mouse and push their neighbours apart (no flicker: positions are worked out
+// in "icon units" from the item under the mouse, so growing icons never move the target under the cursor)
+const REACH = 2.2;
+function magnify(e) {
+  if (!cfg || cfg.style !== 'mac') return;
+  const its = [$('#start'), ...document.querySelectorAll('#items .item')];
+  let p = null;
+  if (e) {
+    const x = e.clientX;
+    for (let i = 0; i < its.length; i++) {
+      const r = its[i].getBoundingClientRect();
+      if (x < r.left) { p = i; break; }                       // in the gap before this icon
+      if (x <= r.right) { p = i + (x - r.left) / Math.max(1, r.width); break; }
+    }
+    if (p === null) p = its.length + (x - its[its.length - 1].getBoundingClientRect().right) / cfg.size;   // over the tray: fade out
+    if (x < its[0].getBoundingClientRect().left) p = (x - its[0].getBoundingClientRect().left) / cfg.size;
+  }
+  // grow as much as the window has room for above the bar (the label needs ~38px), never more than 1.8x
+  const room = $('#dock').getBoundingClientRect().top - 38, MAG = Math.max(1.2, Math.min(1.8, 1 + room / cfg.size));
+  const frame = () => {
+    its.forEach((el, i) => {
+      const d = p === null ? 99 : Math.abs(i + .5 - p) / REACH;
+      const m = d >= 1 ? 1 : 1 + (MAG - 1) * Math.cos(d * Math.PI / 2) ** 2;
+      el.style.setProperty('--m', m.toFixed(3));
+    });
+    if (tip.el && $('#tip').style.opacity === '1') tip($('#tip').textContent, tip.el);
+  };
+  cancelAnimationFrame(magnify.raf); magnify.raf = requestAnimationFrame(frame);
+}
+function magnifyOn() {
+  if (!cfg || cfg.style !== 'mac' || magnify.on) return;
+  clearTimeout(magnify.t); magnify.on = true; document.body.classList.add('magnify');
+  if (!document.body.classList.contains('demo')) { syncRegion.last = ''; syncRegion(true); }
+}
+function magnifyOff() {
+  if (!magnify.on) return;
+  document.body.classList.remove('magnify'); magnify(null);
+  clearTimeout(magnify.t);
+  magnify.t = setTimeout(() => { magnify.on = false; fit(); syncRegion.last = ''; if (!$('#menu')) syncRegion(); }, 320);
 }
 
 function tick() {
@@ -230,6 +285,7 @@ async function start() {
     const restyle = c.style !== cfg.style || c.size !== cfg.size || c.compact !== cfg.compact;
     if (restyle) syncRegion(true);
     cfg = c; applyCfg(); shape();
+    if (c.style !== 'mac') { magnify.on = false; document.body.classList.remove('magnify'); document.querySelectorAll('.item').forEach(x => x.style.removeProperty('--m')); }
     if (restyle) setTimeout(() => syncRegion(), 450);
   }, 600);
 }

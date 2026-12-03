@@ -70,6 +70,6 @@ jobs:
           $notes = Get-Content "docs\releases\$ver.json" -Raw | ConvertFrom-Json
           $manifest = [ordered]@{ version = $ver; url = "https://github.com/${{ github.repository }}/releases/download/v$ver/Glassify-Setup-$ver.exe"; sha256 = $sha; notes = $notes }
           [IO.File]::WriteAllText("$PWD\latest.json", ($manifest | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
-          $body = "## Glassy $ver`n`n- **Fixed:** $($notes.en.Substring($notes.en.IndexOf(':') + 2))`n`nSHA-256: ``$sha``"
+          $body = "## Glassy $ver`n`n- $($notes.en.Substring($notes.en.IndexOf(':') + 2))`n`nSHA-256: ``$sha``"
           [IO.File]::WriteAllText("$PWD\notes.md", $body, (New-Object Text.UTF8Encoding $false))
           gh release create "v$ver" $setup latest.json --title "Glassy $ver" --notes-file notes.md --latest
