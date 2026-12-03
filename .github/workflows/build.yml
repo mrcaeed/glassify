@@ -32,7 +32,8 @@ jobs:
         shell: pwsh
         run: |
           $setup = Get-ChildItem build\out\Glassify-Setup-*.exe | Select-Object -First 1
-          Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DIR=C:\GlassyTest' -Wait
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DIR=C:\GlassyTest' -PassThru
+          $p.WaitForExit()   # not -Wait: that also waits for the Glassy window the installer opens
           Start-Sleep 8
           Get-Process Glassify -ErrorAction SilentlyContinue | Stop-Process -Force
           Test-Path C:\GlassyTest\Glassify.exe
