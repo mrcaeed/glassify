@@ -60,25 +60,35 @@ Check $first 'B: empty window detected'
 Check $gpu 'B: restarted in compatibility mode (WebView2 without GPU)'
 Check $panel 'B: help panel shown after compatibility mode also failed'
 Check ((Get-Content "$data\settings.json" -Raw | ConvertFrom-Json).gpuOff -eq $true) 'B: compatibility mode remembered'
-# the panel's Close button must end the app: press it through UI Automation
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-$root = [System.Windows.Automation.AutomationElement]::RootElement
-$byName = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Close Glassy'
-$isBtn = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::Button)
-$cond = New-Object System.Windows.Automation.AndCondition $byName, $isBtn
-$gp = Get-Process Glassify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-"Glassy window: $($gp.Id) $($gp.MainWindowHandle) '$($gp.MainWindowTitle)'"
-$btn = $null
-if ($gp) {
-  $win = [System.Windows.Automation.AutomationElement]::FromHandle($gp.MainWindowHandle)
-  $btn = $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
-  if (-not $btn) { $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isBtn) | ForEach-Object { "button: " + $_.Current.Name } }
+# the panel's Close button must end the app: find it among the window's child controls and click it
+Add-Type @"
+using System; using System.Text; using System.Runtime.InteropServices;
+public static class Kids {
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+  public static IntPtr Find(IntPtr top, string text) {
+    IntPtr found = IntPtr.Zero;
+    EnumChildWindows(top, (h, l) => { var sb = new StringBuilder(256); GetWindowText(h, sb, 256);
+      if (sb.ToString() == text) { found = h; return false; } return true; }, IntPtr.Zero);
+    return found;
+  }
+  public static string All(IntPtr top) {
+    var all = new StringBuilder();
+    EnumChildWindows(top, (h, l) => { var sb = new StringBuilder(256); GetWindowText(h, sb, 256); all.Append("[" + sb + "] "); return true; }, IntPtr.Zero);
+    return all.ToString();
+  }
 }
-"close button found: $([bool]$btn)"
-if ($btn) { try { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { "invoke: $_"; $btn.SetFocus(); [System.Windows.Forms.SendKeys]::SendWait(' ') } }
+"@
+$gp = Get-Process Glassify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+$btn = if ($gp) { [Kids]::Find($gp.MainWindowHandle, 'Close Glassy') } else { [IntPtr]::Zero }
+"close button found: $($btn -ne [IntPtr]::Zero)"
+if ($gp -and $btn -eq [IntPtr]::Zero) { "child windows: " + [Kids]::All($gp.MainWindowHandle) }
+if ($btn -ne [IntPtr]::Zero) { [void][Kids]::SendMessage($btn, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) }   # BM_CLICK
 Start-Sleep 6
 Get-Content "$data\\ui.log" -Tail 5
-Check ($btn -and -not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'B: Close Glassy button quits the app'
+Check (($btn -ne [IntPtr]::Zero) -and -not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'B: Close Glassy button quits the app'
 $env:GLASSY_SELFTEST_BLANK = $null
 
 # C: WebView2 can't start at all
