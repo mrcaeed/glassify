@@ -224,17 +224,6 @@ def watch(api, win, safe, retried, data_dir, load_settings, save_settings, lang,
         u, _ = _api()
         return bool(h and u.IsWindowVisible(h) and not u.IsIconic(h))
 
-    if os.environ.get("GLASSY_SELFTEST_BLANK"):            # test hook: hide the page as a broken driver would
-        def _hide():
-            try:
-                import clr  # noqa: F401  (makes the .NET namespaces importable)
-                from System import Action
-                time.sleep(1.5)
-                win.native.Invoke(Action(lambda: setattr(win.native.browser.webview, "Visible", False)))
-            except Exception as e:
-                log("selftest: %s" % e)
-        threading.Thread(target=_hide, daemon=True).start()
-
     # 1. the page must load and call ui_ready() within UI_TIMEOUT seconds of being on screen
     waited = 0.0
     while not api._ui_ready:
@@ -244,6 +233,14 @@ def watch(api, win, safe, retried, data_dir, load_settings, save_settings, lang,
         if waited >= UI_TIMEOUT:
             return _failed(api, win, safe, retried, "the page did not load in %ds" % UI_TIMEOUT, data_dir,
                            load_settings, save_settings, lang, release_mutex, log)
+    if os.environ.get("GLASSY_SELFTEST_BLANK"):            # test hook: hide the page as a broken driver would
+        try:
+            import clr  # noqa: F401  (makes the .NET namespaces importable)
+            from System import Action
+            win.native.Invoke(Action(lambda: setattr(win.native.browser.webview, "Visible", False)))
+            log("selftest: page hidden")
+        except Exception as e:
+            log("selftest: %s" % e)
     if load_settings().get("renderCheck") is False:
         log("render: page ready (screen check off)")
         return
