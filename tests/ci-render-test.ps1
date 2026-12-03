@@ -63,9 +63,11 @@ Check ((Get-Content "$data\settings.json" -Raw | ConvertFrom-Json).gpuOff -eq $t
 # the panel's Close button must end the app: press it through UI Automation
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $root = [System.Windows.Automation.AutomationElement]::RootElement
-$cond = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Close Glassy'
+$byName = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Close Glassy'
+$isBtn = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::Button)
+$cond = New-Object System.Windows.Automation.AndCondition $byName, $isBtn
 $btn = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
-if ($btn) { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+if ($btn) { try { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { "invoke: $_"; $btn.SetFocus(); [System.Windows.Forms.SendKeys]::SendWait(' ') } }
 Start-Sleep 6
 Check ($btn -and -not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'B: Close Glassy button quits the app'
 $env:GLASSY_SELFTEST_BLANK = $null
