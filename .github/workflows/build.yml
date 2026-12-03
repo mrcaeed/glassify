@@ -1,0 +1,75 @@
+name: Build and test (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["fix/**", "build/**"]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller pywebview pystray pillow pythonnet pywin32
+          python -m pip freeze
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build app and installer
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Install it like a user would
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem build\out\Glassify-Setup-*.exe | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DIR=C:\GlassyTest' -PassThru
+          $p.WaitForExit()   # not -Wait: that also waits for the Glassy window the installer opens
+          Start-Sleep 8
+          Get-Process Glassify -ErrorAction SilentlyContinue | Stop-Process -Force
+          Test-Path C:\GlassyTest\Glassify.exe
+
+      - name: Start-up tests (normal, blank screen, broken WebView2)
+        shell: pwsh
+        run: ./tests/ci-render-test.ps1 -Exe C:\GlassyTest\Glassify.exe
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: tests/results/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: build/out/Glassify-Setup-*.exe
+
+      - name: Publish the release (tags only, after every test passed)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ver = '${{ github.ref_name }}'.TrimStart('v')
+          $setup = "build\out\Glassify-Setup-$ver.exe"
+          if (-not (Test-Path $setup)) { throw "installer $setup missing" }
+          $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          $notes = Get-Content "docs\releases\$ver.json" -Raw | ConvertFrom-Json
+          $manifest = [ordered]@{ version = $ver; url = "https://github.com/${{ github.repository }}/releases/download/v$ver/Glassify-Setup-$ver.exe"; sha256 = $sha; notes = $notes }
+          [IO.File]::WriteAllText("$PWD\latest.json", ($manifest | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
+          $body = "## Glassy $ver`n`n- **Fixed:** $($notes.en.Substring($notes.en.IndexOf(':') + 2))`n`nSHA-256: ``$sha``"
+          [IO.File]::WriteAllText("$PWD\notes.md", $body, (New-Object Text.UTF8Encoding $false))
+          gh release create "v$ver" $setup latest.json --title "Glassy $ver" --notes-file notes.md --latest

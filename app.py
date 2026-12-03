@@ -33,7 +33,8 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.1.2"
+APP_VERSION = "1.1.3"
+SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
 RES = getattr(sys, "_MEIPASS", ROOT)
@@ -54,6 +55,8 @@ THEMES = {
 }
 CREATE_NO_WINDOW = 0x08000000
 os.makedirs(DATA, exist_ok=True)
+import renderguard
+renderguard.capture_webview_log(DATA)
 
 
 def is_admin():
@@ -135,7 +138,15 @@ class Api:
             "autostart": self.get_autostart(), "paused": self.is_paused(), "dock": self.dock_running(),
             "update": self._updater.last if self._updater else {"state": "idle"},
             "autoUpdate": load_settings().get("autoUpdate", True),
+            "safeGpu": SAFE_GPU,
         }
+
+    _ui_ready = False
+
+    def ui_ready(self):
+        """The page calls this as soon as its script runs: the window is working."""
+        self._ui_ready = True
+        return True
 
     def save_settings(self, s):
         cur = load_settings()
@@ -1120,6 +1131,25 @@ def start_dock(api):
     api._dock_proc = subprocess.Popen(args, creationflags=CREATE_NO_WINDOW)
 
 
+def toggle_safe_gpu(api):
+    """Tray menu: switch compatibility display mode on or off; Glassy restarts to use it."""
+    s = load_settings()
+    s["gpuOff"] = not SAFE_GPU
+    s.pop("renderCheck", None)
+    api.save_settings(s)
+    renderguard.restart(api, ["--safe-gpu"] if s["gpuOff"] else [], release_app_mutex, api.log)
+
+
+def release_app_mutex():
+    global _app_mutex
+    if _app_mutex:
+        ctypes.windll.kernel32.CloseHandle(_app_mutex)
+        _app_mutex = None
+
+
+_app_mutex = None
+
+
 def start_tray(api, window):
     """Icon next to the clock: open, pause/resume automatic mode, restore, quit."""
     try:
@@ -1142,6 +1172,8 @@ def start_tray(api, window):
                          checked=lambda item: api.get_autostart()),
         pystray.MenuItem(lambda item: T("", "", "update") + (api._updater.ready["version"] if api._updater and api._updater.ready else ""),
                          lambda *_: api.install_update(), visible=lambda item: bool(api._updater and api._updater.ready)),
+        pystray.MenuItem(lambda item: renderguard.TXT["safe"].get(load_settings().get("lang") or "en") or renderguard.TXT["safe"]["en"],
+                         lambda *_: toggle_safe_gpu(api), checked=lambda item: SAFE_GPU),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(T("", "", "restore"), lambda *_: (show(), api.run("restore"))),
         pystray.MenuItem(T("", "", "quit"), lambda *_: api.quit()),
@@ -1202,6 +1234,9 @@ def main():
         ctypes.windll.user32.MessageBoxW(None, "Glassy needs the Microsoft Edge WebView2 Runtime. The download page will open now.", "Glassy", 0x40)
         os.startfile("https://go.microsoft.com/fwlink/p/?LinkId=2124703")
         return
+    global SAFE_GPU
+    SAFE_GPU = "--safe-gpu" in sys.argv or bool(load_settings().get("gpuOff"))
+    storage = renderguard.prepare(SAFE_GPU, DATA)
     api = Api()
     win = webview.create_window(
         "Glassy", os.path.join(RES, "ui", "index.html"), js_api=api,
@@ -1272,6 +1307,10 @@ def main():
                 except Exception:
                     pass
     threading.Thread(target=watch_show, daemon=True).start()
+    # never an empty window that can't be closed: check the page really shows, else compatibility mode / help panel
+    threading.Thread(target=renderguard.watch, daemon=True, args=(
+        api, win, SAFE_GPU, "--render-retry" in sys.argv, DATA, load_settings, lambda s: api.save_settings(s),
+        lambda: load_settings().get("lang"), release_app_mutex, api.log)).start()
     api._tray = start_tray(api, win)
     import dock
     dock.restore_taskbar_if_needed()      # in case a dock was killed without cleaning up
@@ -1315,7 +1354,9 @@ def main():
         pass
     api._updater = Updater(DATA, APP_VERSION, load_settings().get("updateUrl"), on_ready=api._on_update_ready, log=api.log)
     api._updater.start(enabled=lambda: load_settings().get("autoUpdate", True))
-    webview.start(debug=("--debug" in sys.argv), gui="edgechromium")
+    if storage:
+        os.makedirs(storage, exist_ok=True)
+    webview.start(debug=("--debug" in sys.argv), gui="edgechromium", storage_path=storage)
 
 
 if __name__ == "__main__":

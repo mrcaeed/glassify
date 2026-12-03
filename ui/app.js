@@ -795,6 +795,7 @@ let started = false;
 async function start() {
   if (started || !(window.pywebview && pywebview.api && pywebview.api.get_state)) return;
   started = true;
+  try { pywebview.api.ui_ready && pywebview.api.ui_ready(); } catch (_) {}   // tells the app the window works
   try { await init(); } catch (e) { started = false; const s = document.getElementById('statusText'); if (s) s.textContent = 'UI error: ' + e; try { pywebview.api.log(String(e && e.stack || e)); } catch (_) {} }
 }
 window.addEventListener('pywebviewready', start);
