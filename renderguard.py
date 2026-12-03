@@ -207,7 +207,7 @@ def screen_blank(hwnd):
             hi[c] = max(hi[c], v)
     spread = max(hi[c] - lo[c] for c in range(3))
     _last_reason = "colour spread %d" % spread
-    return spread <= 12
+    return spread <= 60          # a drawn page always has bright text and colour (spread ~255); an empty one ~0-30
 
 
 # ------------------------------------------------------------------ the watch
