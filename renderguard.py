@@ -100,8 +100,30 @@ def prepare(safe, data_dir):
     """Call before webview.start(). In compatibility mode WebView2 draws without the graphics card."""
     if safe:
         os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = SAFE_ARGS
+        _inject_args()
         return os.path.join(data_dir, "webview2")       # its own profile folder (not in %TEMP%)
     return None
+
+
+def _inject_args():
+    """pywebview sets WebView2's AdditionalBrowserArguments itself, which overrides the environment variable.
+    It reads settings['ALLOW_FILE_URLS'] right after setting them: add our switches at that moment."""
+    import webview
+    from webview.util import ImmutableDict
+
+    class _Settings(ImmutableDict):
+        def __getitem__(self, key):
+            if key == "ALLOW_FILE_URLS":
+                try:
+                    props = sys._getframe(1).f_locals.get("props")
+                    cur = str(props.AdditionalBrowserArguments or "") if props is not None else None
+                    if cur is not None and "--disable-gpu " not in cur + " ":
+                        props.AdditionalBrowserArguments = (cur + " " + SAFE_ARGS.replace("--disable-features=ElasticOverscroll ", "")).strip()
+                except Exception:
+                    pass
+            return super().__getitem__(key)
+
+    webview.settings.__class__ = _Settings
 
 
 # ------------------------------------------------------------------ what is on the screen
@@ -205,6 +227,7 @@ def watch(api, win, safe, retried, data_dir, load_settings, save_settings, lang,
     if os.environ.get("GLASSY_SELFTEST_BLANK"):            # test hook: hide the page as a broken driver would
         def _hide():
             try:
+                import clr  # noqa: F401  (makes the .NET namespaces importable)
                 from System import Action
                 time.sleep(1.5)
                 win.native.Invoke(Action(lambda: setattr(win.native.browser.webview, "Visible", False)))
