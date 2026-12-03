@@ -1,0 +1,4 @@
+{
+  "en": "Glassy 1.1.3: Glassy no longer gets stuck as an empty window on PCs where Edge WebView2 or the graphics driver doesn't draw. It switches to a compatibility mode by itself, and if that fails too it explains what to do and can always be closed.",
+  "fa": "Glassy 1.1.3: روی کامپیوترهایی که WebView2 یا درایور گرافیک درست کار نمی‌کنه، دیگه پنجره‌ی خالی و غیرقابل بستن نمیاد. Glassy خودش میره روی حالت سازگار، و اگه بازم نشد توضیح میده چی کار کنی و همیشه میشه بستش."
+}
