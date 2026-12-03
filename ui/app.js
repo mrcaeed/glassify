@@ -248,7 +248,7 @@ function renderIconSet() {
 }
 
 const DOCK_DESIGNS = [['crystal','Crystal'],['frosted','Frosted'],['lamp','Lamp'],['neon','Neon'],['bubbles','Bubbles'],['islands','Islands'],['shelf','3D Shelf'],['orbit','Orbit'],['aurora','Aurora'],['spotlight','Spotlight'],['floating','Floating'],['fullbar','Full bar'],['halo','Halo'],['wave','Wave'],['prism','Prism'],['ice','Ice'],['led','LED lights'],['stage','Stage lights'],['lantern','Lanterns'],['rgb','RGB strip'],['cyber','Cyber neon'],['liquid','Liquid glass'],['pebbles','Pebbles'],['capsule','Capsules'],['sunset','Sunset'],['galaxy','Galaxy'],['underglow','Underglow'],['rings','Rings'],['smoke','Smoke glass'],['pulse','Pulse'],['mirror','Mirror floor'],['aqua','Aqua'],['arc','Arc'],['smile','Smile curve'],['wavy','Wave line'],['vee','V shape'],['peak','Peak'],['stairs','Stairs'],['zigzag','Zigzag'],['ripple','Ripple'],['hill','Hill'],['sway','Sway'],['glow','Glow pools'],['pedestal','Pedestals 3D'],['constellation','Constellation'],['drawer','Drawer'],['tilt3d','3D slab'],['cube','3D cubes'],['coverflow','Coverflow 3D'],['minimal','Minimal'],['island','Island'],['tube','Glass tube'],['split','Split'],['holo','Hologram']];
-DOCK_DESIGNS.unshift(['clear','Clear glass']);
+DOCK_DESIGNS.unshift(['clear','Clear glass'], ['mac','Mac style']);
 let CATALOG = { designs: [], css: '' };
 async function loadCatalog() {
   try { CATALOG = await pywebview.api.get_catalog(); } catch (e) { return; }

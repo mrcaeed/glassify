@@ -481,3 +481,35 @@ body.frost .clock.tb, body.frost .tb.lang { text-shadow: none; }
 #menu svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #menu button span { display: none; }
 #menu button:hover span { display: inline; }
+
+/* ===================== Mac style: a soft frosted shelf, icons grow under the mouse and push their neighbours apart ===================== */
+/* the bar is drawn by ::before at a fixed height, so magnified icons rise above it instead of stretching it (sizes set by dock.js as --m) */
+body.mac { --gap: 6px; --pad: 6px; --r: 18px; }
+body.mac .dock { background: transparent; border: 0; box-shadow: none; padding: var(--pad) 10px calc(var(--pad) + 2px); align-items: flex-end; }
+body.mac .dock::before { inset: auto 0 0 0; height: calc(var(--size) + var(--pad) * 2 + 2px); border-radius: var(--r);
+  background: linear-gradient(rgba(255,255,255, calc(var(--a) * .55 + .16)), rgba(255,255,255, calc(var(--a) * .45 + .1)));
+  border: 1px solid rgba(255,255,255,.38); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 .5px rgba(0,0,0,.18), 0 12px 32px rgba(0,0,0,.28); }
+body.mac.frost .dock { background-color: transparent !important; box-shadow: none !important; }
+body.mac.frost .dock::before { background: rgba(240,242,250,.6); }
+body.mac .scroll { padding: calc(var(--size) * .8 + 30px) 8px 7px; margin: calc(var(--size) * -.8 - 30px) -8px -7px; }
+body.mac .item { width: calc(var(--size) * var(--m, 1)); transition: width .22s cubic-bezier(.25,.8,.3,1); z-index: 1; }
+body.mac .item img { position: absolute; left: 50%; bottom: 0; width: var(--size); height: var(--size); margin-left: calc(var(--size) / -2);
+  transform: scale(var(--m, 1)); transform-origin: 50% 100%; transition: transform .22s cubic-bezier(.25,.8,.3,1); filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+body.mac.magnify .item, body.mac.magnify .item img { transition-duration: .07s; }
+body.mac .item:hover, body.mac .item.near, body.mac .item:active { transform: none; }
+body.mac .item:active img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)) brightness(.7); }
+body.mac .item.bounce { animation: macbounce .7s cubic-bezier(.3,0,.4,1) 2; }
+@keyframes macbounce { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(calc(var(--size) * -.55)); } }
+body.mac .item .ind { bottom: calc(var(--pad) * -1 + 1px); width: 4px; height: 4px; margin-left: -2px; background: rgba(20,22,30,.75); box-shadow: 0 0 0 .5px rgba(255,255,255,.6); }
+body.mac .item.active .ind { width: 4px; margin-left: -2px; border-radius: 50%; background: rgba(20,22,30,.9); box-shadow: 0 0 0 .5px rgba(255,255,255,.7); }
+body.mac .item.pressed::after { display: none; }
+body.mac .start img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+body.mac .sep { align-self: flex-end; height: calc(var(--size) * .8); margin: 0 5px calc(var(--size) * .1); width: 1px; background: rgba(0,0,0,.22); box-shadow: 1px 0 0 rgba(255,255,255,.35); }
+body.mac .tray .tb { --tb-ic: #1c1e26; --tb-f: none; --tb-r: 8px; --tb-hbg: rgba(0,0,0,.08); --tb-hsh: none; color: #1c1e26; text-shadow: none; }
+body.mac .tray .tb svg { stroke: #1c1e26; filter: none; } body.mac .tray .tb svg circle { fill: #1c1e26; }
+body.mac .batt, body.mac .batt::after { border-color: #1c1e26; } body.mac .batt::after, body.mac .batt i { background: #1c1e26; }
+body.mac .clock.tb { text-shadow: none; }
+body.mac .nav { color: #1c1e26; background: rgba(0,0,0,.07); box-shadow: none; }
+body.mac .tip { padding: 3px 11px 4px; border-radius: 7px; background: rgba(236,236,240,.94); color: #15161c; border: .5px solid rgba(0,0,0,.18);
+  box-shadow: 0 4px 14px rgba(0,0,0,.3); font-size: 13px; }
+body.mac .tip::after { content: ""; position: absolute; left: calc(50% - 6px); bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: rgba(236,236,240,.94); }
