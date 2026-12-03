@@ -13,7 +13,7 @@ if ($LASTEXITCODE) { throw 'engine build failed' }
 
 # window app (asks for admin: it changes system settings)
 & $Python -m PyInstaller --noconfirm --onedir --windowed --name Glassify --icon "$PSScriptRoot\build\glassify.ico" `
-    --paths engine --hidden-import glass_icons --hidden-import glass_styles --hidden-import svgicon --hidden-import dock --hidden-import glasswin --hidden-import wall --hidden-import catalog --hidden-import pystray._win32 `
+    --paths engine --hidden-import glass_icons --hidden-import glass_styles --hidden-import svgicon --hidden-import dock --hidden-import glasswin --hidden-import wall --hidden-import catalog --hidden-import renderguard --hidden-import pystray._win32 `
     --add-data "$PSScriptRoot\vendor\simple-icons;simple-icons" --add-data "$PSScriptRoot\vendor\glyphs;glyphs" `
     --add-data "$PSScriptRoot\ui;ui" --add-data "$PSScriptRoot\engine\glass_icons.py;engine" `
     --workpath build\pyi --distpath dist --specpath build\pyi app.py

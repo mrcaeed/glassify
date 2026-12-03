@@ -1,0 +1,90 @@
+# Start-up checks on a clean Windows: the window must show its page, and when WebView2 can't draw it must
+# fall back to compatibility mode and then to a native help panel with a working Close button.
+param([Parameter(Mandatory)][string]$Exe)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+$out = Join-Path $PSScriptRoot 'results'
+New-Item -ItemType Directory -Force $out | Out-Null
+$data = Join-Path $env:LOCALAPPDATA 'Glassify'
+$fail = @()
+
+function Shot($name) {
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $bmp.Save((Join-Path $out "$name.png")); $g.Dispose(); $bmp.Dispose()
+}
+function StopAll { Get-Process Glassify, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
+function Reset([hashtable]$settings) {
+  StopAll
+  Remove-Item "$data\ui.log", "$data\webview.log" -ErrorAction SilentlyContinue
+  New-Item -ItemType Directory -Force $data | Out-Null
+  $s = @{ autostart = $false; autoUpdate = $false; lang = 'en' } + $settings
+  [IO.File]::WriteAllText("$data\settings.json", ($s | ConvertTo-Json))
+}
+function WaitLog($pattern, $seconds) {
+  for ($i = 0; $i -lt $seconds; $i++) {
+    if ((Test-Path "$data\ui.log") -and (Select-String -Path "$data\ui.log" -Pattern $pattern -Quiet)) { return $true }
+    Start-Sleep 1
+  }
+  return $false
+}
+function GpuOffInUse { [bool](Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -match '--disable-gpu' }) }
+function Save($name) {
+  foreach ($f in 'ui.log', 'webview.log', 'settings.json', 'app-console.log') { if (Test-Path "$data\$f") { Copy-Item "$data\$f" (Join-Path $out "$name-$f") } }
+}
+function Check($ok, $what) { if ($ok) { "PASS  $what" } else { "FAIL  $what"; $script:fail += $what } }
+
+# A: a normal start shows the page
+Reset @{}
+Start-Process $Exe
+$ok = WaitLog 'render: ok' 60
+Shot 'A-normal'; Save 'A'
+Check $ok 'A: normal start draws the window'
+Check (-not (Select-String -Path "$data\ui.log" -Pattern 'render failed' -Quiet -ErrorAction SilentlyContinue)) 'A: no false alarm'
+
+# B: the page is drawn nowhere (as with a broken display driver)
+Reset @{}
+$env:GLASSY_SELFTEST_BLANK = '1'
+Start-Process $Exe
+$first = WaitLog 'render failed \(normal mode\)' 90
+$gpu = $false
+for ($i = 0; $i -lt 30 -and -not $gpu; $i++) { Start-Sleep 1; $gpu = GpuOffInUse }
+$panel = WaitLog 'fallback panel shown' 120
+Start-Sleep 2; Shot 'B-blank-fallback'; Save 'B'
+Check $first 'B: empty window detected'
+Check $gpu 'B: restarted in compatibility mode (WebView2 without GPU)'
+Check $panel 'B: help panel shown after compatibility mode also failed'
+Check ((Get-Content "$data\settings.json" -Raw | ConvertFrom-Json).gpuOff -eq $true) 'B: compatibility mode remembered'
+# the panel's Close button must end the app: press it through UI Automation
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$root = [System.Windows.Automation.AutomationElement]::RootElement
+$cond = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Close Glassy'
+$btn = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+if ($btn) { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+Start-Sleep 6
+Check ($btn -and -not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'B: Close Glassy button quits the app'
+$env:GLASSY_SELFTEST_BLANK = $null
+
+# C: WebView2 can't start at all
+Reset @{}
+$env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = 'C:\no-webview2-here'
+Start-Process $Exe
+$panel = WaitLog 'fallback panel shown' 150
+Start-Sleep 2; Shot 'C-no-webview2'; Save 'C'
+Check $panel 'C: help panel shown when WebView2 does not start'
+Check (Select-String -Path "$data\ui.log" -Pattern 'page did not load' -Quiet) 'C: reason logged'
+$env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = $null
+
+# D: compatibility mode on a working PC still shows the page
+Reset @{ gpuOff = $true }
+Start-Process $Exe
+$ok = WaitLog 'render: ok \(compatibility mode\)' 60
+$gpu = GpuOffInUse
+Shot 'D-compat'; Save 'D'
+Check $ok 'D: compatibility mode draws the window'
+Check $gpu 'D: WebView2 really runs without GPU'
+StopAll
+
+if ($fail.Count) { "FAILED: $($fail -join '; ')"; exit 1 }
+'all start-up tests passed'
