@@ -139,7 +139,9 @@ $before = [W32]::TaskbarState()
 $apps = @(Start-Process notepad -PassThru; Start-Process explorer 'C:\Windows' -PassThru)
 $dockProc = Start-Process $Exe '--dock' -PassThru
 $dockWin = $false
-for ($i = 0; $i -lt 60 -and -not $dockWin; $i++) { Start-Sleep 1; $dockWin = [W32]::FindWindow($null, 'Glassify Dock') -ne [IntPtr]::Zero }
+# (by process, not FindWindow: PowerShell turns $null into "" so FindWindow($null, ...) never matches)
+function DockShown { -not $dockProc.HasExited -and ([W32]::Windows([uint32]$dockProc.Id) -contains 'Glassify Dock') }
+for ($i = 0; $i -lt 60 -and -not $dockWin; $i++) { Start-Sleep 1; $dockWin = DockShown }
 "dock process alive: $(-not $dockProc.HasExited)  windows: $([W32]::Windows([uint32]$dockProc.Id) -join ' | ')"
 Get-Process Glassify -ErrorAction SilentlyContinue | ForEach-Object { "Glassify pid $($_.Id): $([W32]::Windows([uint32]$_.Id) -join ' | ')" }
 Start-Sleep 8
@@ -150,9 +152,10 @@ Start-Sleep 1; Shot 'E-mac-dock-hover'
 [W32]::SetCursorPos(5, 5) | Out-Null; Start-Sleep 1
 Check $dockWin 'E: Mac-style taskbar window opens'
 Check (-not $dockProc.HasExited) 'E: taskbar process keeps running'
+Check (DockShown) 'E: taskbar still shown after hovering'
 New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
 $gone = $false
-for ($i = 0; $i -lt 20 -and -not $gone; $i++) { Start-Sleep 1; $gone = [W32]::FindWindow($null, 'Glassify Dock') -eq [IntPtr]::Zero }
+for ($i = 0; $i -lt 20 -and -not $gone; $i++) { Start-Sleep 1; $gone = -not (DockShown) }
 Start-Sleep 2
 Check $gone 'E: taskbar closes when asked'
 Check ([W32]::TaskbarState() -eq $before) 'E: Windows taskbar setting restored'
