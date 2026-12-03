@@ -29,8 +29,12 @@ function WaitLog($pattern, $seconds) {
   }
   return $false
 }
-function GpuOffInUse { [bool](Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -match '--disable-gpu' }) }
+function GpuOffInUse { [bool](Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -match '--disable-gpu(?!-)' }) }
 function Save($name) {
+  "---- $name logs"
+  foreach ($f in 'ui.log', 'webview.log') { if (Test-Path "$data\$f") { "== $f"; Get-Content "$data\$f" -Tail 40 } }
+  "== webview2 command lines"
+  Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object { $_.CommandLine.Substring(0, [Math]::Min(600, $_.CommandLine.Length)) }
   foreach ($f in 'ui.log', 'webview.log', 'settings.json', 'app-console.log') { if (Test-Path "$data\$f") { Copy-Item "$data\$f" (Join-Path $out "$name-$f") } }
 }
 function Check($ok, $what) { if ($ok) { "PASS  $what" } else { "FAIL  $what"; $script:fail += $what } }

@@ -135,11 +135,16 @@ def _api():
     return u, g
 
 
+_last_reason = ""
+
+
 def screen_blank(hwnd):
     """True if the window shows one flat colour on screen (nothing drawn), False if something is drawn,
     None if it can't be judged now (hidden, minimised or mostly covered by other windows)."""
+    global _last_reason
     u, g = _api()
     if not u.IsWindowVisible(hwnd) or u.IsIconic(hwnd):
+        _last_reason = "hidden"
         return None
     rc = wt.RECT()
     u.GetWindowRect(hwnd, ctypes.byref(rc))
@@ -154,6 +159,7 @@ def screen_blank(hwnd):
             if top and (u.GetAncestor(top, 2) or top) == hwnd:        # GA_ROOT: the point really shows our window
                 pts.append((x, y))
     if len(pts) < 17 * 25 // 2:
+        _last_reason = "%d of %d points visible, rect %d,%d %dx%d" % (len(pts), 17 * 25, rc.left, rc.top, w, h)
         return None
     sdc = u.GetDC(None)
     mdc = g.CreateCompatibleDC(sdc)
@@ -177,7 +183,9 @@ def screen_blank(hwnd):
             v = buf[i + c]
             lo[c] = min(lo[c], v)
             hi[c] = max(hi[c], v)
-    return max(hi[c] - lo[c] for c in range(3)) <= 12
+    spread = max(hi[c] - lo[c] for c in range(3))
+    _last_reason = "colour spread %d" % spread
+    return spread <= 12
 
 
 # ------------------------------------------------------------------ the watch
@@ -228,8 +236,11 @@ def watch(api, win, safe, retried, data_dir, load_settings, save_settings, lang,
             log("render check: %s" % e)
             return
         if r is None:
+            if tries in (1, 10, 60):
+                log("render check: window not visible or covered yet (%s)" % _last_reason)
             time.sleep(1.0)
             continue
+        log("render check: %s (%s)" % ("blank" if r else "drawn", _last_reason))
         votes.append(r)
         if not r:
             log("render: ok%s" % (" (compatibility mode)" if safe else ""))
