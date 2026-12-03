@@ -66,9 +66,18 @@ $root = [System.Windows.Automation.AutomationElement]::RootElement
 $byName = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Close Glassy'
 $isBtn = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::Button)
 $cond = New-Object System.Windows.Automation.AndCondition $byName, $isBtn
-$btn = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+$gp = Get-Process Glassify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+"Glassy window: $($gp.Id) $($gp.MainWindowHandle) '$($gp.MainWindowTitle)'"
+$btn = $null
+if ($gp) {
+  $win = [System.Windows.Automation.AutomationElement]::FromHandle($gp.MainWindowHandle)
+  $btn = $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+  if (-not $btn) { $win.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isBtn) | ForEach-Object { "button: " + $_.Current.Name } }
+}
+"close button found: $([bool]$btn)"
 if ($btn) { try { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { "invoke: $_"; $btn.SetFocus(); [System.Windows.Forms.SendKeys]::SendWait(' ') } }
 Start-Sleep 6
+Get-Content "$data\\ui.log" -Tail 5
 Check ($btn -and -not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'B: Close Glassy button quits the app'
 $env:GLASSY_SELFTEST_BLANK = $null
 
