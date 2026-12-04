@@ -219,5 +219,27 @@ if (Test-Path "$data\dock.log") { "== dock.log"; Get-Content "$data\dock.log" -T
 $n1, $n2 | Stop-Process -Force -ErrorAction SilentlyContinue
 StopAll
 
+# G: "Folder window strength" really sets how solid File Explorer windows are
+Reset @{ winGlass = 70 }
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class WG {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, IntPtr t);
+  [DllImport("user32.dll")] public static extern bool GetLayeredWindowAttributes(IntPtr h, out uint key, out byte alpha, out uint flags);
+  public static int Alpha(IntPtr h) { uint k, f; byte a; return GetLayeredWindowAttributes(h, out k, out a, out f) ? a : -1; }
+}
+'@
+Start-Process $Exe
+$null = WaitLog 'render: ok' 60
+Start-Process explorer 'C:\Windows'
+$ew = [IntPtr]::Zero
+for ($i = 0; $i -lt 20 -and $ew -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $ew = [WG]::FindWindow('CabinetWClass', [IntPtr]::Zero) }
+Start-Sleep 3
+$a = [WG]::Alpha($ew)
+"G: Explorer window alpha $a (70% strength = 178)"
+Shot 'G-folder-window-70'
+Check ($a -ge 170 -and $a -le 185) 'G: folder window strength 70% is applied to File Explorer'
+StopAll
+
 if ($fail.Count) { "FAILED: $($fail -join '; ')"; exit 1 }
 'all start-up tests passed'

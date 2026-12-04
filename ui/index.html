@@ -48,7 +48,10 @@
         <div class="card"><h3 data-i18n="look.sys">Folders &amp; system icons</h3>
           <p data-i18n="look.sysHint">Folders, This PC, Recycle Bin, drives and file types, in the same styles as your apps.</p>
           <div class="appstyles" id="sysStyles"></div>
-          <div class="sliderrow"><span data-i18n="apps.opacity">Icon strength</span><input type="range" min="10" max="100" step="5" id="sysOpacity"><b id="sysOpacityVal">100%</b></div>
+          <div class="sliderrow"><span data-i18n="look.winStrength">Folder window strength</span><input type="range" min="40" max="100" step="1" id="winGlass"><b id="winGlassVal"></b></div>
+          <p class="hint" data-i18n="look.winStrengthHint">How solid open folder windows are. 100% is a normal window. Changes right away.</p>
+          <div class="sliderrow"><span data-i18n="look.iconStrength">Folder icon strength</span><input type="range" min="10" max="100" step="5" id="sysOpacity"><b id="sysOpacityVal">100%</b></div>
+          <p class="hint" data-i18n="look.iconStrengthHint">Icons change when you press Apply glass</p>
           <div class="sliderrow" id="sysGlyphRow"><span data-i18n="apps.color">Symbol colour</span><div class="swatches" id="sysGlyphColors"></div></div>
           <div class="sliderrow"><span data-i18n="look.folderColor">Folder colour</span><div class="swatches" id="folderColors"></div></div>
           <div class="themes" id="themes" style="display:none"></div>
@@ -75,7 +78,6 @@
           <label class="toggle"><input type="checkbox" data-feature="theme"><span></span></label>
         </div>
         <div class="card"><h3 data-i18n="look.win">Glass File Explorer and menus</h3><p data-i18n="look.winHint">File Explorer windows and right-click menus become see-through. Nothing is installed and Explorer is not changed: turn it off and every window is normal again.</p>
-          <div class="sliderrow"><span data-i18n="look.winExp">File Explorer</span><small data-i18n="look.off">off</small><input type="range" min="0" max="99" step="1" id="winGlass"><b id="winGlassVal"></b></div>
           <div class="sliderrow"><span data-i18n="look.winMenu">Right-click menus</span><small data-i18n="look.off">off</small><input type="range" min="0" max="99" step="1" id="menuGlass"><b id="menuGlassVal"></b></div>
         </div>
       </section>
