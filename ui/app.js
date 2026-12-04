@@ -1,6 +1,7 @@
 // Glassify UI
 const T = {
   fa: {
+    'look.winStrength': 'پررنگی پنجره‌ی پوشه‌ها', 'look.winStrengthHint': 'پنجره‌ی پوشه‌های باز چقدر پررنگ باشه. ۱۰۰٪ یعنی پنجره‌ی معمولی. همون لحظه عوض میشه.', 'look.iconStrength': 'پررنگی آیکون پوشه‌ها', 'look.iconStrengthHint': 'آیکون‌ها با دکمه‌ی «اعمال شیشه» عوض میشن',
     tagline: 'ویندوزت را شیشه‌ای کن', 'nav.look': 'ظاهر و تم', 'nav.icons': 'آیکون‌ها', 'nav.windows': 'پنجره‌ها و منوها', 'nav.auto': 'خودکار',
     'nav.restore': 'پشتیبان و بازگردانی', 'nav.about': 'درباره', 'nav.apps': 'برنامه‌ها',
     'apps.title': 'برنامه‌های تو', 'apps.lead': 'روی هر طرح بزنی همه برنامه‌ها همان لحظه به آن طرح درمی‌آیند. اگر می‌خواهی برنامه‌ای عوض نشود، در لیست پایین روی «دست‌نخورده» بگذارش.',
@@ -45,6 +46,7 @@ const T = {
     'set.pauseHint': 'تا وقتی خاموشش نکنی، برنامه‌ها و پوشه‌های جدید دست‌نخورده می‌مانند.', 'set.lang': 'زبان', 'set.skin': 'طرح برنامه', 'set.skinHint': 'ظاهر همین پنجره. همان لحظه عوض می‌شود.', 'st.uac': 'برای اعمال، ویندوز اجازه می‌خواهد؛ «Yes» را بزن.',
   },
   en: {
+    'look.winStrength': 'Folder window strength', 'look.winStrengthHint': 'How solid open folder windows are. 100% is a normal window. Changes right away.', 'look.iconStrength': 'Folder icon strength', 'look.iconStrengthHint': 'Icons change when you press Apply glass',
     'stat.reg': 'settings', 'stat.folders': 'folders', 'stat.apps': 'apps',
     'st.ready': 'Ready', 'st.done': 'Done! Windows is glass now.', 'st.restored': 'Everything is back.', 'st.fail': 'Something went wrong, see the log.',
     'st.admin': 'Run Glassy as administrator for the system parts.', apply: 'Apply glass', applying: 'Applying…',
@@ -604,15 +606,29 @@ async function showNews() {
   if (m.link) $('#newsGo').onclick = () => pywebview.api.open_link(m.link);
   $('#newsX').onclick = async () => { await pywebview.api.close_message(m.id); showNews(); };
 }function bindWinGlass() {
-  // 0 = off; otherwise how solid the window stays (lower = more see-through). Applied live, nothing to install.
-  const pair = [['#winGlass', 'winGlass'], ['#menuGlass', 'menuGlass']];
-  const show = () => pair.forEach(([s, k]) => { $(s + 'Val').textContent = (S[k] || 0) ? (100 - S[k]) + '%' : tr('look.off'); });
+  // the stored value is how solid the window stays (40..99 %); 0 = off (a normal, 100 % window).
+  // File Explorer's slider is shown as "strength": 100 % = normal. Applied live, nothing to install.
+  const solid = k => { const v = +(S[k] || 0); return v > 0 && v < 100 ? Math.max(40, v) : 100; };
+  const show = () => {
+    $('#winGlassVal').textContent = solid('winGlass') + '%';
+    $('#menuGlassVal').textContent = (S.menuGlass || 0) ? solid('menuGlass') + '%' : tr('look.off');
+    pvWinGlass();
+  };
   let timer = 0;
-  pair.forEach(([s, k]) => {
-    const el = $(s); el.value = S[k] || 0;
-    el.oninput = () => { S[k] = +el.value; show(); clearTimeout(timer); timer = setTimeout(() => pywebview.api.set_winglass(S.winGlass || 0, S.menuGlass || 0), 120); };
-  });
+  const send = () => { clearTimeout(timer); timer = setTimeout(() => pywebview.api.set_winglass(S.winGlass || 0, S.menuGlass || 0), 80); };
+  const w = $('#winGlass');
+  w.value = solid('winGlass');
+  w.oninput = () => { const v = +w.value; S.winGlass = v >= 100 ? 0 : v; show(); send(); };
+  const m = $('#menuGlass');
+  m.min = 0; m.max = 99; m.value = S.menuGlass || 0;
+  m.oninput = () => { const v = +m.value; S.menuGlass = v === 0 ? 0 : Math.max(40, v); show(); send(); };
   show();
+}
+// the preview's folder window follows the strength slider
+function pvWinGlass() {
+  const v = +(S.winGlass || 0), el = $('#pvWindow');
+  if (!el) return;
+  el.style.opacity = v > 0 && v < 100 ? Math.max(40, v) / 100 : '';
 }
 function bindDock() {
   const hideNow = S.dockHide || (S.dockAutoHide ? 'always' : 'smart');

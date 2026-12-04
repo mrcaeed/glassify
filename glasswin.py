@@ -80,7 +80,7 @@ def configure(explorer_pct, menu_pct):
     """explorer_pct / menu_pct: 0 = off, else how solid the window stays (50..100 %)."""
     def alpha(p):
         p = int(p or 0)
-        return 0 if p <= 0 or p >= 100 else int(255 * max(35, p) / 100)
+        return 0 if p <= 0 or p >= 100 else int(255 * max(40, p) / 100)
     _cfg.update(explorer=alpha(explorer_pct), menus=alpha(menu_pct))
     _sweep()
 

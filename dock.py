@@ -77,6 +77,39 @@ def appbar(hwnd, reserve):
     _appbar["h"] = reserve
 
 
+def work_area():
+    """The primary screen's work area: what a maximised window fills."""
+    r = wt.RECT()
+    u32.SystemParametersInfoW(0x0030, 0, ctypes.byref(r), 0)            # SPI_GETWORKAREA
+    return r
+
+
+_FULL = {"at": 0}
+
+
+def keep_full_screen(before, own_h, log=None):
+    """While the dock runs, programs must open and maximise over the whole screen. That only holds while the Windows
+    taskbar is on auto-hide (a hidden taskbar that is not on auto-hide still keeps its strip at the bottom).
+    Auto-hide can be lost: Glassy started with Windows before Explorer was ready, Explorer restarted, or the setting
+    was switched off in Settings. Checked every couple of seconds and put right at once."""
+    st = taskbar_state()
+    if not st & ABS_AUTOHIDE:
+        set_taskbar_state(st | before | ABS_AUTOHIDE)
+        if log:
+            log("taskbar auto-hide was off (state %d): switched back on" % st)
+    sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+    wa = work_area()
+    import time
+    if wa.bottom < sh - 2 and not own_h and time.time() - _FULL["at"] > 30:   # at most twice a minute: never fight another bar
+        _FULL["at"] = time.time()
+        # still a reserved strip at the bottom of the screen: give it to the programs (Windows moves maximised
+        # windows down to fill it). Explorer recalculates it on its own whenever its taskbar really changes.
+        full = wt.RECT(wa.left, wa.top, wa.right, sh)
+        u32.SystemParametersInfoW(0x002F, 0, ctypes.byref(full), 0x02)    # SPI_SETWORKAREA, SPIF_SENDCHANGE
+        if log:
+            log("work area ended at %d of %d: set to the full screen" % (wa.bottom, sh))
+
+
 _IGNORE = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Windows.UI.Core.CoreWindow", "NotifyIconOverflowWindow",
            "TopLevelWindowForOverflowXamlIsland", "XamlExplorerHostIslandWindow", "#32768"}
 
@@ -932,8 +965,7 @@ def main():
     def watch_stop():
         import time
         pt = wt.POINT()
-        hidden, peek_until, last_cfg, cfg = False, 0, 0, {}
-        sh = u32.GetSystemMetrics(1)
+        hidden, peek_until, last_cfg, cfg, last_full = False, 0, 0, {}, 0
         try:
             native_menu_helper()                                 # ready before the first right-click
         except Exception:
@@ -948,6 +980,7 @@ def main():
                 win.destroy()
                 return
             now = time.time()
+            sh = u32.GetSystemMetrics(1)                         # read every time: resolution and scaling can change
             if now - last_cfg > 2:
                 cfg, last_cfg = api.settings(), now
             try:
@@ -1028,6 +1061,12 @@ def main():
                 appbar(h, int((size + (22 if cfg.get("compact") else 34)) * k))
             else:
                 appbar(h, 0)
+            if now - last_full > 2:
+                last_full = now
+                try:
+                    keep_full_screen(before, _appbar["h"], dlog)
+                except Exception as e:
+                    dlog("full screen: %s" % e)
             if mode == "never":
                 if hidden:
                     slide(h, False); hidden = False
