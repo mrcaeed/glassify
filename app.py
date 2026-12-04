@@ -783,7 +783,7 @@ class Api:
             if bg.get("kind") in ("animated", "live") and wall.is_running():
                 arg = ("live:" + bg["value"]) if bg["kind"] == "live" else bg["value"]
                 page, _ = wall.page_for(arg)
-                return {"kind": "page", "url": "http://127.0.0.1:%d/%s?t=%d" % (self._media_server(), os.path.basename(page), int(time_ms()))}
+                return {"kind": "page", "url": "http://127.0.0.1:%d/%s?t=%d" % (self._media_server(), os.path.basename(page), int(__import__("time").time() * 1000))}
         except Exception as e:
             self.log("preview: %s" % e)
         return {"kind": "picture", "wall": self.get_wallpaper()}
