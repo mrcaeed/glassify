@@ -163,5 +163,61 @@ Save 'E'
 $apps | Stop-Process -Force -ErrorAction SilentlyContinue
 StopAll
 
+# F: with Glassy's taskbar on, programs open and maximise over the whole screen, also after Windows'
+#    auto-hide was switched off behind Glassy's back (Explorer restart, Settings, start-up before Explorer was ready)
+Reset @{ dock = $false; dockStyle = 'mac'; dockSize = 44 }
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class WF {
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int l, t, r, b; }
+  [StructLayout(LayoutKind.Sequential)] public struct APPBARDATA { public int cbSize; public IntPtr hWnd; public uint msg; public uint edge; public int l, t, r, b; public IntPtr lParam; }
+  [DllImport("shell32.dll")] public static extern uint SHAppBarMessage(uint m, ref APPBARDATA d);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, IntPtr t);
+  [DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint a, uint b, ref RECT r, uint f);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+  public static uint State() { var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(d); return SHAppBarMessage(4, ref d); }
+  public static void SetState(uint s) { var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(d); d.hWnd = FindWindow("Shell_TrayWnd", IntPtr.Zero); d.lParam = (IntPtr)s; SHAppBarMessage(10, ref d); }
+  public static RECT Work() { var r = new RECT(); SystemParametersInfo(0x30, 0, ref r, 0); return r; }
+  public static RECT Win(IntPtr h) { RECT r; GetWindowRect(h, out r); return r; }
+}
+'@
+$sh = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height
+function Report($tag, $h) {
+  $w = [WF]::Work(); $r = [WF]::Win($h)
+  "$tag  taskbar state $([WF]::State())  work area bottom $($w.b) of $sh  window $($r.l),$($r.t)-$($r.r),$($r.b) zoomed $([WF]::IsZoomed($h))"
+}
+function Full($h) { $r = [WF]::Win($h); [WF]::IsZoomed($h) -and $r.b -ge $sh - 2 -and ([WF]::Work()).b -ge $sh - 2 }
+function MainWin($p) { for ($i = 0; $i -lt 20 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $p.Refresh() }; $p.MainWindowHandle }
+$before = [WF]::State()
+"F: Windows taskbar state before: $before"
+$dockProc = Start-Process $Exe '--dock' -PassThru
+for ($i = 0; $i -lt 60 -and -not (DockShown); $i++) { Start-Sleep 1 }
+Start-Sleep 6
+# 1) a program opened maximised
+$n1 = Start-Process notepad -WindowStyle Maximized -PassThru; $h1 = MainWin $n1; Start-Sleep 3
+Report 'F1' $h1; Shot 'F1-open-maximised'
+Check (Full $h1) 'F: a program opened maximised fills the whole screen'
+# 2) a program maximised after it opened
+$n2 = Start-Process notepad -PassThru; $h2 = MainWin $n2; Start-Sleep 1
+[WF]::ShowWindow($h2, 3) | Out-Null; Start-Sleep 3
+Report 'F2' $h2
+Check (Full $h2) 'F: a program maximised later fills the whole screen'
+# 3) auto-hide switched off while Glassy's taskbar runs: Glassy puts it right within a few seconds
+[WF]::SetState(($before -band -bnot 1)); Start-Sleep 1
+Report 'F3-broken' $h2
+Start-Sleep 6
+Report 'F3-after' $h2; Shot 'F3-after-autohide-lost'
+Check (([WF]::State() -band 1) -eq 1) 'F: auto-hide is switched back on'
+Check (Full $h2) 'F: maximised program fills the whole screen again'
+New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
+for ($i = 0; $i -lt 20 -and (DockShown); $i++) { Start-Sleep 1 }
+Start-Sleep 2
+Check ([WF]::State() -eq $before) 'F: Windows taskbar setting restored after closing'
+if (Test-Path "$data\dock.log") { "== dock.log"; Get-Content "$data\dock.log" -Tail 30 }
+$n1, $n2 | Stop-Process -Force -ErrorAction SilentlyContinue
+StopAll
+
 if ($fail.Count) { "FAILED: $($fail -join '; ')"; exit 1 }
 'all start-up tests passed'

@@ -3,7 +3,7 @@ name: Build and test (Windows)
 on:
   workflow_dispatch:
   push:
-    branches: ["fix/**", "build/**"]
+    branches: ["fix/**", "build/**", "release/**"]
     tags: ["v*"]
 
 permissions:
