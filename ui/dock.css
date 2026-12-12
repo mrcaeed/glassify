@@ -513,3 +513,49 @@ body.mac .nav { color: #1c1e26; background: rgba(0,0,0,.07); box-shadow: none; }
 body.mac .tip { padding: 3px 11px 4px; border-radius: 7px; background: rgba(236,236,240,.94); color: #15161c; border: .5px solid rgba(0,0,0,.18);
   box-shadow: 0 4px 14px rgba(0,0,0,.3); font-size: 13px; }
 body.mac .tip::after { content: ""; position: absolute; left: calc(50% - 6px); bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: rgba(236,236,240,.94); }
+
+/* ============ drag an icon left or right to move it ============ */
+.item.dragging { z-index: 5; transition: none; cursor: grabbing; }
+.item.dragging img { transform: translateY(-8px) scale(1.18); filter: drop-shadow(0 10px 12px rgba(0,0,0,.45)); transition: transform .15s; }
+body.reorder .item:not(.dragging) { transform: none !important; }
+body.reorder .tip { opacity: 0 !important; }
+
+/* ============ music bar: what plays right now, on glass ============ */
+.media { position: relative; flex: none; display: flex; align-items: center; gap: 4px; height: var(--size); min-height: 34px; width: 264px; padding: 0 6px 0 4px;
+  border-radius: calc(var(--size) / 2.6); overflow: hidden; isolation: isolate;
+  background: rgba(255,255,255,.10); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), inset 0 1px 0 rgba(255,255,255,.45), 0 6px 16px rgba(0,0,0,.25);
+  animation: mediaIn .35s cubic-bezier(.3,1.4,.5,1); }
+.media[hidden] { display: none; }
+@keyframes mediaIn { from { opacity: 0; transform: translateY(8px) scale(.92); } }
+.media::before { /* the album picture, blurred: the glass takes its colours */ content: ""; position: absolute; inset: -20px; z-index: -1; background: var(--art, none) center / cover;
+  filter: blur(18px) saturate(1.5); opacity: .55; }
+.media::after { content: ""; position: absolute; inset: 0 0 55% 0; z-index: -1; background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0)); pointer-events: none; }
+.mart { flex: none; width: calc(var(--size) * .78); height: calc(var(--size) * .78); min-width: 28px; min-height: 28px; border-radius: 9px;
+  background: var(--art, linear-gradient(135deg, var(--accent), var(--accent2))) center / cover; box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.3);
+  display: grid; place-items: center; font-size: 16px; }
+.mart.none::after { content: "\266A"; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.mtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; padding: 0 2px; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.mtxt b, .mtxt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtxt b { font-size: 12px; font-weight: 600; }
+.mtxt small { font-size: 11px; opacity: .8; }
+.eq { flex: none; display: flex; align-items: flex-end; gap: 2px; height: 12px; width: 12px; opacity: 0; transition: opacity .3s; }
+.eq i { flex: 1; height: 30%; border-radius: 1px; background: #fff; box-shadow: 0 0 4px var(--accent2); }
+.media.playing .eq { opacity: .9; }
+.media.playing .eq i { animation: eq .9s ease-in-out infinite alternate; }
+.media.playing .eq i:nth-child(2) { animation-delay: -.3s; } .media.playing .eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { 0% { height: 25%; } 50% { height: 100%; } 100% { height: 45%; } }
+.mb { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: background .15s, transform .12s; }
+.mb:hover { background: rgba(255,255,255,.2); }
+.mb:active { transform: scale(.88); }
+.mb svg { width: 14px; height: 14px; fill: #fff; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.mb.play { width: 30px; height: 30px; background: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+.mb.play svg { width: 15px; height: 15px; }
+.mb.play .pa { display: none; fill: none; stroke-width: 2.6; }
+.media.playing .mb.play .pa { display: block; } .media.playing .mb.play .pl { display: none; }
+body.compact .media { width: 190px; }
+body.compact .media .eq { display: none; }
+/* designs without a bar: the music bar is its own small glass island */
+body.bubbles .media, body.floating .media, body.islands .media, body.split .media, body.pebbles .media, body.capsule .media, body.glow .media, body.pedestal .media, body.constellation .media { align-self: center; }
+/* tray buttons answer the click at once */
+.tb.tap { animation: tap .35s; }
+@keyframes tap { 40% { transform: scale(.86); background: rgba(255,255,255,.3); } }

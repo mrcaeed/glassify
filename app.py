@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.1.6"
+APP_VERSION = "1.2.0"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -485,7 +485,11 @@ class Api:
                 "space": "Category:Featured_pictures_of_astronomy", "sea": "Category:Featured_pictures_of_coasts",
                 "beaches": "Category:Featured_pictures_of_beaches", "waterfalls": "Category:Featured_pictures_of_waterfalls",
                 "rain": "search:rain", "night": "search:night", "snow": "search:snow winter", "sunset": "search:sunset",
-                "forest": "search:forest", "clouds": "search:clouds sky", "underwater": "search:underwater"}
+                "forest": "search:forest", "clouds": "search:clouds sky", "underwater": "search:underwater",
+                "autumn": "search:autumn", "deserts": "search:desert", "lakes": "search:lake", "aurora": "search:aurora",
+                "milkyway": "search:milky way", "islands": "search:island", "canyons": "search:canyon", "volcanoes": "search:volcano",
+                "fields": "search:field meadow", "castles": "search:castle", "architecture": "search:architecture interior",
+                "bridges": "search:bridge", "lighthouses": "search:lighthouse", "birds": "search:bird", "insects": "search:insect"}
     ANIMATED = ["aurora", "liquid", "bubbles", "ocean", "rain", "starfield", "particles"]
 
     def copy_text(self, text):
@@ -500,7 +504,7 @@ class Api:
         "look": ["theme", "accent", "material", "sysStyle", "sysOpacity", "sysGlyphColor", "folderColor", "winGlass", "menuGlass",
                  "features.theme", "features.wallpaper", "features.system", "features.folders", "features.filetypes", "features.thumbs"],
         "apps": ["appStyle", "iconOpacity", "glyphColor", "appOverrides", "features.shortcuts"],
-        "taskbar": ["dock", "dockStyle", "dockOpacity", "dockSize", "dockHide", "dockAutoHide", "dockRound", "dockCompact", "dockBlur"],
+        "taskbar": ["dock", "dockStyle", "dockOpacity", "dockSize", "dockHide", "dockAutoHide", "dockRound", "dockCompact", "dockBlur", "dockMedia", "dockOrder"],
         "background": ["background"],
         "app": ["lang", "autostart", "autoUpdate", "features.auto"],
     }
@@ -621,7 +625,9 @@ class Api:
                  "snow": "snow falling", "clouds": "clouds timelapse", "sunset": "sunset", "aurora": "aurora borealis", "night": "night city lights",
                  "city": "city timelapse", "space": "space stars galaxy", "earth": "earth from space ISS", "fire": "fire flames",
                  "animals": "wildlife animals", "birds": "birds flying", "flowers": "flowers blooming", "cars": "cars driving road",
-                 "trains": "train railway", "abstract": "abstract animation"}
+                 "trains": "train railway", "abstract": "abstract animation", "beach": "beach waves sand", "lakes": "lake",
+                 "desert": "desert dunes", "volcano": "volcano eruption lava", "autumn": "autumn leaves", "fireworks": "fireworks",
+                 "jellyfish": "jellyfish", "drone": "aerial drone", "timelapse": "timelapse"}
 
     def bg_recent_download(self, since):
         """The newest video saved in the Downloads folder after `since` (the Stars & fandom tab waits for it)."""
@@ -973,6 +979,44 @@ class Api:
             self.log("winglass: %s" % e)
         return True
 
+    # ---------------------------------------------------------------- "Default" on a page: that part back to Windows' own
+    _RESET = {"look": (["theme", "wallpaper", "system", "folders", "filetypes", "thumbs"],
+                       ["theme", "accent", "material", "sysStyle", "sysOpacity", "sysGlyphColor", "folderColor"]),
+              "icons": (["system", "folders", "shortcuts", "filetypes", "thumbs"], []),
+              "apps": (["shortcuts"], ["appStyle", "iconOpacity", "glyphColor"])}
+    _DOCK_KEYS = ("dockStyle", "dockOpacity", "dockSize", "dockHide", "dockAutoHide", "dockRound", "dockCompact", "dockBlur", "dockMedia", "dockOrder")
+
+    def reset_section(self, section):
+        """Default + Apply on one page. Settings go back to their defaults and the features of that page are switched
+        off; returns the parts that restore.ps1 must put back (the page then runs it with run("restore", parts))."""
+        s = load_settings()
+        if section == "taskbar":
+            for k in self._DOCK_KEYS:
+                s.pop(k, None)
+            s["dock"] = False
+            write_settings(s)
+            self.set_dock(False)
+            return {"restore": []}
+        if section == "bg":
+            self.bg_restore()
+            return {"restore": []}
+        feats, keys = self._RESET.get(section, ([], []))
+        for f in feats:
+            s["features"][f] = False
+        for k in keys:
+            s[k] = DEFAULTS[k]
+        if section == "look":
+            s["winGlass"] = s["menuGlass"] = 0
+            try:
+                import glasswin
+                glasswin.configure(0, 0)
+            except Exception as e:
+                self.log("winglass: %s" % e)
+        if section == "apps":
+            s["appOverrides"] = {}
+        write_settings(s)
+        return {"restore": feats if journal_counts() and any(journal_counts().values()) else []}
+
     def set_dock(self, on):
         s = load_settings(); s["dock"] = bool(on); self.save_settings(s)
         if on and not self.dock_running():
@@ -1048,6 +1092,10 @@ class Api:
         if self.dock_running():
             self.set_dock(False)
             s = load_settings(); s["dock"] = True; self.save_settings(s)   # it comes back next time
+        try:
+            taskbar_tint(False)               # the Windows taskbar looks exactly like before Glassy (no theme colour)
+        except Exception as e:
+            self.log("tint: %s" % e)
         if self._tray:
             try:
                 self._tray.stop()
@@ -1057,6 +1105,51 @@ class Api:
 
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+TINT_FLAG = os.path.join(DATA, "taskbar-tint.off")
+PERSONALIZE = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+
+
+def taskbar_tint(on):
+    """The "Transparency & colours" feature colours Start and the Windows taskbar with the theme. When Glassy is
+    closed from the tray, the Windows taskbar must look exactly as before Glassy: that colour is taken off (the
+    user's own value, kept in the journal), and put back the next time Glassy starts. The journal is not changed,
+    so Restore still works as before."""
+    orig = None
+    try:
+        with open(os.path.join(DATA, "state", "registry.json"), encoding="utf-8-sig") as f:
+            reg = json.load(f)
+        for r in reg if isinstance(reg, list) else [reg]:
+            if r.get("Name") == "ColorPrevalence" and str(r.get("Path", "")).endswith("Themes\\Personalize"):
+                orig = r
+                break
+    except Exception:
+        return False
+    if orig is None:                          # Glassy never coloured the taskbar: nothing to do
+        if os.path.exists(TINT_FLAG):
+            os.remove(TINT_FLAG)
+        return False
+    if not on:
+        k = winreg.CreateKey(winreg.HKEY_CURRENT_USER, PERSONALIZE)
+        if orig.get("Existed"):
+            winreg.SetValueEx(k, "ColorPrevalence", 0, winreg.REG_DWORD, int(orig.get("Value") or 0))
+        else:
+            try:
+                winreg.DeleteValue(k, "ColorPrevalence")
+            except OSError:
+                pass
+        open(TINT_FLAG, "w").close()
+    else:
+        if not os.path.exists(TINT_FLAG):
+            return False
+        os.remove(TINT_FLAG)
+        if not load_settings()["features"].get("theme"):
+            return False
+        k = winreg.CreateKey(winreg.HKEY_CURRENT_USER, PERSONALIZE)
+        winreg.SetValueEx(k, "ColorPrevalence", 0, winreg.REG_DWORD, 1)
+    # tell Explorer: the taskbar and Start repaint in their new colour at once, no restart
+    res = ctypes.c_size_t()
+    ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, "ImmersiveColorSet", 0x0002, 1000, ctypes.byref(res))
+    return True
 
 
 def run_elevated(exe, args, on_tick=None):
@@ -1286,6 +1379,13 @@ def main():
         req = os.path.join(DATA, "show.request")
         while True:
             time.sleep(0.4)
+            if os.path.exists(os.path.join(DATA, "quit.request")):      # "Quit" without the tray menu (tests, scripts)
+                try:
+                    os.remove(os.path.join(DATA, "quit.request"))
+                except OSError:
+                    pass
+                api.quit()
+                return
             nreq = os.path.join(DATA, "notify.request")
             if os.path.exists(nreq):
                 try:
@@ -1312,6 +1412,10 @@ def main():
         api, win, SAFE_GPU, "--render-retry" in sys.argv, DATA, load_settings, lambda s: api.save_settings(s),
         lambda: load_settings().get("lang"), release_app_mutex, api.log)).start()
     api._tray = start_tray(api, win)
+    try:
+        taskbar_tint(True)                    # closed from the tray last time: the theme colour comes back
+    except Exception as e:
+        api.log("tint: %s" % e)
     import dock
     dock.restore_taskbar_if_needed()      # in case a dock was killed without cleaning up
     if load_settings().get("dock"):

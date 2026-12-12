@@ -270,6 +270,42 @@ if (-not $hit) { Start-Process osk.exe }
 """
 
 
+def touch_keyboard():
+    """Open (or close) the Windows touch keyboard at once through ITipInvocation::Toggle, the call the Windows tray
+    button makes itself. Returns False if Windows has no touch keyboard here (the caller falls back)."""
+    import time
+    import uuid
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("b", ctypes.c_ubyte * 16)]
+
+    def guid(s):
+        g = GUID()
+        ctypes.memmove(ctypes.byref(g), uuid.UUID(s).bytes_le, 16)
+        return g
+    ole32 = ctypes.windll.ole32
+    ole32.CoInitializeEx(None, 2)                                  # COINIT_APARTMENTTHREADED (this thread only)
+    ole32.CoCreateInstance.restype = ctypes.c_long
+    clsid, iid = guid("4ce576fa-83dc-4f88-951c-9d0782b4e376"), guid("37c994e7-432b-4834-a2f7-dce1f13b834b")
+    for attempt in range(2):
+        p = ctypes.c_void_p()
+        hr = ole32.CoCreateInstance(ctypes.byref(clsid), None, 0x17, ctypes.byref(iid), ctypes.byref(p))   # CLSCTX_ALL
+        if hr == 0 and p.value:
+            vt = ctypes.cast(p, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
+            toggle = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, wt.HWND)(vt[3])
+            release = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(vt[2])
+            hr = toggle(p, u32.GetDesktopWindow())
+            release(p)
+            return hr == 0
+        if attempt == 0:                                           # the keyboard service is not running yet: start it
+            tip = os.path.join(os.environ.get("CommonProgramFiles", r"C:\Program Files\Common Files"), r"microsoft shared\ink\TabTip.exe")
+            if not os.path.exists(tip):
+                return False
+            os.startfile(tip)
+            time.sleep(0.4)
+    return False
+
+
 def show_taskbar(show):
     """Auto-hide alone still lets the Windows taskbar slide up under the dock, so it is hidden fully while the dock runs.
     The taskbar windows are looked up at most every 3 seconds (this runs several times a second)."""
@@ -582,6 +618,21 @@ def _pretty(exe, title):
     return base or title
 
 
+def lang_code(lid):
+    """"FA", "EN"... for a keyboard language id."""
+    buf = ctypes.create_unicode_buffer(9)
+    return buf.value.upper() if k32.GetLocaleInfoW(lid, 0x59, buf, 9) else ""      # LOCALE_SISO639LANGNAME
+
+
+def ordered(apps, order):
+    """The user's own order (icons dragged left or right). Apps the user never moved keep their place after them."""
+    if not order:
+        return apps
+    pos = {k: i for i, k in enumerate(order)}
+    n = len(order)
+    return [a for _, a in sorted(((pos.get(a["id"], n + i), a) for i, a in enumerate(apps)), key=lambda t: t[0])]
+
+
 class DockApi:
     def __init__(self):
         self._window = None
@@ -595,7 +646,8 @@ class DockApi:
         return {"style": s.get("dockStyle", "clear"), "opacity": s.get("dockOpacity", 35), "size": s.get("dockSize", 40),
                 "lang": s.get("lang", "en"), "accent": s.get("accent", "#6E73FF"), "blur": bool(s.get("dockBlur", False)),
                 "compact": bool(s.get("dockCompact", False)), "autohide": bool(s.get("dockAutoHide", False)),
-                "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart")}
+                "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart"),
+                "media": bool(s.get("dockMedia", True))}
 
     def peek(self):
         """Clock clicked: hand the bottom of the screen to the Windows taskbar for a moment (tray icons, Wi-Fi, sound)."""
@@ -695,7 +747,36 @@ class DockApi:
         fg = u32.GetForegroundWindow()
         for a in apps:
             a["active"] = any(w["hwnd"] == fg for w in a["windows"])
-        return apps
+        return ordered(apps, s.get("dockOrder") or [])
+
+    def save_order(self, ids):
+        """Icons dragged to a new place: remember the order (kept for apps that are closed for now, too)."""
+        ids = [str(i) for i in ids if isinstance(i, str)][:200]
+        s = load_settings()
+        old = [i for i in (s.get("dockOrder") or []) if i not in ids]
+        s["dockOrder"] = ids + old[:100]
+        write_settings(s)
+        return True
+
+    # ---------------------------------------------------------------- now playing (music bar)
+    def media(self):
+        if not load_settings().get("dockMedia", True):
+            return None
+        try:
+            import media
+            media.start(dlog)
+            return media.now()
+        except Exception as e:
+            dlog("media: %s" % e)
+            return None
+
+    def media_cmd(self, cmd):
+        try:
+            import media
+            return media.command(cmd)
+        except Exception as e:
+            dlog("media cmd: %s" % e)
+            return False
 
     def extra_css(self):
         """Designs that arrived through the online catalog after this version was installed."""
@@ -729,10 +810,7 @@ class DockApi:
             out["battery"] = {"pct": sp.pct & 0xFF, "charging": sp.ac == 1}
         try:
             tid = u32.GetWindowThreadProcessId(self._user_window(), None)
-            lid = u32.GetKeyboardLayout(tid) & 0xFFFF
-            buf = ctypes.create_unicode_buffer(9)
-            if k32.GetLocaleInfoW(lid, 0x59, buf, 9):            # LOCALE_SISO639LANGNAME
-                out["lang"] = buf.value.upper()
+            out["lang"] = lang_code(u32.GetKeyboardLayout(tid) & 0xFFFF)
         except Exception:
             pass
         out["muted"] = False
@@ -763,7 +841,13 @@ class DockApi:
         return False
 
     def keyboard(self):
-        """The Windows touch keyboard, opened through the (invisible) Windows tray so the taskbar never shows."""
+        """The Windows touch keyboard, at once. Only if Windows refuses the direct call, the (invisible) Windows tray
+        button is pressed instead (slower: it needs PowerShell)."""
+        try:
+            if touch_keyboard():
+                return True
+        except Exception as e:
+            dlog("keyboard: %s" % e)
         self._kbd = True
         return True
 
@@ -793,11 +877,10 @@ class DockApi:
             u32.keybd_event(0x12, 0, 0, 0); u32.keybd_event(0x12, 0, 2, 0)
             u32.SetForegroundWindow(target); u32.BringWindowToTop(target)
             u32.AttachThreadInput(b, a, False)
-            for _ in range(10):
+            for _ in range(15):
                 if u32.GetForegroundWindow() == target:
                     break
-                time.sleep(0.03)
-            time.sleep(0.05)
+                time.sleep(0.02)
         # the next LANGUAGE: a PC may have two keyboards of one language (two Persian ones here), and Win+Space stops
         # on each; so press it until the language really changes. (Posting WM_INPUTLANGCHANGEREQUEST is ignored by
         # Chrome, Electron and many other apps, Win+Space works everywhere.)
@@ -814,11 +897,11 @@ class DockApi:
             start = lang_now()
             for _ in range(n):
                 self._keys(0x5B, 0x20)            # Win+Space: next keyboard layout
-                for _ in range(10):
-                    time.sleep(0.05)
+                for _ in range(25):
+                    time.sleep(0.02)
                     if lang_now() != start:
                         dlog("lang %s -> %s" % (hex(start), hex(lang_now())))
-                        return True
+                        return lang_code(lang_now())
             dlog("lang: no change from %s" % hex(start))
         except Exception as e:
             dlog("lang: %s" % e)
@@ -999,6 +1082,10 @@ def main():
                         api._peek = True
                     elif cmd == "lang":
                         api.switch_lang()
+                    elif cmd == "kbd":
+                        t0 = time.time(); r = touch_keyboard(); dlog("kbd direct=%s %.0f ms" % (r, (time.time() - t0) * 1000))
+                    elif cmd == "media":
+                        dlog("media now: %r" % (api.media(),))
                     elif cmd.startswith("menu:"):
                         api._native = tuple((cmd[5:] + "|").split("|")[:2])
                 except Exception as e:

@@ -241,5 +241,51 @@ Shot 'G-folder-window-70'
 Check ($a -ge 170 -and $a -le 185) 'G: folder window strength 70% is applied to File Explorer'
 StopAll
 
+# H: 1.2.0 taskbar extras: the music bar reads Windows' media session, the touch keyboard opens directly (no PowerShell)
+Reset @{ dock = $false; dockStyle = 'clear' }
+Remove-Item "$data\dock.log" -ErrorAction SilentlyContinue
+$dockProc = Start-Process $Exe '--dock' -PassThru
+for ($i = 0; $i -lt 60 -and -not (DockShown); $i++) { Start-Sleep 1 }
+Start-Sleep 4
+Set-Content "$data\dock.cmd" 'media'; Start-Sleep 4
+Set-Content "$data\dock.cmd" 'kbd'; Start-Sleep 3
+Shot 'H-dock-extras'
+$log = if (Test-Path "$data\dock.log") { Get-Content "$data\dock.log" -Raw } else { '' }
+"== dock.log"; $log
+Check ($log -match 'media ready') 'H: music bar can read the Windows media session'
+Check ($log -match 'kbd direct=') 'H: touch keyboard call answers'
+Check (-not $dockProc.HasExited) 'H: taskbar keeps running'
+New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
+for ($i = 0; $i -lt 20 -and (DockShown); $i++) { Start-Sleep 1 }
+StopAll
+
+# I: quitting Glassy gives the Windows taskbar its own colour back (no theme tint), and it returns on the next start
+$pers = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+New-Item -Force $pers -ErrorAction SilentlyContinue | Out-Null
+$had = (Get-ItemProperty $pers -Name ColorPrevalence -ErrorAction SilentlyContinue).ColorPrevalence
+Reset @{ features = @{ theme = $true } }
+New-Item -ItemType Directory -Force "$data\state" | Out-Null
+Remove-Item "$data\taskbar-tint.off" -ErrorAction SilentlyContinue
+$journal = '[{"Id":"t1","Feature":"theme","Path":"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize","Name":"ColorPrevalence","Existed":true,"Kind":"DWord","Value":0,"CreatedKey":null}]'
+[IO.File]::WriteAllText("$data\state\registry.json", $journal)
+Set-ItemProperty $pers ColorPrevalence 1 -Type DWord
+Start-Process $Exe
+$null = WaitLog 'render: ok' 60
+New-Item -ItemType File -Force "$data\quit.request" | Out-Null
+for ($i = 0; $i -lt 30 -and (Get-Process Glassify -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+$v1 = (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence
+"I: after quit ColorPrevalence=$v1, flag=$(Test-Path "$data\taskbar-tint.off")"
+Check (-not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'I: Quit closes Glassy'
+Check ($v1 -eq 0) 'I: after Quit the Windows taskbar has its own colour again'
+Start-Process $Exe
+$null = WaitLog 'render: ok' 60
+Start-Sleep 2
+$v2 = (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence
+"I: after start ColorPrevalence=$v2"
+Check ($v2 -eq 1) 'I: the theme colour comes back on the next start'
+StopAll
+Remove-Item "$data\state\registry.json" -ErrorAction SilentlyContinue
+if ($null -ne $had) { Set-ItemProperty $pers ColorPrevalence $had -Type DWord }
+
 if ($fail.Count) { "FAILED: $($fail -join '; ')"; exit 1 }
 'all start-up tests passed'

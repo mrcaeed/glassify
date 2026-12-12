@@ -43,7 +43,8 @@
     <main class="pages">
       <div class="news" id="news" hidden></div>
       <section class="page show" id="page-look">
-        <h1 data-i18n="look.title">Pick your glass</h1>
+        <div class="pagehead"><button class="btn ghost defbtn" data-def="look" title="" data-i18n="def.btn">Default</button><h1 data-i18n="look.title">Pick your glass</h1></div>
+        <div class="defbar" data-def="look" hidden><span data-i18n="def.pending">This part goes back to the Windows default when you press Apply.</span><button class="btn ghost sm" data-i18n="def.undo">Undo</button></div>
         <p class="lead" data-i18n="look.lead">One colour theme drives every icon, the accent colour and the tint of the glass.</p>
         <div class="card"><h3 data-i18n="look.sys">Folders &amp; system icons</h3>
           <p data-i18n="look.sysHint">Folders, This PC, Recycle Bin, drives and file types, in the same styles as your apps.</p>
@@ -83,7 +84,8 @@
       </section>
 
       <section class="page" id="page-icons">
-        <h1 data-i18n="icons.title">Glass icons</h1>
+        <div class="pagehead"><button class="btn ghost defbtn" data-def="icons" title="" data-i18n="def.btn">Default</button><h1 data-i18n="icons.title">Glass icons</h1></div>
+        <div class="defbar" data-def="icons" hidden><span data-i18n="def.pending">This part goes back to the Windows default when you press Apply.</span><button class="btn ghost sm" data-i18n="def.undo">Undo</button></div>
         <p class="lead" data-i18n="icons.lead">Every icon is drawn for you, in the theme you picked. App icons are turned into glass from your own apps, so nothing looks out of place.</p>
         <div class="card row"><div><h3 data-i18n="f.system">System &amp; every folder</h3><p data-i18n="f.systemHint">This PC, Recycle Bin, network, drives and the folder icon used everywhere, including folders you create later.</p></div><label class="toggle"><input type="checkbox" data-feature="system"><span></span></label></div>
         <div class="card row"><div><h3 data-i18n="f.folders">Smart folder icons</h3><p data-i18n="f.foldersHint">Desktop, Downloads, Music… and your own folders get a matching glyph (film, music, games, code…). Folders you had customised become glass too.</p></div><label class="toggle"><input type="checkbox" data-feature="folders"><span></span></label></div>
@@ -97,7 +99,8 @@
       </section>
 
       <section class="page" id="page-apps">
-        <h1 data-i18n="apps.title">Your apps</h1>
+        <div class="pagehead"><button class="btn ghost defbtn" data-def="apps" title="" data-i18n="def.btn">Default</button><h1 data-i18n="apps.title">Your apps</h1></div>
+        <div class="defbar" data-def="apps" hidden><span data-i18n="def.pending">This part goes back to the Windows default when you press Apply.</span><button class="btn ghost sm" data-i18n="def.undo">Undo</button></div>
         <p class="lead" data-i18n="apps.lead">Click a style and every app turns into it right away. To leave an app as it is, set it to &quot;Keep original&quot; in the list below.</p>
         <div class="card"><h3 data-i18n="apps.style">Style for all apps</h3>
           <div class="appstyles" id="appStyles"></div>
@@ -118,9 +121,10 @@
       </section>
 
       <section class="page" id="page-windows">
-        <h1 data-i18n="tb.title">Glass taskbar</h1>
+        <div class="pagehead"><button class="btn ghost defbtn" data-def="taskbar" title="" data-i18n="def.btn">Default</button><h1 data-i18n="tb.title">Glass taskbar</h1></div>
+        <div class="defbar" data-def="taskbar" hidden><span data-i18n="def.pending">This part goes back to the Windows default when you press Apply.</span><button class="btn ghost sm" data-i18n="def.undo">Undo</button></div>
         <p class="lead" data-i18n="tb.lead">Glassy's own taskbar: your pinned apps and open windows on real see-through glass. The Windows taskbar hides while it runs and comes back when you turn it off.</p>
-        <div class="card"><h3 data-i18n="tb.design">Design</h3><p class="muted" data-i18n="tb.pick">Click a design and it goes on your taskbar right away. Pick "Windows taskbar" to go back to the normal one. Click the clock on the Glassy taskbar to reach the icons next to the Windows clock.</p>
+        <div class="card"><h3 data-i18n="tb.design">Design</h3><p class="muted" data-i18n="tb.pick2">Click a design to see it in the preview, then press Apply to put it on your taskbar. Pick "Windows taskbar" to go back to the normal one. Hold an icon on the Glassy taskbar and drag it left or right to move it.</p>
           <div class="dockdesigns" id="dockDesigns"></div>
           <div class="tbopts" id="tbOpts"><h3 class="tbopts-h" data-i18n="tb.settings">Taskbar settings</h3>
           <div class="sliderrow"><span data-i18n="tb.opacity">Glass</span><small data-i18n="tb.clear">clear</small><input type="range" min="0" max="100" step="1" id="dockOpacity"><small data-i18n="tb.solid">solid</small><b id="dockOpacityVal"></b></div>
@@ -129,11 +133,13 @@
           <div class="sliderrow"><span data-i18n="tb.round">Round icons (for icon styles other than Bubble, which is already round)</span><label class="toggle"><input type="checkbox" id="dockRound"><span></span></label></div>
           <div class="sliderrow"><span data-i18n="tb.compact">Compact (smaller, tighter)</span><label class="toggle"><input type="checkbox" id="dockCompact"><span></span></label></div>
           <div class="sliderrow"><span data-i18n="tb.blur">Frosted look (milky glass)</span><label class="toggle"><input type="checkbox" id="dockBlur"><span></span></label></div>
+          <div class="sliderrow"><span data-i18n="tb.media">Music bar: what is playing, on glass, with play/pause</span><label class="toggle"><input type="checkbox" id="dockMedia"><span></span></label></div>
           </div>
         </div>
       </section>
       <section class="page" id="page-bg">
-        <h1 data-i18n="bg.title">Backgrounds</h1>
+        <div class="pagehead"><button class="btn ghost defbtn" data-def="bg" title="" data-i18n="def.btn">Default</button><h1 data-i18n="bg.title">Backgrounds</h1></div>
+        <div class="defbar" data-def="bg" hidden><span data-i18n="def.pending">This part goes back to the Windows default when you press Apply.</span><button class="btn ghost sm" data-i18n="def.undo">Undo</button></div>
         <p class="lead" data-i18n="bg.lead">Moving glass scenes and stunning photos for your desktop. Click one and it is on your desktop right away.</p>
         <div class="bgset" id="bgSet" hidden><span class="spin" id="bgSpin" hidden></span><span id="bgSetName"></span><span class="bgsetbar" id="bgSetBar"><i></i></span><button class="btn primary" id="bgSetBtn" data-i18n="bg.set">Set as background</button></div>
 <div class="card row bgown"><div><h3 data-i18n="bg.own">Your own picture or video</h3><p data-i18n="bg.ownHint">Use any picture, GIF or video you like (a game, a film, your own photo). Videos play behind your icons and pause during games.</p></div>
@@ -232,6 +238,7 @@
   <footer class="actionbar">
     <div class="status"><div class="bar"><i id="bar"></i></div><span id="statusText" data-i18n="st.ready">Ready</span></div>
     <button class="btn primary" id="applyBtn"><span data-i18n="apply">Apply glass</span></button>
+    <button class="btn primary" id="pageApply" hidden data-i18n="page.apply">Apply</button>
   </footer>
 </div>
   <!-- working: a calm glass overlay while changes are applied -->
