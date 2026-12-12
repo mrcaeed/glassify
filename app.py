@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -1096,6 +1096,7 @@ class Api:
             taskbar_tint(False)               # the Windows taskbar looks exactly like before Glassy (no theme colour)
         except Exception as e:
             self.log("tint: %s" % e)
+        taskbar_icons(False, wait=True)       # ...and its pinned apps get their own icons back
         if self._tray:
             try:
                 self._tray.stop()
@@ -1107,6 +1108,24 @@ class Api:
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 TINT_FLAG = os.path.join(DATA, "taskbar-tint.off")
 PERSONALIZE = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+
+
+def taskbar_icons(on, wait=False):
+    """Quit: the apps pinned to the Windows taskbar show their own icons again; next start: glass again.
+    (scripts/taskbar-icons.ps1; the journal is kept, so Restore still works.)"""
+    if on and not os.path.exists(os.path.join(DATA, "taskbar-glass.off")):
+        return
+    try:
+        p = subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File",
+                              os.path.join(SCRIPTS, "taskbar-icons.ps1"), "-Mode", "on" if on else "off"], creationflags=CREATE_NO_WINDOW)
+        if wait:
+            p.wait(timeout=90)
+    except Exception as e:
+        try:
+            with open(os.path.join(DATA, "ui.log"), "a", encoding="utf-8") as f:
+                f.write("taskbar icons: %s\n" % e)
+        except OSError:
+            pass
 
 
 def taskbar_tint(on):
@@ -1416,6 +1435,7 @@ def main():
         taskbar_tint(True)                    # closed from the tray last time: the theme colour comes back
     except Exception as e:
         api.log("tint: %s" % e)
+    taskbar_icons(True)                       # ...and the glass icons of the pinned apps
     import dock
     dock.restore_taskbar_if_needed()      # in case a dock was killed without cleaning up
     if load_settings().get("dock"):

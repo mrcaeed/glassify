@@ -268,6 +268,14 @@ New-Item -ItemType Directory -Force "$data\state" | Out-Null
 Remove-Item "$data\taskbar-tint.off" -ErrorAction SilentlyContinue
 $journal = '[{"Id":"t1","Feature":"theme","Path":"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize","Name":"ColorPrevalence","Existed":true,"Kind":"DWord","Value":0,"CreatedKey":null}]'
 [IO.File]::WriteAllText("$data\state\registry.json", $journal)
+# a pinned taskbar app whose icon Glassy made glass (journal says its own icon was the program's first icon)
+$pinDir = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
+New-Item -ItemType Directory -Force $pinDir | Out-Null
+$pin = Join-Path $pinDir 'Glassy Test Pin.lnk'
+$wsh = New-Object -ComObject WScript.Shell
+$l = $wsh.CreateShortcut($pin); $l.TargetPath = "$env:WINDIR\notepad.exe"; $l.IconLocation = "$env:WINDIR\System32\shell32.dll,12"; $l.Save()
+$sj = ConvertTo-Json -InputObject @(@{ Path = $pin; Kind = '.lnk'; Icon = "$env:WINDIR\notepad.exe,0" }) -Depth 3
+[IO.File]::WriteAllText("$data\state\shortcuts.json", $sj)
 Set-ItemProperty $pers ColorPrevalence 1 -Type DWord
 Start-Process $Exe
 $null = WaitLog 'render: ok' 60
@@ -277,12 +285,18 @@ $v1 = (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence
 "I: after quit ColorPrevalence=$v1, flag=$(Test-Path "$data\taskbar-tint.off")"
 Check (-not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'I: Quit closes Glassy'
 Check ($v1 -eq 0) 'I: after Quit the Windows taskbar has its own colour again'
+$ic1 = $wsh.CreateShortcut($pin).IconLocation; "I: pinned icon after quit: $ic1"
+Check ($ic1 -like '*notepad.exe,0') 'I: after Quit the pinned apps have their own icons again'
 Start-Process $Exe
 $null = WaitLog 'render: ok' 60
 Start-Sleep 2
 $v2 = (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence
 "I: after start ColorPrevalence=$v2"
 Check ($v2 -eq 1) 'I: the theme colour comes back on the next start'
+for ($i = 0; $i -lt 20 -and ($wsh.CreateShortcut($pin).IconLocation -notlike '*shell32.dll,12'); $i++) { Start-Sleep 1 }
+$ic2 = $wsh.CreateShortcut($pin).IconLocation; "I: pinned icon after start: $ic2"
+Check ($ic2 -like '*shell32.dll,12') 'I: the glass icons of pinned apps come back on the next start'
+Remove-Item -LiteralPath $pin, "$data\state\shortcuts.json" -Force -ErrorAction SilentlyContinue
 StopAll
 Remove-Item "$data\state\registry.json" -ErrorAction SilentlyContinue
 if ($null -ne $had) { Set-ItemProperty $pers ColorPrevalence $had -Type DWord }

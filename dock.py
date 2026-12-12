@@ -658,6 +658,23 @@ class DockApi:
         """Apps pinned to the Windows taskbar, in the taskbar's own order, Store apps (WhatsApp, Calculator...) included.
         Read again every 30 seconds in case the user pins or unpins something."""
         import time
+        # a new pin (or unpin) shows within a couple of seconds: Windows rewrites its list of pins in the registry
+        if time.time() - getattr(self, "_fav_at", 0) > 2:
+            self._fav_at = time.time()
+            try:
+                import winreg
+                k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband")
+                fav = hash(winreg.QueryValueEx(k, "Favorites")[0])
+            except OSError:
+                fav = 0
+            try:
+                fav ^= hash(tuple(sorted(os.listdir(PINS))))
+            except OSError:
+                pass
+            if fav != getattr(self, "_fav", None):
+                if getattr(self, "_fav", None) is not None:
+                    self._pins = None
+                self._fav = fav
         if self._pins is None or time.time() - getattr(self, "_pins_at", 0) > 30:
             self._pins_at = time.time()
             self._pins = self._read_pins()
