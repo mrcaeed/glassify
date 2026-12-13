@@ -1065,7 +1065,7 @@ def main():
     def watch_stop():
         import time
         pt = wt.POINT()
-        hidden, peek_until, last_cfg, cfg, last_full = False, 0, 0, {}, 0
+        hidden, peek_until, last_cfg, cfg, last_full, last_top = False, 0, 0, {}, 0, 0
         try:
             native_menu_helper()                                 # ready before the first right-click
         except Exception:
@@ -1097,6 +1097,9 @@ def main():
                     os.remove(cmdf)
                     if cmd == "peek":
                         api._peek = True
+                    elif cmd == "notop":                     # test: lose "always on top" like some full-screen programs cause
+                        u32.SetWindowPos(h, ctypes.c_void_p(-2), 0, 0, 0, 0, 0x0013)
+                        dlog("notop")
                     elif cmd == "lang":
                         api.switch_lang()
                     elif cmd == "kbd":
@@ -1182,7 +1185,12 @@ def main():
             covered = mode == "always" or dock_covered(h, x, x + w, top)
             want = at_edge or on_dock or not covered
             if want and hidden:
+                on_top(h)
                 slide(h, False); hidden = False; api._away = 0; api._hidden = False; api._sync_blur()
+                last_top = now
+            elif want and now - last_top > 1:
+                on_top(h)                                    # full-screen programs can push the dock behind them
+                last_top = now
             elif not want and not hidden:
                 if not getattr(api, "_away", 0):
                     api._away = now
@@ -1190,6 +1198,13 @@ def main():
                     api._hidden = True; api._sync_blur(); slide(h, True); hidden = True; api._away = 0
             if want:
                 api._away = 0
+    def on_top(h):
+        """Back above every window, also when a full-screen program took "always on top" away."""
+        u32.SetWindowPos(h, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0013)          # HWND_TOPMOST, NOSIZE|NOMOVE|NOACTIVATE
+        if u32.GetWindowLongW(h, GWL_EXSTYLE) & 0x8 == 0:
+            u32.SetWindowPos(h, ctypes.c_void_p(-2), 0, 0, 0, 0, 0x0013)
+            u32.SetWindowPos(h, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0013)
+
     def slide(h, away):
         import time
         sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)

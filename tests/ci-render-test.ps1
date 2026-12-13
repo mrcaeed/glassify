@@ -177,6 +177,13 @@ public static class WF {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+  [StructLayout(LayoutKind.Sequential)] public struct PT { public int x, y; }
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(PT p);
+  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint f);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowW(IntPtr c, string t);
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
+  public static IntPtr Under(int x, int y) { var p = new PT(); p.x = x; p.y = y; return GetAncestor(WindowFromPoint(p), 2); }
   public static uint State() { var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(d); return SHAppBarMessage(4, ref d); }
   public static void SetState(uint s) { var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(d); d.hWnd = FindWindow("Shell_TrayWnd", IntPtr.Zero); d.lParam = (IntPtr)s; SHAppBarMessage(10, ref d); }
   public static RECT Work() { var r = new RECT(); SystemParametersInfo(0x30, 0, ref r, 0); return r; }
@@ -204,6 +211,18 @@ $n2 = Start-Process notepad -PassThru; $h2 = MainWin $n2; Start-Sleep 1
 [WF]::ShowWindow($h2, 3) | Out-Null; Start-Sleep 3
 Report 'F2' $h2
 Check (Full $h2) 'F: a program maximised later fills the whole screen'
+# 2b) a full-screen program took "always on top" away from the dock: the dock still comes up over it at the bottom edge
+$sw = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width
+$dw = [WF]::FindWindowW([IntPtr]::Zero, 'Glassify Dock')
+Set-Content "$data\dock.cmd" 'notop'; Start-Sleep 2
+[WF]::SetCursorPos([int]($sw / 2), 300) | Out-Null; Start-Sleep 2
+[WF]::SetCursorPos([int]($sw / 2), $sh - 1) | Out-Null; Start-Sleep 3
+$under = [WF]::Under([int]($sw / 2), $sh - 20)
+"F2b: dock $dw  under the mouse $under  topmost $([WF]::GetWindowLong($dw, -20) -band 8)"
+Shot 'F2b-dock-over-full-screen'
+Check ($dw -ne [IntPtr]::Zero -and $under -eq $dw) 'F: the dock comes up over a maximised program at the bottom edge'
+Check (([WF]::GetWindowLong($dw, -20) -band 8) -eq 8) 'F: the dock is always on top again'
+[WF]::SetCursorPos([int]($sw / 2), 300) | Out-Null; Start-Sleep 2
 # 3) auto-hide switched off while Glassy's taskbar runs: Glassy puts it right within a few seconds
 [WF]::SetState(($before -band -bnot 1)); Start-Sleep 1
 Report 'F3-broken' $h2
