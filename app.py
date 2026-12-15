@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.2.3"
+APP_VERSION = "1.2.4"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -1150,6 +1150,7 @@ def _restore_on_exit(api):
         if code == 1223:                                  # no to the admin prompt: put back at least what needs no admin
             code = subprocess.call(["powershell.exe"] + args, creationflags=CREATE_NO_WINDOW, timeout=300)
         api.log("exit restore: %s" % code)
+        restart_explorer(api)
         if own:                                           # Windows can write its theme colours again while the
             import time                                   # wallpaper changes: the user's own values win
             for _ in range(3):
@@ -1163,6 +1164,28 @@ def _restore_on_exit(api):
         open(EXIT_FLAG, "w").close()
     except Exception as e:
         api.log("exit restore: %s" % e)
+
+
+def restart_explorer(api):
+    """The Windows taskbar keeps the glass pictures of its pinned apps until File Explorer starts again with an empty
+    icon cache: on Exit it is restarted once (as the user, never as admin)."""
+    import time, glob
+    try:
+        subprocess.call(["taskkill", "/f", "/im", "explorer.exe"], creationflags=CREATE_NO_WINDOW, timeout=20)
+        time.sleep(1.5)
+        for f in glob.glob(os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Explorer", "iconcache_*.db")):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+        time.sleep(1.5)
+        running = b"explorer.exe" in subprocess.run(["tasklist", "/fi", "imagename eq explorer.exe"], capture_output=True,
+                                                     creationflags=CREATE_NO_WINDOW).stdout.lower()
+        if not running:                                   # Windows usually starts it again by itself
+            subprocess.Popen([os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "explorer.exe")])
+        api.log("explorer restarted (was back by itself: %s)" % running)
+    except Exception as e:
+        api.log("explorer restart: %s" % e)
 
 
 def reapply_after_exit(api):

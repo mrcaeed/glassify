@@ -205,6 +205,9 @@ Start-Sleep 6
 # 1) a program opened maximised
 $n1 = Start-Process notepad -WindowStyle Maximized -PassThru; $h1 = MainWin $n1; Start-Sleep 3
 Report 'F1' $h1; Shot 'F1-open-maximised'
+$pngs = @(Get-ChildItem "$data\dock-icons" -Filter '*.png' -ErrorAction SilentlyContinue).Count
+"F: dock icon pictures: $pngs"
+Check ($pngs -gt 0) 'F: the dock grabs the apps icons'
 Check (Full $h1) 'F: a program opened maximised fills the whole screen'
 # 2) a program maximised after it opened
 $n2 = Start-Process notepad -PassThru; $h2 = MainWin $n2; Start-Sleep 1
