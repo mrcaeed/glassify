@@ -736,6 +736,8 @@ class DockApi:
         s = load_settings()
         STYLE.update(style=s.get("appStyle", "bubble"), opacity=100, color=s.get("glyphColor", "#FFFFFF"),   # full strength in the dock
                      round=bool(s.get("dockRound", False)))
+        if (s.get("dockStyle") or "").startswith("mac") and s.get("dockStyle") != "mac":
+            STYLE.update(style="original", round=False)          # the Mac looks: each app's own colourful icon on a round plate
         for p in pins:
             NAMES[p["lnk"]] = p["name"]
         for w in wins:

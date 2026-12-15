@@ -1,3 +1,5 @@
+// the Mac family: the same magnifying bar, in several looks (colourful round icons)
+const isMac = st => st === 'mac' || /^mac(os|3d|dark|glass|clay)$/.test(st || '');
 // Glassify Dock
 const $ = s => document.querySelector(s);
 let apps = [], cfg = null;
@@ -15,7 +17,7 @@ const t = k => (TXT[k][cfg && cfg.lang] || TXT[k].en);
 
 function applyCfg() {
   const b = document.body;
-  b.className = cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '');
+  b.className = (isMac(cfg.style) && cfg.style !== 'mac' ? 'mac ' : '') + cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '');
   const r = document.documentElement.style;
   r.setProperty('--a', (cfg.opacity / 100).toFixed(2));
   r.setProperty('--size', cfg.size + 'px');
@@ -72,7 +74,7 @@ function bind() {
   const dk = $('#dock');
   // Mac style: magnify only while the mouse is on the bar, or on an icon that has already grown above it
   addEventListener('mousemove', e => {
-    if (!cfg || cfg.style !== 'mac' || $('#menu')) return;
+    if (!cfg || !isMac(cfg.style) || $('#menu')) return;
     const r = dk.getBoundingClientRect();
     let top = r.top;
     if (magnify.on) document.querySelectorAll('.item img').forEach(i => { const q = i.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right) top = Math.min(top, q.top); });
@@ -228,7 +230,7 @@ function closeMenu() { const m = $('#menu'); if (m) { m.remove(); syncRegion.las
 
 function tip(text, el) {
   const tp = $('#tip'); tp.textContent = text; tip.el = el;
-  const pic = cfg && cfg.style === 'mac' && el.classList.contains('item') ? el.querySelector('img') : null;
+  const pic = cfg && isMac(cfg.style) && el.classList.contains('item') ? el.querySelector('img') : null;
   const r = (pic || el).getBoundingClientRect();
   tp.style.left = Math.max(4, Math.min(innerWidth - tp.offsetWidth - 4, r.left + r.width / 2 - tp.offsetWidth / 2)) + 'px';
   tp.style.top = (r.top - (pic ? 34 : 40)) + 'px'; tp.style.opacity = 1;
@@ -286,7 +288,7 @@ function syncRegion(wide) {
 // in "icon units" from the item under the mouse, so growing icons never move the target under the cursor)
 const REACH = 2.2;
 function magnify(e) {
-  if (!cfg || cfg.style !== 'mac') return;
+  if (!cfg || !isMac(cfg.style)) return;
   const its = [$('#start'), ...document.querySelectorAll('#items .item')];
   let p = null;
   if (e) {
@@ -312,7 +314,7 @@ function magnify(e) {
   cancelAnimationFrame(magnify.raf); magnify.raf = requestAnimationFrame(frame);
 }
 function magnifyOn() {
-  if (!cfg || cfg.style !== 'mac' || magnify.on) return;
+  if (!cfg || !isMac(cfg.style) || magnify.on) return;
   clearTimeout(magnify.t); magnify.on = true; document.body.classList.add('magnify');
   if (!document.body.classList.contains('demo')) { syncRegion.last = ''; syncRegion(true); }
 }
@@ -375,7 +377,7 @@ async function start() {
     const restyle = c.style !== cfg.style || c.size !== cfg.size || c.compact !== cfg.compact;
     if (restyle) syncRegion(true);
     cfg = c; applyCfg(); shape();
-    if (c.style !== 'mac') { magnify.on = false; document.body.classList.remove('magnify'); document.querySelectorAll('.item').forEach(x => x.style.removeProperty('--m')); }
+    if (!isMac(c.style)) { magnify.on = false; document.body.classList.remove('magnify'); document.querySelectorAll('.item').forEach(x => x.style.removeProperty('--m')); }
     if (restyle) setTimeout(() => syncRegion(), 450);
   }, 600);
 }
@@ -387,7 +389,7 @@ if (demo) {
   document.body.classList.add('demo');
   cfg = { style: demo, opacity: +(q.get('a') || 35), size: +(q.get('s') || 48), compact: q.get('c') === '1', lang: q.get('l') || 'en', accent: q.get('accent') || '#6E73FF' };
   const names = ['this-pc', 'folder', 'music', 'film', 'games', 'apps', 'code', 'downloads'];
-  apps = names.map((n, i) => ({ id: n, name: n, icon: 'img/themes/aurora/' + n + '.png', windows: i < 3 ? [{ title: n }] : [], active: i === 1 }));
+  apps = names.map((n, i) => ({ id: n, name: n, icon: 'img/themes/' + (isMac(demo) && demo !== 'mac' ? ['aurora', 'gold', 'emerald', 'rose', 'frost'][i % 5] : 'aurora') + '/' + n + '.png', windows: i < 3 ? [{ title: n }] : [], active: i === 1 }));
   window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, keyboard() {}, quick_settings() {}, notifications() {}, switch_lang() {}, save_order() {}, media_cmd() {} } };
   applyCfg(); render(); bind(); tick();
   if (demo === 'drawer') document.body.classList.add('open');

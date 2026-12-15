@@ -7,6 +7,10 @@ if ($Only) { foreach ($f in $Only.Split(',')) { $sel[$f.Trim()] = $true } }
 function Want($f) { return ($everything -or $sel[$f]) }
 Write-GLog "restore start: $(if ($everything) { 'all' } else { $Only })"
 
+# the helper that glasses new apps and folders would see the restored files change and glass them again at once:
+# it stops first, and (when only part of Glassy is put back) starts again at the end with the new settings
+$watcher = Get-ScheduledTask -TaskName 'Glassify Watcher' -ErrorAction SilentlyContinue
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*Glassify*watcher.ps1*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 if (Want 'auto') {
     Write-Progress2 5 'Stopping automatic mode'
     Unregister-ScheduledTask -TaskName 'Glassify Watcher' -Confirm:$false -ErrorAction SilentlyContinue
@@ -132,6 +136,7 @@ try {
         Remove-Item -LiteralPath $st -Force
     }
 } catch { }
-Update-Shell -RestartExplorer:(-not $NoRestart)
+Update-Shell -RestartExplorer:(-not $NoRestart) -Icons
+if ($watcher -and -not (Want 'auto')) { Start-ScheduledTask -TaskName 'Glassify Watcher' -ErrorAction SilentlyContinue }
 Write-Progress2 100 'Restored'
 Write-GLog 'restore done'

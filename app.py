@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.2.2"
+APP_VERSION = "1.2.3"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -1087,22 +1087,91 @@ class Api:
         if self._tray:
             self._tray.update_menu()
 
+    def restore_on_exit(self):
+        _restore_on_exit(self)
+
     def quit(self):
         self._quitting = True
         if self.dock_running():
             self.set_dock(False)
             s = load_settings(); s["dock"] = True; self.save_settings(s)   # it comes back next time
         try:
-            taskbar_tint(False)               # the Windows taskbar looks exactly like before Glassy (no theme colour)
-        except Exception as e:
-            self.log("tint: %s" % e)
-        taskbar_icons(False, wait=True)       # ...and its pinned apps get their own icons back
+            self._window.hide()
+        except Exception:
+            pass
+        self.restore_on_exit()
         if self._tray:
             try:
                 self._tray.stop()
             except Exception:
                 pass
         self._window.destroy()
+
+
+EXIT_FLAG = os.path.join(DATA, "exit-restored.flag")
+
+
+def _restore_on_exit(api):
+    """Exit leaves nothing of Glassy behind: icons, folders, colours, wallpaper, see-through windows and the helper
+    that glasses new apps all go back to Windows' own. The user's choices stay in settings.json, and the next start
+    puts them back (see reapply_after_exit)."""
+    try:
+        import glasswin
+        glasswin.stop()                                  # File Explorer windows solid again
+    except Exception as e:
+        api.log("exit winglass: %s" % e)
+    try:
+        import wall
+        if wall.is_running():
+            open(os.path.join(DATA, "wall.stop"), "w").close()
+    except Exception:
+        pass
+    for f in ("taskbar-glass.off", "taskbar-tint.off"):  # older versions' half-way restore: not needed any more
+        try:
+            os.remove(os.path.join(DATA, f))
+        except OSError:
+            pass
+    j = journal_counts()
+    bg_saved = os.path.exists(os.path.join(DATA, "state", "bg-original.json"))
+    if not (any(j.values()) or bg_saved):
+        return
+    api.notify("Glassy", L("exiting"))
+    args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", os.path.join(SCRIPTS, "restore.ps1"), "-NoRestart"]
+    try:
+        code = run_elevated("powershell.exe", args)
+        if code == 1223:                                  # no to the admin prompt: put back at least what needs no admin
+            code = subprocess.call(["powershell.exe"] + args, creationflags=CREATE_NO_WINDOW, timeout=300)
+        api.log("exit restore: %s" % code)
+        open(EXIT_FLAG, "w").close()
+    except Exception as e:
+        api.log("exit restore: %s" % e)
+
+
+def reapply_after_exit(api):
+    """Glassy was closed with Exit, which gave Windows its own look back: put the user's choices on again."""
+    if not os.path.exists(EXIT_FLAG):
+        return
+    try:
+        os.remove(EXIT_FLAG)
+    except OSError:
+        pass
+    s = load_settings()
+    try:
+        bg = s.get("background") or {}
+        if bg.get("kind") == "photo" and os.path.exists(bg.get("value", "")):
+            api._set_wallpaper(bg["value"])
+    except Exception as e:
+        api.log("reapply bg: %s" % e)
+    if any((s.get("features") or {}).get(f) for f in ("theme", "wallpaper", "system", "folders", "filetypes", "thumbs", "shortcuts", "auto")):
+        import time
+        for _ in range(100):                              # the page shows the progress
+            if api._ui_ready:
+                break
+            time.sleep(0.2)
+        time.sleep(1)
+        api.log("reapply after exit")
+        if api.run("apply"):
+            api._js("window.busy && (busy(true), onProgress(2, tr('applying')))")
 
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -1226,6 +1295,11 @@ TXT["liveoff"] = {"en": "Your internet connection dropped, so the live camera st
                   "pt": "Sua internet caiu, então a câmera ao vivo parou. Um fundo simples está sendo mostrado no lugar.",
                   "de": "Deine Internetverbindung ist weg, deshalb wurde die Live-Kamera gestoppt. Stattdessen läuft ein ruhiger Hintergrund.",
                   "fr": "Votre connexion internet a été coupée, la caméra en direct s'est arrêtée. Un fond calme la remplace."}
+TXT["exiting"] = {"en": "Putting Windows back exactly as it was before Glassy...", "fa": "در حال برگرداندن ویندوز به حالت قبل از Glassy...",
+                  "tr": "Windows, Glassy'den önceki haline döndürülüyor...", "ar": "جارٍ إعادة ويندوز كما كان قبل Glassy...",
+                  "az": "Windows Glassy-dən əvvəlki halına qaytarılır...", "es": "Devolviendo Windows a como estaba antes de Glassy...",
+                  "it": "Riporto Windows com'era prima di Glassy...", "pt": "Voltando o Windows ao que era antes do Glassy...",
+                  "de": "Windows wird wie vor Glassy wiederhergestellt...", "fr": "Windows revient à son état d'avant Glassy..."}
 LANG_IDS = {0x29: "fa", 0x1F: "tr", 0x01: "ar", 0x2C: "az", 0x0A: "es", 0x10: "it", 0x16: "pt", 0x07: "de", 0x0C: "fr"}
 
 
@@ -1435,7 +1509,8 @@ def main():
         taskbar_tint(True)                    # closed from the tray last time: the theme colour comes back
     except Exception as e:
         api.log("tint: %s" % e)
-    taskbar_icons(True)                       # ...and the glass icons of the pinned apps
+    taskbar_icons(True)                       # ...and the glass icons of the pinned apps (versions before 1.2.3)
+    threading.Thread(target=reapply_after_exit, args=(api,), daemon=True).start()   # closed with Exit: put the look back on
     import dock
     dock.restore_taskbar_if_needed()      # in case a dock was killed without cleaning up
     if load_settings().get("dock"):

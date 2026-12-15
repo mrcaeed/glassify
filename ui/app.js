@@ -253,7 +253,7 @@ function renderIconSet() {
 }
 
 const DOCK_DESIGNS = [['crystal','Crystal'],['frosted','Frosted'],['lamp','Lamp'],['neon','Neon'],['bubbles','Bubbles'],['islands','Islands'],['shelf','3D Shelf'],['orbit','Orbit'],['aurora','Aurora'],['spotlight','Spotlight'],['floating','Floating'],['fullbar','Full bar'],['halo','Halo'],['wave','Wave'],['prism','Prism'],['ice','Ice'],['led','LED lights'],['stage','Stage lights'],['lantern','Lanterns'],['rgb','RGB strip'],['cyber','Cyber neon'],['liquid','Liquid glass'],['pebbles','Pebbles'],['capsule','Capsules'],['sunset','Sunset'],['galaxy','Galaxy'],['underglow','Underglow'],['rings','Rings'],['smoke','Smoke glass'],['pulse','Pulse'],['mirror','Mirror floor'],['aqua','Aqua'],['arc','Arc'],['smile','Smile curve'],['wavy','Wave line'],['vee','V shape'],['peak','Peak'],['stairs','Stairs'],['zigzag','Zigzag'],['ripple','Ripple'],['hill','Hill'],['sway','Sway'],['glow','Glow pools'],['pedestal','Pedestals 3D'],['constellation','Constellation'],['drawer','Drawer'],['tilt3d','3D slab'],['cube','3D cubes'],['coverflow','Coverflow 3D'],['minimal','Minimal'],['island','Island'],['tube','Glass tube'],['split','Split'],['holo','Hologram']];
-DOCK_DESIGNS.unshift(['clear','Clear glass'], ['mac','Mac style']);
+DOCK_DESIGNS.unshift(['clear','Clear glass'], ['macos','Mac'], ['mac','Mac style'], ['macdark','Mac dark'], ['mac3d','Mac 3D'], ['macglass','Mac liquid glass'], ['macclay','Mac clay 3D']);
 let CATALOG = { designs: [], css: '' };
 async function loadCatalog() {
   try { CATALOG = await pywebview.api.get_catalog(); } catch (e) { return; }
@@ -858,7 +858,9 @@ function bindDefaults() {
     const p = b.dataset.def;
     if (p === 'taskbar') { D = Object.assign({}, DOCK_KEYS, { on: false, reset: true }); bindDock(); }   // Windows taskbar, default settings
     pendingDefault[p] = true; syncDefaults(); syncPageApply();
-    if (['look', 'icons', 'apps'].includes(p)) $('#statusText').textContent = tr('def.pending');
+    // Default works at once: that part of Windows goes back to its own look right now
+    if (['look', 'icons', 'apps'].includes(p)) $('#applyBtn').onclick();
+    else $('#pageApply').onclick();
   });
   $$('.defbar button').forEach(b => b.onclick = () => {
     const p = b.closest('.defbar').dataset.def; pendingDefault[p] = false;

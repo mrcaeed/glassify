@@ -559,3 +559,51 @@ body.bubbles .media, body.floating .media, body.islands .media, body.split .medi
 /* tray buttons answer the click at once */
 .tb.tap { animation: tap .35s; }
 @keyframes tap { 40% { transform: scale(.86); background: rgba(255,255,255,.3); } }
+
+/* ---------- Mac family: the Mac bar with the apps' own colourful icons on round plates ---------- */
+body.macos .item img, body.macdark .item img, body.mac3d .item img, body.macglass .item img, body.macclay .item img {
+  box-sizing: border-box; border-radius: 50%; padding: calc(var(--size) * .17); object-fit: contain; }
+/* Mac: white round plates on the light bar */
+body.macos .item img { background: radial-gradient(circle at 50% 28%, #fff 0%, #f3f5f9 55%, #d9dee7 100%);
+  box-shadow: inset 0 -2px 3px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.12); filter: drop-shadow(0 3px 4px rgba(0,0,0,.28)); }
+/* Mac dark: smoked bar, graphite plates, white tray */
+body.macdark .dock::before { background: linear-gradient(rgba(44,46,54, calc(var(--a) * .5 + .45)), rgba(22,23,28, calc(var(--a) * .5 + .5)));
+  border-color: rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 .5px rgba(0,0,0,.5), 0 12px 32px rgba(0,0,0,.45); }
+body.macdark .item img { background: radial-gradient(circle at 50% 26%, #5a5e6a 0%, #34363e 60%, #1f2026 100%);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 0 0 .5px rgba(255,255,255,.1); filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+body.macdark .item .ind, body.macdark .item.active .ind { background: rgba(255,255,255,.85); box-shadow: 0 0 4px rgba(255,255,255,.6); }
+body.macdark .tray .tb { --tb-ic: #fff; --tb-hbg: rgba(255,255,255,.1); color: #fff; }
+body.macdark .tray .tb svg { stroke: #fff; } body.macdark .tray .tb svg circle { fill: #fff; }
+body.macdark .batt, body.macdark .batt::after { border-color: #fff; } body.macdark .batt::after, body.macdark .batt i { background: #fff; }
+body.macdark .sep { background: rgba(255,255,255,.25); box-shadow: none; }
+body.macdark .nav { color: #fff; background: rgba(255,255,255,.1); }
+body.macdark .tip { background: rgba(36,37,44,.95); color: #fff; border-color: rgba(255,255,255,.15); }
+body.macdark .tip::after { border-top-color: rgba(36,37,44,.95); }
+/* Mac 3D: a glass floor in perspective, glossy spheres and their reflection */
+body.mac3d .dock::before { height: calc(var(--size) * .8 + var(--pad) * 2); border-radius: 14px;
+  transform: perspective(520px) rotateX(38deg); transform-origin: 50% 100%;
+  background: linear-gradient(rgba(255,255,255, calc(var(--a) * .4 + .28)), rgba(200,210,230, calc(var(--a) * .4 + .18)));
+  border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 3px 0 rgba(150,160,180,.6), 0 14px 26px rgba(0,0,0,.35); }
+body.mac3d .item img { padding: calc(var(--size) * .2);
+  background: radial-gradient(ellipse 62% 40% at 50% 14%, rgba(255,255,255,.95), rgba(255,255,255,0) 100%),
+              radial-gradient(circle at 50% 70%, #ffffff 0%, #e6ebf4 50%, #a9b3c6 100%);
+  box-shadow: inset 0 -4px 7px rgba(60,70,100,.28), inset 0 3px 4px rgba(255,255,255,.9);
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); -webkit-box-reflect: below 3px linear-gradient(transparent 62%, rgba(255,255,255,.28)); }
+body.mac3d .item .ind { bottom: calc(var(--pad) * -1 - 3px); background: #fff; box-shadow: 0 0 6px 2px rgba(130,200,255,.9); }
+/* Mac liquid glass: a clear bar and clear glass bubbles around each colourful icon */
+body.macglass .dock::before { background: linear-gradient(rgba(255,255,255, calc(var(--a) * .25 + .1)), rgba(255,255,255, calc(var(--a) * .2 + .04)));
+  border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.2), 0 10px 30px rgba(0,0,0,.25); }
+body.macglass .item img { background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.55), rgba(255,255,255,.12) 45%, rgba(255,255,255,.06) 70%, rgba(255,255,255,.3) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.65), inset 0 -3px 6px rgba(255,255,255,.25); filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+body.macglass .item .ind, body.macglass .item.active .ind { background: #fff; box-shadow: 0 0 6px #fff; }
+body.macglass .tray .tb { --tb-ic: #fff; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+body.macglass .tray .tb svg { stroke: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); } body.macglass .tray .tb svg circle { fill: #fff; }
+body.macglass .batt, body.macglass .batt::after { border-color: #fff; } body.macglass .batt::after, body.macglass .batt i { background: #fff; }
+body.macglass .sep { background: rgba(255,255,255,.5); box-shadow: none; }
+/* Mac clay: soft pastel 3D, puffy plates and a cushion bar */
+body.macclay .dock::before { border-radius: calc(var(--size) * .5 + var(--pad));
+  background: linear-gradient(#fdf6ff, #ece3fb); border: 0;
+  box-shadow: inset 0 3px 4px rgba(255,255,255,.95), inset 0 -5px 10px rgba(150,120,200,.25), 0 10px 22px rgba(110,80,170,.3); }
+body.macclay .item img { background: radial-gradient(circle at 40% 30%, #ffffff, #f4ecff 60%, #ddd0f4);
+  box-shadow: inset 0 3px 4px rgba(255,255,255,1), inset 0 -4px 7px rgba(140,110,190,.3); filter: drop-shadow(0 5px 6px rgba(110,80,170,.35)); }
+body.macclay .item .ind, body.macclay .item.active .ind { background: #9b7ad8; box-shadow: none; }
