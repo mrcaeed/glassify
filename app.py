@@ -1136,12 +1136,30 @@ def _restore_on_exit(api):
     if not (any(j.values()) or bg_saved):
         return
     api.notify("Glassy", L("exiting"))
+    own = []                                              # the user's own colour settings, to check after the restore
+    try:
+        with open(os.path.join(DATA, "state", "registry.json"), encoding="utf-8-sig") as f:
+            for r in json.load(f) or []:
+                if str(r.get("Path", "")).endswith("Themes\\Personalize") and r.get("Existed") and r.get("Kind") == "DWord":
+                    own.append((r["Name"], int(r["Value"])))
+    except Exception:
+        pass
     args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", os.path.join(SCRIPTS, "restore.ps1"), "-NoRestart"]
     try:
         code = run_elevated("powershell.exe", args)
         if code == 1223:                                  # no to the admin prompt: put back at least what needs no admin
             code = subprocess.call(["powershell.exe"] + args, creationflags=CREATE_NO_WINDOW, timeout=300)
         api.log("exit restore: %s" % code)
+        if own:                                           # Windows can write its theme colours again while the
+            import time                                   # wallpaper changes: the user's own values win
+            for _ in range(3):
+                time.sleep(1)
+                k = winreg.CreateKey(winreg.HKEY_CURRENT_USER, PERSONALIZE)
+                for n, v in own:
+                    winreg.SetValueEx(k, n, 0, winreg.REG_DWORD, v)
+                winreg.CloseKey(k)
+            res = ctypes.c_ulong()
+            ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, "ImmersiveColorSet", 0x0002, 1000, ctypes.byref(res))
         open(EXIT_FLAG, "w").close()
     except Exception as e:
         api.log("exit restore: %s" % e)
