@@ -77,6 +77,39 @@ def appbar(hwnd, reserve):
     _appbar["h"] = reserve
 
 
+def work_area():
+    """The primary screen's work area: what a maximised window fills."""
+    r = wt.RECT()
+    u32.SystemParametersInfoW(0x0030, 0, ctypes.byref(r), 0)            # SPI_GETWORKAREA
+    return r
+
+
+_FULL = {"at": 0}
+
+
+def keep_full_screen(before, own_h, log=None):
+    """While the dock runs, programs must open and maximise over the whole screen. That only holds while the Windows
+    taskbar is on auto-hide (a hidden taskbar that is not on auto-hide still keeps its strip at the bottom).
+    Auto-hide can be lost: Glassy started with Windows before Explorer was ready, Explorer restarted, or the setting
+    was switched off in Settings. Checked every couple of seconds and put right at once."""
+    st = taskbar_state()
+    if not st & ABS_AUTOHIDE:
+        set_taskbar_state(st | before | ABS_AUTOHIDE)
+        if log:
+            log("taskbar auto-hide was off (state %d): switched back on" % st)
+    sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+    wa = work_area()
+    import time
+    if wa.bottom < sh - 2 and not own_h and time.time() - _FULL["at"] > 30:   # at most twice a minute: never fight another bar
+        _FULL["at"] = time.time()
+        # still a reserved strip at the bottom of the screen: give it to the programs (Windows moves maximised
+        # windows down to fill it). Explorer recalculates it on its own whenever its taskbar really changes.
+        full = wt.RECT(wa.left, wa.top, wa.right, sh)
+        u32.SystemParametersInfoW(0x002F, 0, ctypes.byref(full), 0x02)    # SPI_SETWORKAREA, SPIF_SENDCHANGE
+        if log:
+            log("work area ended at %d of %d: set to the full screen" % (wa.bottom, sh))
+
+
 _IGNORE = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Windows.UI.Core.CoreWindow", "NotifyIconOverflowWindow",
            "TopLevelWindowForOverflowXamlIsland", "XamlExplorerHostIslandWindow", "#32768"}
 
@@ -237,6 +270,42 @@ if (-not $hit) { Start-Process osk.exe }
 """
 
 
+def touch_keyboard():
+    """Open (or close) the Windows touch keyboard at once through ITipInvocation::Toggle, the call the Windows tray
+    button makes itself. Returns False if Windows has no touch keyboard here (the caller falls back)."""
+    import time
+    import uuid
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("b", ctypes.c_ubyte * 16)]
+
+    def guid(s):
+        g = GUID()
+        ctypes.memmove(ctypes.byref(g), uuid.UUID(s).bytes_le, 16)
+        return g
+    ole32 = ctypes.windll.ole32
+    ole32.CoInitializeEx(None, 2)                                  # COINIT_APARTMENTTHREADED (this thread only)
+    ole32.CoCreateInstance.restype = ctypes.c_long
+    clsid, iid = guid("4ce576fa-83dc-4f88-951c-9d0782b4e376"), guid("37c994e7-432b-4834-a2f7-dce1f13b834b")
+    for attempt in range(2):
+        p = ctypes.c_void_p()
+        hr = ole32.CoCreateInstance(ctypes.byref(clsid), None, 0x17, ctypes.byref(iid), ctypes.byref(p))   # CLSCTX_ALL
+        if hr == 0 and p.value:
+            vt = ctypes.cast(p, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
+            toggle = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, wt.HWND)(vt[3])
+            release = ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(vt[2])
+            hr = toggle(p, u32.GetDesktopWindow())
+            release(p)
+            return hr == 0
+        if attempt == 0:                                           # the keyboard service is not running yet: start it
+            tip = os.path.join(os.environ.get("CommonProgramFiles", r"C:\Program Files\Common Files"), r"microsoft shared\ink\TabTip.exe")
+            if not os.path.exists(tip):
+                return False
+            os.startfile(tip)
+            time.sleep(0.4)
+    return False
+
+
 def show_taskbar(show):
     """Auto-hide alone still lets the Windows taskbar slide up under the dock, so it is hidden fully while the dock runs.
     The taskbar windows are looked up at most every 3 seconds (this runs several times a second)."""
@@ -374,23 +443,76 @@ def _src(p):
     return "shell:AppsFolder\\" + p[6:] if p.startswith("aumid:") else p.split("|")[0]
 
 
+def _own_icons():
+    """{lnk path (lower case): its own icon "file,index"} from Glassify's journal: shortcuts that Glassify made glass
+    must show the app's real, colourful icon in the dock (the dock styles it itself), never the glass one."""
+    try:
+        with open(os.path.join(DATA, "state", "shortcuts.json"), encoding="utf-8-sig") as f:
+            return {str(e.get("Path", "")).lower(): str(e.get("Icon") or "") for e in (json.load(f) or []) if e.get("Path")}
+    except Exception:
+        return {}
+
+
 def icon_files(paths):
     """{path: raw png} for exe/lnk/AUMID paths; missing ones are grabbed in one PowerShell call."""
-    want = {p: os.path.join(ICONS, hashlib.md5(p.lower().encode()).hexdigest() + ".png") for p in paths if p}
-    missing = [(_src(p), f) for p, f in want.items() if not os.path.exists(f)]
+    want = {p: os.path.join(ICONS, hashlib.md5(("own2|" + p.lower()).encode()).hexdigest() + ".png") for p in paths if p}
+    missing = [(p, f) for p, f in want.items() if not os.path.exists(f)]
     if missing:
+        own = _own_icons()
+        rows = []
+        for p, f in missing:
+            src = _src(p)
+            ic = own.get(src.lower()) if src.lower().endswith(".lnk") else None
+            if ic is None and src.lower().endswith(".lnk") and "glassify" in lnk_icon(src).lower():
+                ic = ""                                   # glassed but not in the journal: use the program itself
+            if ic is None:
+                rows.append("S\t%s\t%s" % (src, f))      # the shell's own picture
+            elif ic.split(",")[0].strip():
+                rows.append("F\t%s\t%s\t%s" % (ic, f, src))   # the shortcut's own icon file
+            else:
+                rows.append("T\t%s\t%s" % (src, f))      # the program the shortcut opens
         grab = os.path.join(ROOT, "scripts", "IconGrab.cs")
         lst = os.path.join(ICONS, "todo-%s.txt" % os.urandom(6).hex())
-        with open(lst, "w", encoding="utf-8") as f:
-            f.write("\n".join("%s|%s" % pf for pf in missing))
-        ps = ("Add-Type -ReferencedAssemblies System.Drawing -Path '%s'; Get-Content -LiteralPath '%s' -Encoding UTF8 | "
-              "ForEach-Object { $a = $_.Split('|'); [void][IconGrab]::Save($a[0], $a[1], 256) }") % (grab, lst)
+        with open(lst, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(rows))
+        ps = ("Add-Type -ReferencedAssemblies System.Drawing -Path '%s'; $sh = New-Object -ComObject WScript.Shell; "
+              "Get-Content -LiteralPath '%s' -Encoding UTF8 | ForEach-Object { $a = $_.Split([char]9); try { "
+              "if ($a[0] -eq 'F') { $i = $a[1].LastIndexOf(','); $file = [Environment]::ExpandEnvironmentVariables($a[1].Substring(0, $i)); "
+              "if (-not [IconGrab]::SaveFromFile($file, [int]$a[1].Substring($i + 1), $a[2])) { [void][IconGrab]::Save($file, $a[2], 256) } } "
+              "elseif ($a[0] -eq 'T') { $t = $sh.CreateShortcut($a[1]).TargetPath; [void][IconGrab]::Save($(if ($t) { $t } else { $a[1] }), $a[2], 256) } "
+              "else { [void][IconGrab]::Save($a[1], $a[2], 256) } } catch { } }") % (grab, lst)
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], creationflags=CREATE_NO_WINDOW, timeout=120)
         try:
             os.remove(lst)
         except OSError:
             pass
     return want
+
+
+def lnk_icon(lnk):
+    """The icon a shortcut shows now ("file,index"), read straight from the .lnk file (no PowerShell)."""
+    try:
+        import struct
+        with open(lnk, "rb") as f:
+            d = f.read(65536)
+        flags = struct.unpack_from("<I", d, 20)[0]
+        if not flags & 0x40:                              # HasIconLocation
+            return ""
+        pos = 76
+        if flags & 0x01:                                  # HasLinkTargetIDList
+            pos += 2 + struct.unpack_from("<H", d, pos)[0]
+        if flags & 0x02:                                  # HasLinkInfo
+            pos += struct.unpack_from("<I", d, pos)[0]
+        uni = flags & 0x80
+        out = ""
+        for bit in (0x04, 0x08, 0x10, 0x20, 0x40):        # name, relative path, working dir, arguments, icon location
+            if flags & bit:
+                n = struct.unpack_from("<H", d, pos)[0]; pos += 2
+                raw = d[pos:pos + n * (2 if uni else 1)]; pos += n * (2 if uni else 1)
+                out = raw.decode("utf-16-le" if uni else "mbcs", "replace")
+        return out
+    except Exception:
+        return ""
 
 
 STYLE = {}          # filled from settings: the icon look the user picked on the Apps page
@@ -410,7 +532,7 @@ def styled(path, raw):
             return raw
         col = STYLE.get("color", "#FFFFFF").lstrip("#")
         rgb = tuple(int(col[i:i + 2], 16) for i in (0, 2, 4)) if len(col) == 6 else (255, 255, 255)
-        key = hashlib.md5(("r3|%s|%s|%s|%s|%s|%s" % (path.lower(), st, STYLE.get("opacity", 100), col, NAMES.get(path, ""), STYLE.get("round"))).encode()).hexdigest()
+        key = hashlib.md5(("r4|%s|%s|%s|%s|%s|%s" % (path.lower(), st, STYLE.get("opacity", 100), col, NAMES.get(path, ""), STYLE.get("round"))).encode()).hexdigest()
         out = os.path.join(ICONS, "s-" + key + ".png")
         if os.path.exists(out):
             return out
@@ -549,6 +671,21 @@ def _pretty(exe, title):
     return base or title
 
 
+def lang_code(lid):
+    """"FA", "EN"... for a keyboard language id."""
+    buf = ctypes.create_unicode_buffer(9)
+    return buf.value.upper() if k32.GetLocaleInfoW(lid, 0x59, buf, 9) else ""      # LOCALE_SISO639LANGNAME
+
+
+def ordered(apps, order):
+    """The user's own order (icons dragged left or right). Apps the user never moved keep their place after them."""
+    if not order:
+        return apps
+    pos = {k: i for i, k in enumerate(order)}
+    n = len(order)
+    return [a for _, a in sorted(((pos.get(a["id"], n + i), a) for i, a in enumerate(apps)), key=lambda t: t[0])]
+
+
 class DockApi:
     def __init__(self):
         self._window = None
@@ -562,7 +699,8 @@ class DockApi:
         return {"style": s.get("dockStyle", "clear"), "opacity": s.get("dockOpacity", 35), "size": s.get("dockSize", 40),
                 "lang": s.get("lang", "en"), "accent": s.get("accent", "#6E73FF"), "blur": bool(s.get("dockBlur", False)),
                 "compact": bool(s.get("dockCompact", False)), "autohide": bool(s.get("dockAutoHide", False)),
-                "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart")}
+                "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart"),
+                "media": bool(s.get("dockMedia", True))}
 
     def peek(self):
         """Clock clicked: hand the bottom of the screen to the Windows taskbar for a moment (tray icons, Wi-Fi, sound)."""
@@ -573,6 +711,23 @@ class DockApi:
         """Apps pinned to the Windows taskbar, in the taskbar's own order, Store apps (WhatsApp, Calculator...) included.
         Read again every 30 seconds in case the user pins or unpins something."""
         import time
+        # a new pin (or unpin) shows within a couple of seconds: Windows rewrites its list of pins in the registry
+        if time.time() - getattr(self, "_fav_at", 0) > 2:
+            self._fav_at = time.time()
+            try:
+                import winreg
+                k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband")
+                fav = hash(winreg.QueryValueEx(k, "Favorites")[0])
+            except OSError:
+                fav = 0
+            try:
+                fav ^= hash(tuple(sorted(os.listdir(PINS))))
+            except OSError:
+                pass
+            if fav != getattr(self, "_fav", None):
+                if getattr(self, "_fav", None) is not None:
+                    self._pins = None
+                self._fav = fav
         if self._pins is None or time.time() - getattr(self, "_pins_at", 0) > 30:
             self._pins_at = time.time()
             self._pins = self._read_pins()
@@ -634,6 +789,8 @@ class DockApi:
         s = load_settings()
         STYLE.update(style=s.get("appStyle", "bubble"), opacity=100, color=s.get("glyphColor", "#FFFFFF"),   # full strength in the dock
                      round=bool(s.get("dockRound", False)))
+        if (s.get("dockStyle") or "").startswith("mac") and s.get("dockStyle") != "mac":
+            STYLE.update(style="original", round=False)          # the Mac looks: each app's own colourful icon on a round plate
         for p in pins:
             NAMES[p["lnk"]] = p["name"]
         for w in wins:
@@ -662,7 +819,36 @@ class DockApi:
         fg = u32.GetForegroundWindow()
         for a in apps:
             a["active"] = any(w["hwnd"] == fg for w in a["windows"])
-        return apps
+        return ordered(apps, s.get("dockOrder") or [])
+
+    def save_order(self, ids):
+        """Icons dragged to a new place: remember the order (kept for apps that are closed for now, too)."""
+        ids = [str(i) for i in ids if isinstance(i, str)][:200]
+        s = load_settings()
+        old = [i for i in (s.get("dockOrder") or []) if i not in ids]
+        s["dockOrder"] = ids + old[:100]
+        write_settings(s)
+        return True
+
+    # ---------------------------------------------------------------- now playing (music bar)
+    def media(self):
+        if not load_settings().get("dockMedia", True):
+            return None
+        try:
+            import media
+            media.start(dlog)
+            return media.now()
+        except Exception as e:
+            dlog("media: %s" % e)
+            return None
+
+    def media_cmd(self, cmd):
+        try:
+            import media
+            return media.command(cmd)
+        except Exception as e:
+            dlog("media cmd: %s" % e)
+            return False
 
     def extra_css(self):
         """Designs that arrived through the online catalog after this version was installed."""
@@ -696,10 +882,7 @@ class DockApi:
             out["battery"] = {"pct": sp.pct & 0xFF, "charging": sp.ac == 1}
         try:
             tid = u32.GetWindowThreadProcessId(self._user_window(), None)
-            lid = u32.GetKeyboardLayout(tid) & 0xFFFF
-            buf = ctypes.create_unicode_buffer(9)
-            if k32.GetLocaleInfoW(lid, 0x59, buf, 9):            # LOCALE_SISO639LANGNAME
-                out["lang"] = buf.value.upper()
+            out["lang"] = lang_code(u32.GetKeyboardLayout(tid) & 0xFFFF)
         except Exception:
             pass
         out["muted"] = False
@@ -730,7 +913,13 @@ class DockApi:
         return False
 
     def keyboard(self):
-        """The Windows touch keyboard, opened through the (invisible) Windows tray so the taskbar never shows."""
+        """The Windows touch keyboard, at once. Only if Windows refuses the direct call, the (invisible) Windows tray
+        button is pressed instead (slower: it needs PowerShell)."""
+        try:
+            if touch_keyboard():
+                return True
+        except Exception as e:
+            dlog("keyboard: %s" % e)
         self._kbd = True
         return True
 
@@ -760,11 +949,10 @@ class DockApi:
             u32.keybd_event(0x12, 0, 0, 0); u32.keybd_event(0x12, 0, 2, 0)
             u32.SetForegroundWindow(target); u32.BringWindowToTop(target)
             u32.AttachThreadInput(b, a, False)
-            for _ in range(10):
+            for _ in range(15):
                 if u32.GetForegroundWindow() == target:
                     break
-                time.sleep(0.03)
-            time.sleep(0.05)
+                time.sleep(0.02)
         # the next LANGUAGE: a PC may have two keyboards of one language (two Persian ones here), and Win+Space stops
         # on each; so press it until the language really changes. (Posting WM_INPUTLANGCHANGEREQUEST is ignored by
         # Chrome, Electron and many other apps, Win+Space works everywhere.)
@@ -781,11 +969,11 @@ class DockApi:
             start = lang_now()
             for _ in range(n):
                 self._keys(0x5B, 0x20)            # Win+Space: next keyboard layout
-                for _ in range(10):
-                    time.sleep(0.05)
+                for _ in range(25):
+                    time.sleep(0.02)
                     if lang_now() != start:
                         dlog("lang %s -> %s" % (hex(start), hex(lang_now())))
-                        return True
+                        return lang_code(lang_now())
             dlog("lang: no change from %s" % hex(start))
         except Exception as e:
             dlog("lang: %s" % e)
@@ -932,8 +1120,7 @@ def main():
     def watch_stop():
         import time
         pt = wt.POINT()
-        hidden, peek_until, last_cfg, cfg = False, 0, 0, {}
-        sh = u32.GetSystemMetrics(1)
+        hidden, peek_until, last_cfg, cfg, last_full, last_top = False, 0, 0, {}, 0, 0
         try:
             native_menu_helper()                                 # ready before the first right-click
         except Exception:
@@ -948,6 +1135,7 @@ def main():
                 win.destroy()
                 return
             now = time.time()
+            sh = u32.GetSystemMetrics(1)                         # read every time: resolution and scaling can change
             if now - last_cfg > 2:
                 cfg, last_cfg = api.settings(), now
             try:
@@ -964,8 +1152,15 @@ def main():
                     os.remove(cmdf)
                     if cmd == "peek":
                         api._peek = True
+                    elif cmd == "notop":                     # test: lose "always on top" like some full-screen programs cause
+                        u32.SetWindowPos(h, ctypes.c_void_p(-2), 0, 0, 0, 0, 0x0013)
+                        dlog("notop")
                     elif cmd == "lang":
                         api.switch_lang()
+                    elif cmd == "kbd":
+                        t0 = time.time(); r = touch_keyboard(); dlog("kbd direct=%s %.0f ms" % (r, (time.time() - t0) * 1000))
+                    elif cmd == "media":
+                        dlog("media now: %r" % (api.media(),))
                     elif cmd.startswith("menu:"):
                         api._native = tuple((cmd[5:] + "|").split("|")[:2])
                 except Exception as e:
@@ -1028,6 +1223,12 @@ def main():
                 appbar(h, int((size + (22 if cfg.get("compact") else 34)) * k))
             else:
                 appbar(h, 0)
+            if now - last_full > 2:
+                last_full = now
+                try:
+                    keep_full_screen(before, _appbar["h"], dlog)
+                except Exception as e:
+                    dlog("full screen: %s" % e)
             if mode == "never":
                 if hidden:
                     slide(h, False); hidden = False
@@ -1039,7 +1240,12 @@ def main():
             covered = mode == "always" or dock_covered(h, x, x + w, top)
             want = at_edge or on_dock or not covered
             if want and hidden:
+                on_top(h)
                 slide(h, False); hidden = False; api._away = 0; api._hidden = False; api._sync_blur()
+                last_top = now
+            elif want and now - last_top > 1:
+                on_top(h)                                    # full-screen programs can push the dock behind them
+                last_top = now
             elif not want and not hidden:
                 if not getattr(api, "_away", 0):
                     api._away = now
@@ -1047,6 +1253,13 @@ def main():
                     api._hidden = True; api._sync_blur(); slide(h, True); hidden = True; api._away = 0
             if want:
                 api._away = 0
+    def on_top(h):
+        """Back above every window, also when a full-screen program took "always on top" away."""
+        u32.SetWindowPos(h, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0013)          # HWND_TOPMOST, NOSIZE|NOMOVE|NOACTIVATE
+        if u32.GetWindowLongW(h, GWL_EXSTYLE) & 0x8 == 0:
+            u32.SetWindowPos(h, ctypes.c_void_p(-2), 0, 0, 0, 0, 0x0013)
+            u32.SetWindowPos(h, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0013)
+
     def slide(h, away):
         import time
         sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)

@@ -9,11 +9,19 @@
   <div class="stage">
     <div class="dock" id="dock">
       <div class="lightbar"></div>
-      <div class="item start" id="start"><img src="img/logo.png"></div>
+      <div class="item start" id="start"><img src="img/logo-dock.png"></div>
       <div class="sep"></div>
       <button class="nav" id="left" aria-label="Back">&#x2039;</button>
       <div class="scroll" id="scroll"><div class="items" id="items"></div></div>
       <button class="nav" id="right" aria-label="More">&#x203A;</button>
+      <div class="media" id="media" hidden>
+        <div class="mart" id="mArt"></div>
+        <div class="mtxt"><b id="mTitle"></b><small id="mArtist"></small></div>
+        <div class="eq"><i></i><i></i><i></i></div>
+        <button class="mb" id="mPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M7 6v12M18 6l-8 6 8 6z"/></svg></button>
+        <button class="mb play" id="mPlay" aria-label="Play or pause"><svg viewBox="0 0 24 24" class="pl"><path d="M8 5.5l11 6.5-11 6.5z"/></svg><svg viewBox="0 0 24 24" class="pa"><path d="M8 5.5v13M16 5.5v13"/></svg></button>
+        <button class="mb" id="mNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M17 6v12M6 6l8 6-8 6z"/></svg></button>
+      </div>
       <div class="sep tsep"></div>
       <div class="tray" id="tray">
         <button class="tb" id="peek" aria-label="Hidden icons"><svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4" /></svg></button>

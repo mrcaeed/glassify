@@ -163,5 +163,171 @@ Save 'E'
 $apps | Stop-Process -Force -ErrorAction SilentlyContinue
 StopAll
 
+# F: with Glassy's taskbar on, programs open and maximise over the whole screen, also after Windows'
+#    auto-hide was switched off behind Glassy's back (Explorer restart, Settings, start-up before Explorer was ready)
+Reset @{ dock = $false; dockStyle = 'mac'; dockSize = 44 }
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class WF {
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int l, t, r, b; }
+  [StructLayout(LayoutKind.Sequential)] public struct APPBARDATA { public int cbSize; public IntPtr hWnd; public uint msg; public uint edge; public int l, t, r, b; public IntPtr lParam; }
+  [DllImport("shell32.dll")] public static extern uint SHAppBarMessage(uint m, ref APPBARDATA d);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, IntPtr t);
+  [DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint a, uint b, ref RECT r, uint f);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+  [StructLayout(LayoutKind.Sequential)] public struct PT { public int x, y; }
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(PT p);
+  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint f);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowW(IntPtr c, string t);
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
+  public static IntPtr Under(int x, int y) { var p = new PT(); p.x = x; p.y = y; return GetAncestor(WindowFromPoint(p), 2); }
+  public static uint State() { var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(d); return SHAppBarMessage(4, ref d); }
+  public static void SetState(uint s) { var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(d); d.hWnd = FindWindow("Shell_TrayWnd", IntPtr.Zero); d.lParam = (IntPtr)s; SHAppBarMessage(10, ref d); }
+  public static RECT Work() { var r = new RECT(); SystemParametersInfo(0x30, 0, ref r, 0); return r; }
+  public static RECT Win(IntPtr h) { RECT r; GetWindowRect(h, out r); return r; }
+}
+'@
+$sh = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height
+function Report($tag, $h) {
+  $w = [WF]::Work(); $r = [WF]::Win($h)
+  "$tag  taskbar state $([WF]::State())  work area bottom $($w.b) of $sh  window $($r.l),$($r.t)-$($r.r),$($r.b) zoomed $([WF]::IsZoomed($h))"
+}
+function Full($h) { $r = [WF]::Win($h); [WF]::IsZoomed($h) -and $r.b -ge $sh - 2 -and ([WF]::Work()).b -ge $sh - 2 }
+function MainWin($p) { for ($i = 0; $i -lt 20 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $p.Refresh() }; $p.MainWindowHandle }
+$before = [WF]::State()
+"F: Windows taskbar state before: $before"
+$dockProc = Start-Process $Exe '--dock' -PassThru
+for ($i = 0; $i -lt 60 -and -not (DockShown); $i++) { Start-Sleep 1 }
+Start-Sleep 6
+# 1) a program opened maximised
+$n1 = Start-Process notepad -WindowStyle Maximized -PassThru; $h1 = MainWin $n1; Start-Sleep 3
+Report 'F1' $h1; Shot 'F1-open-maximised'
+$pngs = @(Get-ChildItem "$data\dock-icons" -Filter '*.png' -ErrorAction SilentlyContinue).Count
+"F: dock icon pictures: $pngs"
+Check ($pngs -gt 0) 'F: the dock grabs the apps icons'
+Check (Full $h1) 'F: a program opened maximised fills the whole screen'
+# 2) a program maximised after it opened
+$n2 = Start-Process notepad -PassThru; $h2 = MainWin $n2; Start-Sleep 1
+[WF]::ShowWindow($h2, 3) | Out-Null; Start-Sleep 3
+Report 'F2' $h2
+Check (Full $h2) 'F: a program maximised later fills the whole screen'
+# 2b) a full-screen program took "always on top" away from the dock: the dock still comes up over it at the bottom edge
+$sw = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width
+$dw = [WF]::FindWindowW([IntPtr]::Zero, 'Glassify Dock')
+Set-Content "$data\dock.cmd" 'notop'; Start-Sleep 2
+[WF]::SetCursorPos([int]($sw / 2), 300) | Out-Null; Start-Sleep 2
+[WF]::SetCursorPos([int]($sw / 2), $sh - 1) | Out-Null; Start-Sleep 3
+$under = [WF]::Under([int]($sw / 2), $sh - 20)
+"F2b: dock $dw  under the mouse $under  topmost $([WF]::GetWindowLong($dw, -20) -band 8)"
+Shot 'F2b-dock-over-full-screen'
+Check ($dw -ne [IntPtr]::Zero -and $under -eq $dw) 'F: the dock comes up over a maximised program at the bottom edge'
+Check (([WF]::GetWindowLong($dw, -20) -band 8) -eq 8) 'F: the dock is always on top again'
+[WF]::SetCursorPos([int]($sw / 2), 300) | Out-Null; Start-Sleep 2
+# 3) auto-hide switched off while Glassy's taskbar runs: Glassy puts it right within a few seconds
+[WF]::SetState(($before -band -bnot 1)); Start-Sleep 1
+Report 'F3-broken' $h2
+Start-Sleep 6
+Report 'F3-after' $h2; Shot 'F3-after-autohide-lost'
+Check (([WF]::State() -band 1) -eq 1) 'F: auto-hide is switched back on'
+Check (Full $h2) 'F: maximised program fills the whole screen again'
+New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
+for ($i = 0; $i -lt 20 -and (DockShown); $i++) { Start-Sleep 1 }
+Start-Sleep 2
+Check ([WF]::State() -eq $before) 'F: Windows taskbar setting restored after closing'
+if (Test-Path "$data\dock.log") { "== dock.log"; Get-Content "$data\dock.log" -Tail 30 }
+$n1, $n2 | Stop-Process -Force -ErrorAction SilentlyContinue
+StopAll
+
+# G: "Folder window strength" really sets how solid File Explorer windows are
+Reset @{ winGlass = 70 }
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class WG {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, IntPtr t);
+  [DllImport("user32.dll")] public static extern bool GetLayeredWindowAttributes(IntPtr h, out uint key, out byte alpha, out uint flags);
+  public static int Alpha(IntPtr h) { uint k, f; byte a; return GetLayeredWindowAttributes(h, out k, out a, out f) ? a : -1; }
+}
+'@
+Start-Process $Exe
+$null = WaitLog 'render: ok' 60
+Start-Process explorer 'C:\Windows'
+$ew = [IntPtr]::Zero
+for ($i = 0; $i -lt 20 -and $ew -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $ew = [WG]::FindWindow('CabinetWClass', [IntPtr]::Zero) }
+Start-Sleep 3
+$a = [WG]::Alpha($ew)
+"G: Explorer window alpha $a (70% strength = 178)"
+Shot 'G-folder-window-70'
+Check ($a -ge 170 -and $a -le 185) 'G: folder window strength 70% is applied to File Explorer'
+StopAll
+
+# H: 1.2.0 taskbar extras: the music bar reads Windows' media session, the touch keyboard opens directly (no PowerShell)
+Reset @{ dock = $false; dockStyle = 'clear' }
+Remove-Item "$data\dock.log" -ErrorAction SilentlyContinue
+$dockProc = Start-Process $Exe '--dock' -PassThru
+for ($i = 0; $i -lt 60 -and -not (DockShown); $i++) { Start-Sleep 1 }
+Start-Sleep 4
+Set-Content "$data\dock.cmd" 'media'; Start-Sleep 4
+Set-Content "$data\dock.cmd" 'kbd'; Start-Sleep 3
+Shot 'H-dock-extras'
+$log = if (Test-Path "$data\dock.log") { Get-Content "$data\dock.log" -Raw } else { '' }
+"== dock.log"; $log
+Check ($log -match 'media ready') 'H: music bar can read the Windows media session'
+Check ($log -match 'kbd direct=') 'H: touch keyboard call answers'
+Check (-not $dockProc.HasExited) 'H: taskbar keeps running'
+New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
+for ($i = 0; $i -lt 20 -and (DockShown); $i++) { Start-Sleep 1 }
+StopAll
+
+# I: Exit leaves nothing of Glassy behind (colours, every glassed icon, not only the taskbar's), and the next start
+#    puts the user's choices back on
+$pers = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+New-Item -Force $pers -ErrorAction SilentlyContinue | Out-Null
+$had = (Get-ItemProperty $pers -Name ColorPrevalence -ErrorAction SilentlyContinue).ColorPrevalence
+Reset @{ features = @{ theme = $true; shortcuts = $false; system = $false; folders = $false; filetypes = $false; auto = $false } }
+New-Item -ItemType Directory -Force "$data\state" | Out-Null
+Remove-Item "$data\taskbar-tint.off", "$data\exit-restored.flag" -ErrorAction SilentlyContinue
+$journal = '[{"Id":"t1","Feature":"theme","Path":"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize","Name":"ColorPrevalence","Existed":true,"Kind":"DWord","Value":0,"CreatedKey":null}]'
+[IO.File]::WriteAllText("$data\state\registry.json", $journal)
+# a pinned taskbar app and a desktop shortcut whose icons Glassy made glass (journal: their own icon was notepad's)
+$pinDir = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
+New-Item -ItemType Directory -Force $pinDir | Out-Null
+$pin = Join-Path $pinDir 'Glassy Test Pin.lnk'
+$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Glassy Test Desk.lnk'
+$wsh = New-Object -ComObject WScript.Shell
+foreach ($x in $pin, $desk) { $l = $wsh.CreateShortcut($x); $l.TargetPath = "$env:WINDIR\notepad.exe"; $l.IconLocation = "$env:WINDIR\System32\shell32.dll,12"; $l.Save() }
+$sj = ConvertTo-Json -InputObject @(@{ Path = $pin; Kind = '.lnk'; Icon = "$env:WINDIR\notepad.exe,0" }, @{ Path = $desk; Kind = '.lnk'; Icon = "$env:WINDIR\notepad.exe,0" }) -Depth 3
+[IO.File]::WriteAllText("$data\state\shortcuts.json", $sj)
+Set-ItemProperty $pers ColorPrevalence 1 -Type DWord
+Start-Process $Exe
+$null = WaitLog 'render: ok' 60
+New-Item -ItemType File -Force "$data\quit.request" | Out-Null
+for ($i = 0; $i -lt 120 -and (Get-Process Glassify -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+$v1 = (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence
+"I: after exit ColorPrevalence=$v1, flag=$(Test-Path "$data\exit-restored.flag")"
+Check (-not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'I: Exit closes Glassy'
+if (Test-Path "$data\glassify.log") { "== glassify.log"; Get-Content "$data\glassify.log" -Tail 15 }
+"== registry.json after exit: $(Get-Content "$data\state\registry.json" -Raw -ErrorAction SilentlyContinue)"
+Check ($v1 -eq 0) 'I: after Exit the Windows taskbar has its own colour again'
+$ic1 = $wsh.CreateShortcut($pin).IconLocation; $id1 = $wsh.CreateShortcut($desk).IconLocation; "I: icons after exit: pinned $ic1, desktop $id1"
+Check ($ic1 -like '*notepad.exe,0') 'I: after Exit the pinned apps have their own icons again'
+Check ($id1 -like '*notepad.exe,0') 'I: after Exit the desktop shortcuts have their own icons again'
+Check ((Get-Content "$data\state\shortcuts.json" -Raw -ErrorAction SilentlyContinue) -notmatch 'Glassy Test') 'I: nothing of Glassy is left in the journal after Exit'
+Start-Process $Exe
+$null = WaitLog 'render: ok' 60
+for ($i = 0; $i -lt 60 -and (Test-Path "$data\exit-restored.flag"); $i++) { Start-Sleep 1 }
+for ($i = 0; $i -lt 240 -and (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence -ne 1; $i++) { Start-Sleep 1 }
+$v2 = (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence
+"I: after start ColorPrevalence=$v2"
+Check ($v2 -eq 1) 'I: the chosen look comes back on the next start'
+Check (-not (Test-Path "$data\exit-restored.flag")) 'I: the exit flag is cleared'
+if (Test-Path "$data\ui.log") { "== ui.log"; Get-Content "$data\ui.log" -Tail 12 }
+Remove-Item -LiteralPath $pin, $desk, "$data\state\shortcuts.json" -Force -ErrorAction SilentlyContinue
+StopAll
+Remove-Item "$data\state\registry.json" -ErrorAction SilentlyContinue
+if ($null -ne $had) { Set-ItemProperty $pers ColorPrevalence $had -Type DWord }
+
 if ($fail.Count) { "FAILED: $($fail -join '; ')"; exit 1 }
 'all start-up tests passed'

@@ -1,3 +1,5 @@
+// the Mac family: the same magnifying bar, in several looks (colourful round icons)
+const isMac = st => st === 'mac' || /^mac(os|3d|dark|glass|clay)$/.test(st || '');
 // Glassify Dock
 const $ = s => document.querySelector(s);
 let apps = [], cfg = null;
@@ -15,7 +17,7 @@ const t = k => (TXT[k][cfg && cfg.lang] || TXT[k].en);
 
 function applyCfg() {
   const b = document.body;
-  b.className = cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '');
+  b.className = (isMac(cfg.style) && cfg.style !== 'mac' ? 'mac ' : '') + cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '');
   const r = document.documentElement.style;
   r.setProperty('--a', (cfg.opacity / 100).toFixed(2));
   r.setProperty('--size', cfg.size + 'px');
@@ -48,7 +50,7 @@ function patch() {
 function bind() {
   const box = $('#items');
   box.onclick = e => {
-    const el = e.target.closest('.item'); if (!el) return;
+    const el = e.target.closest('.item'); if (!el || reorder.justDropped) return;
     el.classList.remove('pressed'); void el.offsetWidth; el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 520);
     const a = apps[+el.dataset.i];
     if (!a.windows.length) { el.classList.add('bounce'); setTimeout(() => el.classList.remove('bounce'), 1200); }
@@ -72,7 +74,7 @@ function bind() {
   const dk = $('#dock');
   // Mac style: magnify only while the mouse is on the bar, or on an icon that has already grown above it
   addEventListener('mousemove', e => {
-    if (!cfg || cfg.style !== 'mac' || $('#menu')) return;
+    if (!cfg || !isMac(cfg.style) || $('#menu')) return;
     const r = dk.getBoundingClientRect();
     let top = r.top;
     if (magnify.on) document.querySelectorAll('.item img').forEach(i => { const q = i.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right) top = Math.min(top, q.top); });
@@ -88,6 +90,16 @@ function bind() {
   const sc = $('#scroll');
   sc.addEventListener('wheel', e => { sc.scrollBy({ left: (e.deltaY || e.deltaX) * 1.2, behavior: 'smooth' }); e.preventDefault(); }, { passive: false });
   let drag = null;
+  // press an icon and drag it left or right: it moves there, the others make room, and the order is kept
+  box.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const el = e.target.closest('.item'); if (!el) return;
+    reorder.cur = { el, x: e.clientX, id: e.pointerId, on: false, tx: 0 };
+    e.stopPropagation();                                     // not the strip scrolling
+  });
+  addEventListener('pointermove', e => reorder.move(e));
+  addEventListener('pointerup', e => reorder.end(e));
+  addEventListener('pointercancel', e => reorder.end(e));
   sc.addEventListener('pointerdown', e => { drag = { x: e.clientX, s: sc.scrollLeft, moved: false }; });
   addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true; if (drag.moved) sc.scrollLeft = drag.s - dx; });
   addEventListener('pointerup', () => { if (drag && drag.moved) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; sc.addEventListener('click', stop, { capture: true, once: true }); } drag = null; });
@@ -97,12 +109,90 @@ function bind() {
   // tray corner
   $('#peek').onclick = () => pywebview.api.peek();
   $('#quick').onclick = () => pywebview.api.quick_settings();
-  $('#lang').onclick = () => pywebview.api.switch_lang();
+  $('#lang').onclick = async () => {
+    // the new language shows on the button as soon as Windows has switched (no waiting for the next check)
+    let r = null; try { r = await pywebview.api.switch_lang(); } catch (e) { }
+    if (typeof r === 'string' && r) { $('#lang').textContent = r; $('#lang').style.display = ''; } else tray();
+  };
   $('#kbd').onclick = () => pywebview.api.keyboard();
+  ['#peek', '#kbd', '#lang', '#quick', '#clock'].forEach(s => $(s).addEventListener('pointerdown', e => { const b = e.currentTarget; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); }));
+  // music bar
+  $('#mPlay').onclick = () => { $('#media').classList.toggle('playing'); pywebview.api.media_cmd('play'); };
+  $('#mNext').onclick = () => pywebview.api.media_cmd('next');
+  $('#mPrev').onclick = () => pywebview.api.media_cmd('prev');
+  $('#media').querySelector('.mtxt').onmouseenter = e => { const m = showMedia.m; if (m) tip(m.title + (m.artist ? ' — ' + m.artist : ''), $('#media')); };
+  $('#media').querySelector('.mtxt').onmouseleave = () => $('#tip').style.opacity = 0;
   $('#clock').onclick = () => pywebview.api.notifications();
   [['#peek', 'peek'], ['#kbd', 'kbd'], ['#quick', 'quick'], ['#lang', 'lang'], ['#clock', 'clock']].forEach(([s, k]) => {
     $(s).onmouseenter = e => tip(t(k), e.currentTarget); $(s).onmouseleave = () => $('#tip').style.opacity = 0;
   });
+}
+
+// ------------------------------------------------------------------ moving icons by dragging
+const reorder = {
+  cur: null, justDropped: false,
+  move(e) {
+    const m = this.cur; if (!m || e.pointerId !== m.id) return;
+    const box = $('#items');
+    if (!m.on) {
+      if (Math.abs(e.clientX - m.x) < 6) return;
+      m.on = true;
+      try { m.el.setPointerCapture(e.pointerId); } catch (_) { }
+      magnifyOff(); closeMenu(); $('#tip').style.opacity = 0;
+      // the places ("slots") stay where they are; only which icon sits in which slot changes
+      m.slots = [...box.children].map(x => { const r = x.getBoundingClientRect(); return r.left + r.width / 2; });
+      m.idx = [...box.children].indexOf(m.el); m.grab = m.x - m.slots[m.idx];
+      document.body.classList.add('reorder'); m.el.classList.add('dragging');
+    }
+    e.preventDefault();
+    const c = e.clientX - m.grab;
+    let to = 0;
+    m.slots.forEach((x, i) => { if (Math.abs(x - c) < Math.abs(m.slots[to] - c)) to = i; });
+    if (to !== m.idx) {
+      const kids = [...box.children], others = kids.filter(x => x !== m.el);
+      const was = new Map(kids.map((x, i) => [x, i]));
+      others.splice(to, 0, m.el);
+      others.forEach(x => box.appendChild(x));
+      others.forEach((x, i) => {                               // the others glide to their new places
+        const from = was.get(x); if (x === m.el || from === i) return;
+        x.animate([{ translate: (m.slots[from] - m.slots[i]) + 'px 0' }, { translate: '0 0' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      });
+      m.idx = to;
+    }
+    m.tx = c - m.slots[m.idx]; m.el.style.translate = m.tx + 'px 0';
+  },
+  end(e) {
+    const m = this.cur; if (!m || e.pointerId !== m.id) return;
+    this.cur = null;
+    if (!m.on) return;
+    document.body.classList.remove('reorder'); m.el.classList.remove('dragging');
+    m.el.animate([{ translate: m.tx + 'px 0' }, { translate: '0 0' }], { duration: 160, easing: 'ease-out' }); m.el.style.translate = '';
+    const order = [...$('#items').children].map(x => apps[+x.dataset.i]).filter(Boolean);
+    apps = order; refresh.ids = apps.map(a => a.id).join('|'); refresh.hold = Date.now() + 2500;
+    this.justDropped = true; setTimeout(() => this.justDropped = false, 60);    // the click that ends a drag opens nothing
+    render();
+    if (!document.body.classList.contains('demo')) pywebview.api.save_order(apps.map(a => a.id));
+  },
+};
+
+// ------------------------------------------------------------------ music bar
+async function media() {
+  let m = null;
+  if (cfg && cfg.media !== false) { try { m = await pywebview.api.media(); } catch (e) { } }
+  showMedia(m);
+}
+function showMedia(m) {
+  const box = $('#media'), had = !box.hidden;
+  showMedia.m = m;
+  if (!m) { if (had) { box.hidden = true; fit(); syncRegion(); } return; }
+  if (m.key !== showMedia.key) {
+    showMedia.key = m.key;
+    $('#mTitle').textContent = m.title; $('#mArtist').textContent = m.artist || '';
+    box.style.setProperty('--art', m.thumb ? `url("${m.thumb}")` : '');
+    $('#mArt').classList.toggle('none', !m.thumb);
+  }
+  box.classList.toggle('playing', !!m.playing);
+  if (!had) { box.hidden = false; fit(); requestAnimationFrame(() => { syncRegion.last = ''; syncRegion(); }); }
 }
 
 // right-click menu: a small glass pill above the app
@@ -140,7 +230,7 @@ function closeMenu() { const m = $('#menu'); if (m) { m.remove(); syncRegion.las
 
 function tip(text, el) {
   const tp = $('#tip'); tp.textContent = text; tip.el = el;
-  const pic = cfg && cfg.style === 'mac' && el.classList.contains('item') ? el.querySelector('img') : null;
+  const pic = cfg && isMac(cfg.style) && el.classList.contains('item') ? el.querySelector('img') : null;
   const r = (pic || el).getBoundingClientRect();
   tp.style.left = Math.max(4, Math.min(innerWidth - tp.offsetWidth - 4, r.left + r.width / 2 - tp.offsetWidth / 2)) + 'px';
   tp.style.top = (r.top - (pic ? 34 : 40)) + 'px'; tp.style.opacity = 1;
@@ -198,7 +288,7 @@ function syncRegion(wide) {
 // in "icon units" from the item under the mouse, so growing icons never move the target under the cursor)
 const REACH = 2.2;
 function magnify(e) {
-  if (!cfg || cfg.style !== 'mac') return;
+  if (!cfg || !isMac(cfg.style)) return;
   const its = [$('#start'), ...document.querySelectorAll('#items .item')];
   let p = null;
   if (e) {
@@ -224,7 +314,7 @@ function magnify(e) {
   cancelAnimationFrame(magnify.raf); magnify.raf = requestAnimationFrame(frame);
 }
 function magnifyOn() {
-  if (!cfg || cfg.style !== 'mac' || magnify.on) return;
+  if (!cfg || !isMac(cfg.style) || magnify.on) return;
   clearTimeout(magnify.t); magnify.on = true; document.body.classList.add('magnify');
   if (!document.body.classList.contains('demo')) { syncRegion.last = ''; syncRegion(true); }
 }
@@ -254,7 +344,7 @@ async function tray() {
 }
 
 async function refresh() {
-  if (refresh.busy) return;
+  if (refresh.busy || reorder.cur) return;
   refresh.busy = true;
   try {
     const next = await pywebview.api.state();
@@ -262,6 +352,7 @@ async function refresh() {
     if (need.length) Object.assign(ICON, await pywebview.api.icons(need));
     const ids = next.map(a => a.id).join('|');
     const sig = a => a.map(x => [x.windows.length, x.active, x.icon].join()).join('|');
+    if (reorder.cur || Date.now() < (refresh.hold || 0)) { refresh.busy = false; return; }   // an icon is being moved
     const prev = apps; apps = next;
     if (ids !== refresh.ids) { refresh.ids = ids; render(); requestAnimationFrame(() => syncRegion()); }
     else if (sig(next) !== sig(prev)) patch();
@@ -276,16 +367,17 @@ async function start() {
   $('#dock').addEventListener('mouseenter', () => { if (cfg.style === 'drawer') syncRegion(true); });
   $('#dock').addEventListener('mouseleave', () => { if (cfg.style === 'drawer') setTimeout(() => syncRegion(), 500); });
   addEventListener('resize', () => { fit(); syncRegion(); });
-  setInterval(tick, 10000); setInterval(refresh, 1200); setInterval(tray, 5000);
+  setInterval(tick, 10000); setInterval(refresh, 1200); setInterval(tray, 3000); media(); setInterval(media, 1000);
   // a new design shows up within a moment: the window stays wide open while the design changes, so nothing gets cut off
   setInterval(async () => {
     const c = await pywebview.api.settings();
     if (JSON.stringify(c) === JSON.stringify(cfg)) return;
     if (c.blur !== cfg.blur) pywebview.api.set_blur(c.blur);
+    if (c.media === false) showMedia(null);
     const restyle = c.style !== cfg.style || c.size !== cfg.size || c.compact !== cfg.compact;
     if (restyle) syncRegion(true);
     cfg = c; applyCfg(); shape();
-    if (c.style !== 'mac') { magnify.on = false; document.body.classList.remove('magnify'); document.querySelectorAll('.item').forEach(x => x.style.removeProperty('--m')); }
+    if (!isMac(c.style)) { magnify.on = false; document.body.classList.remove('magnify'); document.querySelectorAll('.item').forEach(x => x.style.removeProperty('--m')); }
     if (restyle) setTimeout(() => syncRegion(), 450);
   }, 600);
 }
@@ -297,8 +389,8 @@ if (demo) {
   document.body.classList.add('demo');
   cfg = { style: demo, opacity: +(q.get('a') || 35), size: +(q.get('s') || 48), compact: q.get('c') === '1', lang: q.get('l') || 'en', accent: q.get('accent') || '#6E73FF' };
   const names = ['this-pc', 'folder', 'music', 'film', 'games', 'apps', 'code', 'downloads'];
-  apps = names.map((n, i) => ({ id: n, name: n, icon: 'img/themes/aurora/' + n + '.png', windows: i < 3 ? [{ title: n }] : [], active: i === 1 }));
-  window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, keyboard() {}, quick_settings() {}, notifications() {}, switch_lang() {} } };
+  apps = names.map((n, i) => ({ id: n, name: n, icon: 'img/themes/' + (isMac(demo) && demo !== 'mac' ? ['aurora', 'gold', 'emerald', 'rose', 'frost'][i % 5] : 'aurora') + '/' + n + '.png', windows: i < 3 ? [{ title: n }] : [], active: i === 1 }));
+  window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, keyboard() {}, quick_settings() {}, notifications() {}, switch_lang() {}, save_order() {}, media_cmd() {} } };
   applyCfg(); render(); bind(); tick();
   if (demo === 'drawer') document.body.classList.add('open');
   addEventListener('resize', fit); addEventListener('load', fit);

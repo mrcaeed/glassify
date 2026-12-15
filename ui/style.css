@@ -585,6 +585,20 @@ body.skin-prism .loading .lring { border-top-color: #FF5FBF; }
 .actionbar .status { display: flex !important; flex: 1; font-size: 12px; color: var(--text2); line-height: 1.35; }
 .actionbar .status .bar { display: none; }
 .actionbar #applyBtn { flex: none; box-shadow: none; }
-.actionbar:has(#applyBtn[hidden]) { display: none; }
+.actionbar:has(#applyBtn[hidden]):has(#pageApply[hidden]) { display: none; }
+.actionbar #pageApply { flex: none; box-shadow: none; }
+.actionbar #pageApply:not(:disabled) { animation: breatheBtn 2.4s ease-in-out infinite; }
+@keyframes breatheBtn { 50% { box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 70%, transparent); } }
 .preview { padding-bottom: 96px !important; }
 [dir="rtl"] .actionbar { right: auto; left: 18px; padding: 12px 18px 12px 12px !important; }
+/* "Default" at the top left of a page: that part goes back to the Windows default when Apply is pressed */
+.pagehead { display: flex; align-items: center; gap: 14px; }
+.pagehead h1 { margin: 4px 0 6px; }
+[dir=rtl] .pagehead { flex-direction: row-reverse; justify-content: space-between; }
+.defbtn { flex: none; padding: 6px 14px; font-size: 12.5px; border-radius: 999px; }
+.defbtn::before { content: "\21BA"; margin-inline-end: 6px; font-weight: 700; }
+.defbtn.on { background: color-mix(in srgb, var(--accent) 35%, transparent); border-color: var(--accent); }
+.defbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; margin: 2px 0 14px; border-radius: 12px;
+  background: rgba(255, 190, 80, .12); border: 1px solid rgba(255, 190, 80, .4); font-size: 13px; }
+.defbar[hidden] { display: none; }
+#pageApply[hidden] { display: none; }
