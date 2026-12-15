@@ -63,7 +63,7 @@ if (Want 'folders') {
 
 Write-Progress2 65 'Original settings'
 $reg = Read-State 'registry'
-$left = @(); $created = @()
+$left = @(); $created = @(); $again = @()
 for ($n = $reg.Count - 1; $n -ge 0; $n--) {
     $r = $reg[$n]
     $feat = if ($r.Feature) { $r.Feature } else { 'misc' }
@@ -77,6 +77,7 @@ for ($n = $reg.Count - 1; $n -ge 0; $n--) {
             $v = $r.Value
             switch ($r.Kind) { 'Binary' { $v = [Convert]::FromBase64String($v) } 'DWord' { $v = [int]$v } 'QWord' { $v = [long]$v } 'MultiString' { $v = [string[]]$v } }
             $k.SetValue($r.Name, $v, [Microsoft.Win32.RegistryValueKind]$r.Kind)
+            if ($r.Path -like '*\Themes\Personalize') { $again += [pscustomobject]@{ Sub = $sub; Name = $r.Name; Value = $v; Kind = $r.Kind } }
         } elseif ($k) { $k.DeleteValue($r.Name, $false) }
         if ($k) { $k.Close() }
         if ($r.CreatedKey) { $created += [pscustomobject]@{ Hive = $hive; Key = $r.CreatedKey } }
@@ -136,6 +137,10 @@ try {
         Remove-Item -LiteralPath $st -Force
     }
 } catch { }
+# setting the wallpaper makes Windows write its theme's colour settings again: put the user's own back once more
+foreach ($a in $again) {
+    try { $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($a.Sub); $k.SetValue($a.Name, $a.Value, [Microsoft.Win32.RegistryValueKind]$a.Kind); $k.Close() } catch { }
+}
 Update-Shell -RestartExplorer:(-not $NoRestart) -Icons
 if ($watcher -and -not (Want 'auto')) { Start-ScheduledTask -TaskName 'Glassify Watcher' -ErrorAction SilentlyContinue }
 Write-Progress2 100 'Restored'
