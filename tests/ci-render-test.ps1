@@ -305,6 +305,8 @@ for ($i = 0; $i -lt 120 -and (Get-Process Glassify -ErrorAction SilentlyContinue
 $v1 = (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence
 "I: after exit ColorPrevalence=$v1, flag=$(Test-Path "$data\exit-restored.flag")"
 Check (-not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'I: Exit closes Glassy'
+if (Test-Path "$data\glassify.log") { "== glassify.log"; Get-Content "$data\glassify.log" -Tail 15 }
+"== registry.json after exit: $(Get-Content "$data\state\registry.json" -Raw -ErrorAction SilentlyContinue)"
 Check ($v1 -eq 0) 'I: after Exit the Windows taskbar has its own colour again'
 $ic1 = $wsh.CreateShortcut($pin).IconLocation; $id1 = $wsh.CreateShortcut($desk).IconLocation; "I: icons after exit: pinned $ic1, desktop $id1"
 Check ($ic1 -like '*notepad.exe,0') 'I: after Exit the pinned apps have their own icons again'
@@ -312,6 +314,7 @@ Check ($id1 -like '*notepad.exe,0') 'I: after Exit the desktop shortcuts have th
 Check ((Get-Content "$data\state\shortcuts.json" -Raw -ErrorAction SilentlyContinue) -notmatch 'Glassy Test') 'I: nothing of Glassy is left in the journal after Exit'
 Start-Process $Exe
 $null = WaitLog 'render: ok' 60
+for ($i = 0; $i -lt 60 -and (Test-Path "$data\exit-restored.flag"); $i++) { Start-Sleep 1 }
 for ($i = 0; $i -lt 240 -and (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence -ne 1; $i++) { Start-Sleep 1 }
 $v2 = (Get-ItemProperty $pers -Name ColorPrevalence).ColorPrevalence
 "I: after start ColorPrevalence=$v2"
