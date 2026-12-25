@@ -602,3 +602,16 @@ body.skin-prism .loading .lring { border-top-color: #FF5FBF; }
   background: rgba(255, 190, 80, .12); border: 1px solid rgba(255, 190, 80, .4); font-size: 13px; }
 .defbar[hidden] { display: none; }
 #pageApply[hidden] { display: none; }
+
+/* design studio (taskbar page) */
+.studio { margin: 4px 0 16px; }
+.studio h3 { margin: 0 0 2px; }
+#dockStudio .gl { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+#dockStudio .gl button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: inherit; font: inherit; cursor: pointer; transition: .15s; }
+#dockStudio .gl button:hover { background: rgba(255,255,255,.14); }
+#dockStudio .gl button.on { background: var(--accent, #6E73FF); border-color: transparent; color: #fff; }
+#dockStudio .gt { display: flex; flex-wrap: wrap; gap: 7px; }
+#dockStudio .gt button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); cursor: pointer; transition: transform .15s; padding: 0; }
+#dockStudio .gt button:hover { transform: scale(1.12); }
+#dockStudio .gt button.on { border-color: #fff; box-shadow: 0 0 0 3px var(--accent, #6E73FF); }
+#dockStudio .gt .rnd { background: rgba(255,255,255,.1); font-size: 15px; }

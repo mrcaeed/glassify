@@ -1,6 +1,6 @@
 // Glassify UI
 const T = {
-  fa: { 'tb.edge': 'جای تسک‌بار', 'tb.eAuto': 'مثل ویندوز', 'tb.eBottom': 'پایین', 'tb.eTop': 'بالا', 'tb.eLeft': 'چپ', 'tb.eRight': 'راست',
+  fa: { 'tb.studio': 'استودیوی طرح: ۳۰۰ طرح', 'tb.studioHint': 'اول یه شکل انتخاب کن، بعد یه رنگ. هر شکلی با هر رنگی میاد.', 'tb.edge': 'جای تسک‌بار', 'tb.eAuto': 'مثل ویندوز', 'tb.eBottom': 'پایین', 'tb.eTop': 'بالا', 'tb.eLeft': 'چپ', 'tb.eRight': 'راست',
     'look.winStrength': 'پررنگی پنجره‌ی پوشه‌ها', 'look.winStrengthHint': 'پنجره‌ی پوشه‌های باز چقدر پررنگ باشه. ۱۰۰٪ یعنی پنجره‌ی معمولی. همون لحظه عوض میشه.', 'look.iconStrength': 'پررنگی آیکون پوشه‌ها', 'look.iconStrengthHint': 'آیکون‌ها با دکمه‌ی «اعمال شیشه» عوض میشن',
     tagline: 'ویندوزت را شیشه‌ای کن', 'nav.look': 'ظاهر و تم', 'nav.icons': 'آیکون‌ها', 'nav.windows': 'پنجره‌ها و منوها', 'nav.auto': 'خودکار',
     'nav.restore': 'پشتیبان و بازگردانی', 'nav.about': 'درباره', 'nav.apps': 'برنامه‌ها',
@@ -45,7 +45,7 @@ const T = {
     'upd.downloading': 'در حال دانلود نسخهٔ {v}…', 'upd.offline': 'الان نشد آپدیت را چک کنم؛ اینترنت را بررسی کن. خودش بعداً دوباره امتحان می‌کند.', 'upd.installing': 'نسخهٔ {v} در حال نصب است؛ برنامه چند ثانیه بسته و دوباره باز می‌شود…', 'upd.checking': 'در حال بررسی…',
     'set.pauseHint': 'تا وقتی خاموشش نکنی، برنامه‌ها و پوشه‌های جدید دست‌نخورده می‌مانند.', 'set.lang': 'زبان', 'set.skin': 'طرح برنامه', 'set.skinHint': 'ظاهر همین پنجره. همان لحظه عوض می‌شود.', 'st.uac': 'برای اعمال، ویندوز اجازه می‌خواهد؛ «Yes» را بزن.',
   },
-  en: { 'tb.edge': 'Where the taskbar sits', 'tb.eAuto': 'Like Windows', 'tb.eBottom': 'Bottom', 'tb.eTop': 'Top', 'tb.eLeft': 'Left', 'tb.eRight': 'Right',
+  en: { 'tb.studio': 'Design studio: 300 designs', 'tb.studioHint': 'Pick a shape, then a colour. Every shape works in every colour.', 'tb.edge': 'Where the taskbar sits', 'tb.eAuto': 'Like Windows', 'tb.eBottom': 'Bottom', 'tb.eTop': 'Top', 'tb.eLeft': 'Left', 'tb.eRight': 'Right',
     'look.winStrength': 'Folder window strength', 'look.winStrengthHint': 'How solid open folder windows are. 100% is a normal window. Changes right away.', 'look.iconStrength': 'Folder icon strength', 'look.iconStrengthHint': 'Icons change when you press Apply glass',
     'stat.reg': 'settings', 'stat.folders': 'folders', 'stat.apps': 'apps',
     'st.ready': 'Ready', 'st.done': 'Done! Windows is glass now.', 'st.restored': 'Everything is back.', 'st.fail': 'Something went wrong, see the log.',
@@ -272,6 +272,29 @@ function dockDirty() {
   const saved = { on: !!state.dock }; Object.keys(DOCK_KEYS).forEach(k => saved[k] = S[k] ?? DOCK_KEYS[k]); if (!S.dockHide && S.dockAutoHide) saved.dockHide = 'always';
   return D.reset || Object.keys(saved).some(k => saved[k] !== D[k]);
 }
+// Design studio: 10 layouts x 30 colours = 300 more designs ("gen-<layout>-<colour>", drawn by dock.js)
+const GEN_L = [['bar', 'Bar', 'نوار'], ['pills', 'Pills', 'قرص‌ها'], ['islands', 'Islands', 'جزیره'], ['floating', 'Floating', 'شناور'], ['mac', 'Mac', 'مک'],
+  ['neon', 'Neon', 'نئون'], ['line', 'Glow line', 'خط نورانی'], ['bubbles', 'Bubbles', 'حباب'], ['slab', '3D block', 'بلوک سه‌بعدی'], ['duo', 'Two-tone', 'دو رنگ']];
+const GEN_T = { ocean: ['#1e6bd6', '#14b8c4'], sunset: ['#ff7a45', '#c2367a'], forest: ['#1f7a4d', '#7cb342'], grape: ['#6a3de8', '#b13cc8'], rose: ['#e8577c', '#f7a1b5'],
+  gold: ['#b8860b', '#f2c94c'], ice: ['#bfe6ff', '#ffffff'], midnight: ['#0b1026', '#25306b'], lava: ['#3a0b0b', '#e2401c'], mint: ['#9ff2d4', '#e8fff6'],
+  coffee: ['#4b2e1e', '#a9714b'], steel: ['#3c4654', '#9aa7b6'], candy: ['#ff6ec7', '#7afcff'], aurora: ['#12c2a0', '#6a5cff'], peach: ['#ffb38a', '#ffd6a5'],
+  cyber: ['#0a0f1f', '#00f0ff'], toxic: ['#0d1a05', '#a6ff00'], royal: ['#14206b', '#ffd76a'], sakura: ['#ffd1e1', '#ff8fb5'], desert: ['#c2864f', '#ecc48e'],
+  arctic: ['#e6f3ff', '#9fc9f2'], ember: ['#2a0e05', '#ff6a2b'], lagoon: ['#006d77', '#83c5be'], berry: ['#5b0e2d', '#ff4d6d'], slate: ['#1f2933', '#9aa5b1'],
+  lime: ['#c6f432', '#7ab800'], sky: ['#7ec8ff', '#d4ecff'], ink: ['#05060a', '#ffffff'], pearl: ['#f4f1ec', '#dcd6cc'], rainbow: ['#ff5f6d', '#5f9dff'] };
+const GEN_ALL = () => GEN_L.flatMap(([l]) => Object.keys(GEN_T).map(t => `gen-${l}-${t}`));
+function renderStudio() {
+  const box = $('#dockStudio'); if (!box) return;
+  const m = /^gen-([a-z]+)-([a-z]+)$/.exec(D.on ? D.dockStyle || '' : '');
+  const L = m ? m[1] : renderStudio.l || 'pills', T = m ? m[2] : renderStudio.t || 'ocean', fa = S.lang === 'fa';
+  box.innerHTML = `<div class="gl">${GEN_L.map(([k, en, f]) => `<button data-l="${k}" class="${m && k === L ? 'on' : ''}">${fa ? f : en}</button>`).join('')}</div>
+    <div class="gt">${Object.entries(GEN_T).map(([k, c]) => `<button data-t="${k}" title="${k}" class="${m && k === T ? 'on' : ''}" style="background:linear-gradient(135deg,${c[0]},${c[1]})"></button>`).join('')}
+    <button class="rnd" data-r="1" title="${fa ? 'یکی رو شانسی انتخاب کن' : 'Surprise me'}">🎲</button></div>`;
+  const pick = (l, t) => { renderStudio.l = l; renderStudio.t = t; D.on = true; D.dockStyle = `gen-${l}-${t}`; D.reset = false;
+    $$('#dockDesigns button').forEach(x => x.classList.remove('on')); renderStudio(); dockChanged(); };
+  box.querySelectorAll('[data-l]').forEach(b => b.onclick = () => pick(b.dataset.l, T));
+  box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => pick(L, b.dataset.t));
+  box.querySelector('[data-r]').onclick = () => { const ts = Object.keys(GEN_T); pick(GEN_L[Math.random() * GEN_L.length | 0][0], ts[Math.random() * ts.length | 0]); };
+}
 function renderDock() {
   if (!D) dockDraftFromSaved();
   const cur = D.on ? (D.dockStyle || 'clear') : 'off', a = D.dockOpacity, sz = D.dockSize, c = D.dockCompact ? 1 : 0;
@@ -286,10 +309,11 @@ function renderDock() {
     b.onclick = () => {
       $$('#dockDesigns button').forEach(x => x.classList.toggle('on', x === b));
       if (b.dataset.v === 'off') D.on = false; else { D.on = true; D.dockStyle = b.dataset.v; }
+      renderStudio();
       D.reset = false; dockChanged();
     };
   });
-  pvDock(); watchFrames($('#dockDesigns'));
+  renderStudio(); pvDock(); watchFrames($('#dockDesigns'));
 }
 // a change on the Taskbar page: show it in the preview and offer Apply
 function dockChanged() { pvDock(); syncPageApply(); }
@@ -577,7 +601,7 @@ function bindBackup() {
     $('#bkSaveMsg').textContent = r.ok ? tr('bk.saved').replace('{path}', r.path) : (r.cancel ? '' : tr('bk.fail'));
   };
   $('#bkLoad').onclick = async () => {
-    const known = { designs: DOCK_DESIGNS.map(d => d[0]), styles: ICON_STYLES.concat(['off']) };
+    const known = { designs: DOCK_DESIGNS.map(d => d[0]).concat(GEN_ALL()), styles: ICON_STYLES.concat(['off']) };
     const r = await pywebview.api.backup_import(known);
     const box = $('#bkReport');
     if (r.cancel) return;

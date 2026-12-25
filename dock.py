@@ -466,6 +466,39 @@ def activate(hwnd):
     u32.SetForegroundWindow(hwnd)
 
 
+def window_thumb(hwnd, width=240):
+    """A small picture of a window (like the Windows taskbar's hover previews), as a data URL; "" if it can't be drawn."""
+    try:
+        from PIL import Image
+        import io
+        gdi = ctypes.windll.gdi32
+        h = wt.HWND(hwnd)
+        if u32.IsIconic(h):
+            return ""                                        # a minimised window has no picture to show
+        r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
+        w, ht = r.right - r.left, r.bottom - r.top
+        if w < 20 or ht < 20:
+            return ""
+        hdc = u32.GetWindowDC(h); mdc = gdi.CreateCompatibleDC(hdc); bmp = gdi.CreateCompatibleBitmap(hdc, w, ht)
+        old = gdi.SelectObject(mdc, bmp)
+        ok = u32.PrintWindow(h, mdc, 2)                      # PW_RENDERFULLCONTENT: browsers and modern apps too
+        class BIH(ctypes.Structure):
+            _fields_ = [("biSize", wt.DWORD), ("biWidth", ctypes.c_long), ("biHeight", ctypes.c_long), ("biPlanes", wt.WORD), ("biBitCount", wt.WORD),
+                        ("biCompression", wt.DWORD), ("biSizeImage", wt.DWORD), ("a", ctypes.c_long), ("b", ctypes.c_long), ("c", wt.DWORD), ("d", wt.DWORD)]
+        bi = BIH(ctypes.sizeof(BIH), w, -ht, 1, 32, 0, 0, 0, 0, 0, 0)
+        buf = ctypes.create_string_buffer(w * ht * 4)
+        gdi.GetDIBits(mdc, bmp, 0, ht, buf, ctypes.byref(bi), 0)
+        gdi.SelectObject(mdc, old); gdi.DeleteObject(bmp); gdi.DeleteDC(mdc); u32.ReleaseDC(h, hdc)
+        if not ok:
+            return ""
+        im = Image.frombuffer("RGBA", (w, ht), buf.raw, "raw", "BGRA", 0, 1).convert("RGB")
+        im.thumbnail((width, int(width * 0.75)))
+        out = io.BytesIO(); im.save(out, "JPEG", quality=78)
+        return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
+    except Exception:
+        return ""
+
+
 # ------------------------------------------------------------------ icons (rendered once, cached)
 _URLS = {}          # key -> data url, kept in memory so polling never re-reads files
 _KEYS = {}          # (path, style signature) -> key
@@ -574,8 +607,41 @@ STYLE = {}          # filled from settings: the icon look the user picked on the
 NAMES = {}          # path -> app name, so symbols (ChatGPT, Calculator, ...) can be found by name
 
 
+def debox(raw):
+    """Some icons come out of Windows without their see-through parts: a black square around the picture.
+    When every pixel is solid and the corners are black, the black that touches the edges is made see-through."""
+    try:
+        from PIL import Image, ImageDraw
+        out = os.path.join(ICONS, "d-" + os.path.basename(raw))
+        if os.path.exists(out):
+            return out
+        im = Image.open(raw).convert("RGBA")
+        a = im.getchannel("A")
+        if a.getextrema()[0] < 250:                      # already has see-through parts: fine as it is
+            return raw
+        w, h = im.size
+        corners = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
+        if not all(max(im.getpixel(c)[:3]) < 24 for c in corners):
+            return raw
+        mask = Image.new("L", im.size, 0)
+        rgb = im.convert("RGB")
+        for c in corners:                                # flood the dark border from each corner
+            ImageDraw.floodfill(rgb, c, (255, 0, 255), thresh=40)
+        px, mp = rgb.load(), mask.load()
+        for y in range(h):
+            for x in range(w):
+                if px[x, y] == (255, 0, 255):
+                    mp[x, y] = 255
+        im.putalpha(Image.eval(mask, lambda v: 255 - v))
+        im.save(out)
+        return out
+    except Exception:
+        return raw
+
+
 def styled(path, raw):
     """The dock shows icons in the same style as the rest of Windows (bubble, fade, ...)."""
+    raw = debox(raw) if os.path.exists(raw) else raw
     st = STYLE.get("style", "")
     if st in ("", "original", "default", "classic"):
         raw = normalized(raw)
@@ -844,7 +910,8 @@ class DockApi:
         s = load_settings()
         STYLE.update(style=s.get("appStyle", "bubble"), opacity=100, color=s.get("glyphColor", "#FFFFFF"),   # full strength in the dock
                      round=bool(s.get("dockRound", False)))
-        if (s.get("dockStyle") or "").startswith("mac") and s.get("dockStyle") != "mac":
+        ds = s.get("dockStyle") or ""
+        if (ds.startswith("mac") and ds != "mac") or ds.startswith("gen-mac-"):
             STYLE.update(style="original", round=False)          # the Mac looks: each app's own colourful icon on a round plate
         for p in pins:
             NAMES[p["lnk"]] = p["name"]
@@ -916,6 +983,22 @@ class DockApi:
     def icons(self, keys):
         """The pictures for icon keys the page has not seen yet."""
         return {k: _URLS.get(k, "") for k in keys}
+
+    def thumbs(self, hwnds):
+        """Pictures of an app's windows for the hover preview (several windows: pick one, like on the Windows taskbar)."""
+        return {str(h): window_thumb(int(h)) for h in (hwnds or [])[:8]}
+
+    def focus_window(self, hwnd):
+        h = wt.HWND(int(hwnd))
+        if u32.IsIconic(h):
+            u32.ShowWindow(h, 9)
+        u32.keybd_event(0x12, 0, 0, 0); u32.keybd_event(0x12, 0, 2, 0)
+        u32.SetForegroundWindow(h)
+        return True
+
+    def close_window(self, hwnd):
+        u32.PostMessageW(wt.HWND(int(hwnd)), 0x0010, 0, 0)    # WM_CLOSE: the app may still ask to save
+        return True
 
     def click(self, app):
         if app.get("windows"):
@@ -1167,7 +1250,7 @@ def main():
         os.remove(STOP_FILE)
     except OSError:
         pass
-    height = 150
+    height = 300                                         # room above the bar for window previews and labels
     win = webview.create_window("Glassify Dock", os.path.join(RES, "ui", "dock.html"), js_api=api,
                                 width=1200, height=height, frameless=True, transparent=True, on_top=True,
                                 easy_drag=False, background_color="#000000", focus=False)

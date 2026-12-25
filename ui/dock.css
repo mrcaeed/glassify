@@ -668,3 +668,70 @@ body.pillslight .mtxt { color: #15161c; text-shadow: none; } body.pillslight .mb
 body.pillslight .eq i { background: #15161c; box-shadow: none; }
 body.pillslight .item .ind { background: rgba(20,22,30,.7); }
 body.demo .media { animation: none; }
+
+/* ===================== Design studio: layouts x colour themes (vars set by dock.js) ===================== */
+body.gen { --gA: color-mix(in srgb, var(--g1) calc(35% + var(--a) * 60%), transparent); --gB: color-mix(in srgb, var(--g2) calc(35% + var(--a) * 60%), transparent); }
+body.gen .tray .tb, body.gen .clock, body.gen .mtxt { color: var(--ink); --tb-ic: var(--ink); }
+body.gen .tray .tb svg { stroke: var(--ink); } body.gen .tray .tb svg circle { fill: var(--ink); }
+body.gen .batt, body.gen .batt::after { border-color: var(--ink); } body.gen .batt::after, body.gen .batt i { background: var(--ink); }
+body.gen .item .ind { background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+body.gen .item.active .ind { width: 16px; margin-left: -8px; border-radius: 3px; }
+body.gen .sep { background: linear-gradient(transparent, var(--glow), transparent); opacity: .6; }
+/* bar */
+body.L-bar .dock { background: linear-gradient(135deg, var(--gA), var(--gB)); border-color: color-mix(in srgb, var(--glow) 55%, transparent); }
+/* pills */
+body.L-pills { --pill: linear-gradient(135deg, var(--gA), var(--gB)); }
+/* islands */
+body.L-islands .items, body.L-islands .clock { background: linear-gradient(135deg, var(--gA), var(--gB)); border-color: color-mix(in srgb, var(--glow) 50%, transparent); }
+/* floating: no bar, coloured glow under each icon */
+body.L-floating .item img { filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--g1) 80%, transparent)); }
+body.L-floating .tray { background: linear-gradient(135deg, var(--gA), var(--gB)); border-radius: 14px; padding: 0 6px; }
+/* mac */
+body.L-mac .dock::before { background: linear-gradient(var(--gA), var(--gB)); border-color: color-mix(in srgb, var(--glow) 60%, transparent); }
+/* neon */
+body.L-neon .dock { background: color-mix(in srgb, var(--g1) calc(40% + var(--a) * 50%), transparent); border-color: var(--glow);
+  box-shadow: 0 0 12px var(--glow), inset 0 0 12px color-mix(in srgb, var(--glow) 60%, transparent), 0 0 40px color-mix(in srgb, var(--glow) 40%, transparent); }
+body.L-neon .item:hover img { filter: drop-shadow(0 0 8px var(--glow)); }
+/* line: a thin glowing line under the icons, no bar */
+body.gline .dock { background: transparent; border: 0; box-shadow: none; }
+body.gline .dock::before { inset: auto 6% 2px 6%; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--g1), var(--g2), transparent); box-shadow: 0 0 12px var(--glow); }
+body.gline .item img { filter: drop-shadow(0 3px 6px rgba(0,0,0,.4)); }
+body.gline .tray .tb, body.gline .clock { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+/* bubbles */
+body.L-bubbles .item { background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--glow) 70%, transparent), var(--gA) 55%, var(--gB)); }
+/* slab: a thick 3D block with a coloured front edge */
+body.gslab .dock { background: linear-gradient(var(--gA), var(--gB)); border: 1px solid color-mix(in srgb, var(--glow) 60%, transparent); border-radius: 14px;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--g2) 85%, #000), 0 7px 0 rgba(0,0,0,.35), 0 18px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); transform: translateY(-6px); }
+body.gslab .item:hover { transform: translateY(-5px) scale(1.06); }
+/* duo: apps on one half-colour, tray on the other */
+body.gduo .dock { background: transparent; border: 0; box-shadow: none; gap: 0; padding: 0; }
+body.gduo .dock::before { display: none; }
+body.gduo .scroll, body.gduo .start { background: var(--gA); }
+body.gduo .start { border-radius: 18px 0 0 18px; padding: 8px 6px 8px 12px; height: calc(var(--size) + 16px); display: grid; place-items: center; }
+body.gduo .scroll { padding: 8px 12px 8px 6px; margin: 0; border-radius: 0 18px 18px 0; margin-right: 10px; align-items: center; }
+body.gduo .tray, body.gduo .media { background: var(--gB); border-radius: 18px; height: calc(var(--size) + 16px); padding: 0 10px; }
+body.gduo .media { margin-right: 10px; }
+body.gduo .sep { display: none; }
+
+/* ===================== open apps: window count + hover previews ===================== */
+.item .cnt { position: absolute; top: -4px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; font: 700 9.5px/15px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  color: #fff; text-align: center; background: var(--accent2); box-shadow: 0 0 0 1.5px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.4); opacity: 0; transform: scale(.4); transition: .2s; pointer-events: none; z-index: 3; }
+.item.multi .cnt { opacity: 1; transform: none; }
+.item.multi .ind::after { content: ""; position: absolute; left: 8px; top: 0; width: 5px; height: 5px; border-radius: 50%; background: inherit; box-shadow: inherit; }
+.item.active.multi .ind::after { display: none; }
+body.gen .item .cnt { background: var(--g1); color: var(--ink); box-shadow: 0 0 0 1.5px var(--glow), 0 2px 6px rgba(0,0,0,.4); }
+#thumbs { position: fixed; display: flex; gap: 8px; padding: 8px; border-radius: 16px; z-index: 60; max-width: calc(100vw - 8px);
+  background: rgba(24, 28, 40, .62); backdrop-filter: blur(24px) saturate(1.6); border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 12px 36px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18); opacity: 0; transform: translateY(6px); transition: opacity .16s, transform .16s; }
+#thumbs.show { opacity: 1; transform: none; }
+body.vertical #thumbs { flex-direction: column; max-height: calc(100vh - 8px); }
+#thumbs .th { width: 196px; border-radius: 11px; padding: 6px; cursor: default; transition: background .15s; }
+#thumbs .th:hover { background: rgba(255,255,255,.14); }
+#thumbs .tt { display: flex; align-items: center; gap: 6px; height: 20px; margin-bottom: 6px; color: #fff; font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+#thumbs .tt img { width: 16px; height: 16px; }
+#thumbs .tt span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#thumbs .tt i { font-style: normal; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 6px; opacity: 0; transition: .15s; }
+#thumbs .th:hover .tt i { opacity: .9; } #thumbs .tt i:hover { background: #e81123; opacity: 1; }
+#thumbs .pic { height: 110px; border-radius: 7px; overflow: hidden; display: grid; place-items: center; background: rgba(0,0,0,.25); }
+#thumbs .pic img { max-width: 100%; max-height: 100%; display: block; }
+#thumbs .pic em { color: rgba(255,255,255,.5); font-style: normal; font-size: 22px; }
