@@ -608,31 +608,48 @@ NAMES = {}          # path -> app name, so symbols (ChatGPT, Calculator, ...) ca
 
 
 def debox(raw):
-    """Some icons come out of Windows without their see-through parts: a black square around the picture.
-    When every pixel is solid and the corners are black, the black that touches the edges is made see-through."""
+    """Some icons come out of Windows without their see-through parts: a pure black square around the picture
+    (sometimes inside a see-through margin). Pure black that touches the outside is made see-through, and the dark
+    fringe next to it is faded, so Chrome, Edge, Firefox... sit on the glass with no box. Icons whose own background
+    is a dark colour (not pure black) are left alone."""
     try:
-        from PIL import Image, ImageDraw
-        out = os.path.join(ICONS, "d-" + os.path.basename(raw))
+        from PIL import Image
+        out = os.path.join(ICONS, "d2-" + os.path.basename(raw))
         if os.path.exists(out):
             return out
         im = Image.open(raw).convert("RGBA")
-        a = im.getchannel("A")
-        if a.getextrema()[0] < 250:                      # already has see-through parts: fine as it is
-            return raw
         w, h = im.size
-        corners = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
-        if not all(max(im.getpixel(c)[:3]) < 24 for c in corners):
+        px = im.load()
+        empty = lambda p: p[3] < 12 or (p[3] > 200 and max(p[:3]) <= 10)
+        seen = bytearray(w * h)
+        stack = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+        black = 0
+        while stack:
+            x, y = stack.pop()
+            k = y * w + x
+            if seen[k] or not empty(px[x, y]):
+                continue
+            seen[k] = 1
+            if px[x, y][3] >= 12:
+                black += 1
+            if x > 0: stack.append((x - 1, y))
+            if x < w - 1: stack.append((x + 1, y))
+            if y > 0: stack.append((x, y - 1))
+            if y < h - 1: stack.append((x, y + 1))
+        if black < w * h * 0.03:                         # no black box: keep the icon as it is
             return raw
-        mask = Image.new("L", im.size, 0)
-        rgb = im.convert("RGB")
-        for c in corners:                                # flood the dark border from each corner
-            ImageDraw.floodfill(rgb, c, (255, 0, 255), thresh=40)
-        px, mp = rgb.load(), mask.load()
         for y in range(h):
             for x in range(w):
-                if px[x, y] == (255, 0, 255):
-                    mp[x, y] = 255
-        im.putalpha(Image.eval(mask, lambda v: 255 - v))
+                if seen[y * w + x]:
+                    px[x, y] = (0, 0, 0, 0)
+        for y in range(h):                               # fade the dark edge pixels around the cut
+            for x in range(w):
+                if seen[y * w + x]:
+                    continue
+                r, g, b, a = px[x, y]
+                m = max(r, g, b)
+                if m < 90 and any(0 <= x + dx < w and 0 <= y + dy < h and seen[(y + dy) * w + x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    px[x, y] = (r, g, b, min(a, m * 3))
         im.save(out)
         return out
     except Exception:
