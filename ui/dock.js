@@ -42,6 +42,7 @@ function applyCfg() {
   r.setProperty('--size', cfg.size + 'px');
   r.setProperty('--accent', cfg.accent);
   r.setProperty('--tint', cfg.tint || cfg.accent);
+  clearTimeout(fit.t); fit.t = setTimeout(fit, 480);       // the class list was rebuilt: work out the scroll arrows again
   if (g) { const t = GEN_THEMES[g[1]]; ['--g1', '--g2', '--glow', '--ink'].forEach((k, i) => r.setProperty(k, t[i])); }           // the wallpaper's own colour, for designs that wear it
   fit();
 }
@@ -284,7 +285,8 @@ function thumbs(el, a, now) {
   function place() {
     const r = el.getBoundingClientRect(), e = EDGE();
     if (e === 'left' || e === 'right') {
-      p.style.left = (e === 'left' ? r.right + 12 : r.left - p.offsetWidth - 12) + 'px';
+      const x = e === 'left' ? r.right + 12 : r.left - p.offsetWidth - 12;
+      p.style.left = Math.max(4, Math.min(innerWidth - p.offsetWidth - 4, x)) + 'px';
       p.style.top = Math.max(4, Math.min(innerHeight - p.offsetHeight - 4, r.top + r.height / 2 - p.offsetHeight / 2)) + 'px';
     } else {
       p.style.left = Math.max(4, Math.min(innerWidth - p.offsetWidth - 4, r.left + r.width / 2 - p.offsetWidth / 2)) + 'px';
@@ -463,6 +465,8 @@ async function start() {
   try { addCss(await pywebview.api.extra_css()); } catch (e) { }
   cfg = await pywebview.api.settings(); applyCfg(); bind(); tick(); tray(); await refresh();
   $('#dock').addEventListener('mouseenter', () => { if (cfg.style === 'drawer') syncRegion(true); });
+  // the drawer design grows its icons when it opens: check again whether the apps fit, so the arrows show
+  $('#items').addEventListener('transitionend', e => { if (e.propertyName === 'width') { clearTimeout(fit.t); fit.t = setTimeout(fit, 60); } });
   $('#dock').addEventListener('mouseleave', () => { if (cfg.style === 'drawer') setTimeout(() => syncRegion(), 500); });
   addEventListener('resize', () => { fit(); syncRegion(); });
   setInterval(tick, 10000); setInterval(refresh, 1200); setInterval(tray, 3000); media(); setInterval(media, 1000);
@@ -487,7 +491,8 @@ if (demo) {
   document.body.classList.add('demo');
   cfg = { edge: q.get('e') || 'bottom', tint: q.get('tint') || '', style: demo, opacity: +(q.get('a') || 35), size: +(q.get('s') || 48), compact: q.get('c') === '1', lang: q.get('l') || 'en', accent: q.get('accent') || '#6E73FF' };
   const names = ['this-pc', 'folder', 'music', 'film', 'games', 'apps', 'code', 'downloads'];
-  apps = names.map((n, i) => ({ id: n, name: n, icon: 'img/themes/' + (isMac(demo) && demo !== 'mac' ? ['aurora', 'gold', 'emerald', 'rose', 'frost'][i % 5] : 'aurora') + '/' + n + '.png', windows: i < 3 ? (i === 0 ? [{ title: n, hwnd: 1 }, { title: n + ' 2', hwnd: 2 }] : [{ title: n, hwnd: 10 + i }]) : [], active: i === 1 }));
+  const many = +(q.get('n') || 0); while (many && names.length < many) names.push(names[names.length % 8]);
+  apps = names.map((n, i) => ({ id: n + i, name: n, icon: 'img/themes/' + (isMac(demo) && demo !== 'mac' ? ['aurora', 'gold', 'emerald', 'rose', 'frost'][i % 5] : 'aurora') + '/' + n + '.png', windows: i < 3 ? (i === 0 ? [{ title: n, hwnd: 1 }, { title: n + ' 2', hwnd: 2 }] : [{ title: n, hwnd: 10 + i }]) : [], active: i === 1 }));
   window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, keyboard() {}, quick_settings() {}, notifications() {}, switch_lang() {}, save_order() {}, media_cmd() {}, focus_window() {}, close_window() {}, thumbs: async () => ({}), native_menu: async () => false } };
   applyCfg(); render(); bind(); tick();
   if (/pills|gen-/.test(demo)) showMedia({ title: 'Night drive', artist: 'Glassy radio', playing: true, key: 'demo' });
