@@ -208,6 +208,17 @@ Report 'F1' $h1; Shot 'F1-open-maximised'
 $pngs = @(Get-ChildItem "$data\dock-icons" -Filter '*.png' -ErrorAction SilentlyContinue).Count
 "F: dock icon pictures: $pngs"
 Check ($pngs -gt 0) 'F: the dock grabs the apps icons'
+# black-box check: an icon the dock shows must not have solid black corners (the "black square behind icons" bug)
+Add-Type -AssemblyName System.Drawing
+$boxed = @()
+foreach ($f in Get-ChildItem "$data\dock-icons" -Filter '*.png' -ErrorAction SilentlyContinue) {
+  try { $b = [System.Drawing.Bitmap]::FromFile($f.FullName); $w = $b.Width; $h = $b.Height
+    $c = $b.GetPixel([int]($w * 0.12), [int]($h * 0.12)); $raw = $f.Name -notmatch '^(s-|d2-|n-|r-)'
+    "  icon $($f.Name) ${w}x$h corner=$($c.A),$($c.R),$($c.G),$($c.B)"
+    if (-not $raw -and $c.A -gt 200 -and $c.R -le 10 -and $c.G -le 10 -and $c.B -le 10) { $boxed += $f.Name }
+    $b.Dispose() } catch {}
+}
+"F: icons with a black box: $($boxed.Count) $($boxed -join ', ')"
 Check (Full $h1) 'F: a program opened maximised fills the whole screen'
 # 2) a program maximised after it opened
 $n2 = Start-Process notepad -PassThru; $h2 = MainWin $n2; Start-Sleep 1
