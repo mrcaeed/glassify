@@ -1,4 +1,7 @@
 // the Mac family: the same magnifying bar, in several looks (colourful round icons)
+// the screen edge the dock sits on: left/right make it a column
+const EDGE = () => (cfg && cfg.edge) || 'bottom';
+const VERT = () => EDGE() === 'left' || EDGE() === 'right';
 const isMac = st => st === 'mac' || /^mac(os|3d|dark|glass|clay)$/.test(st || '');
 // Glassify Dock
 const $ = s => document.querySelector(s);
@@ -17,16 +20,17 @@ const t = k => (TXT[k][cfg && cfg.lang] || TXT[k].en);
 
 function applyCfg() {
   const b = document.body;
-  b.className = (isMac(cfg.style) && cfg.style !== 'mac' ? 'mac ' : '') + cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '');
+  b.className = (isMac(cfg.style) && cfg.style !== 'mac' ? 'mac ' : '') + (cfg.style === 'pillslight' ? 'pills ' : '') + cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '') + ' edge-' + EDGE() + (VERT() ? ' vertical' : '');
   const r = document.documentElement.style;
   r.setProperty('--a', (cfg.opacity / 100).toFixed(2));
   r.setProperty('--size', cfg.size + 'px');
   r.setProperty('--accent', cfg.accent);
+  r.setProperty('--tint', cfg.tint || cfg.accent);           // the wallpaper's own colour, for designs that wear it
   fit();
 }
 
 // ------------------------------------------------------------------ apps
-function iconOf(a) { return ICON[a.icon] || (a.icon && a.icon.startsWith('img/') ? a.icon : '') || 'img/win/folder.png'; }
+function iconOf(a) { return ICON[a.icon] || (a.icon && a.icon.startsWith('img/') ? a.icon : '') || 'img/themes/aurora/apps.png'; }
 
 function render() {
   const box = $('#items');
@@ -88,11 +92,11 @@ function bind() {
   $('#start').onmouseleave = () => $('#tip').style.opacity = 0;
   // too many apps: scroll with the wheel, drag, or the arrows
   const sc = $('#scroll');
-  sc.addEventListener('wheel', e => { sc.scrollBy({ left: (e.deltaY || e.deltaX) * 1.2, behavior: 'smooth' }); e.preventDefault(); }, { passive: false });
+  sc.addEventListener('wheel', e => { const d = (e.deltaY || e.deltaX) * 1.2; sc.scrollBy(VERT() ? { top: d, behavior: 'smooth' } : { left: d, behavior: 'smooth' }); e.preventDefault(); }, { passive: false });
   let drag = null;
   // press an icon and drag it left or right: it moves there, the others make room, and the order is kept
   box.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || VERT()) return;                  // on a side edge the strip just scrolls
     const el = e.target.closest('.item'); if (!el) return;
     reorder.cur = { el, x: e.clientX, id: e.pointerId, on: false, tx: 0 };
     e.stopPropagation();                                     // not the strip scrolling
@@ -100,11 +104,11 @@ function bind() {
   addEventListener('pointermove', e => reorder.move(e));
   addEventListener('pointerup', e => reorder.end(e));
   addEventListener('pointercancel', e => reorder.end(e));
-  sc.addEventListener('pointerdown', e => { drag = { x: e.clientX, s: sc.scrollLeft, moved: false }; });
-  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true; if (drag.moved) sc.scrollLeft = drag.s - dx; });
+  sc.addEventListener('pointerdown', e => { drag = { x: VERT() ? e.clientY : e.clientX, s: VERT() ? sc.scrollTop : sc.scrollLeft, moved: false }; });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = (VERT() ? e.clientY : e.clientX) - drag.x; if (Math.abs(dx) > 6) drag.moved = true; if (drag.moved) { if (VERT()) sc.scrollTop = drag.s - dx; else sc.scrollLeft = drag.s - dx; } });
   addEventListener('pointerup', () => { if (drag && drag.moved) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; sc.addEventListener('click', stop, { capture: true, once: true }); } drag = null; });
-  $('#left').onclick = () => sc.scrollBy({ left: -sc.clientWidth * .7, behavior: 'smooth' });
-  $('#right').onclick = () => sc.scrollBy({ left: sc.clientWidth * .7, behavior: 'smooth' });
+  $('#left').onclick = () => sc.scrollBy(VERT() ? { top: -sc.clientHeight * .7, behavior: 'smooth' } : { left: -sc.clientWidth * .7, behavior: 'smooth' });
+  $('#right').onclick = () => sc.scrollBy(VERT() ? { top: sc.clientHeight * .7, behavior: 'smooth' } : { left: sc.clientWidth * .7, behavior: 'smooth' });
   sc.addEventListener('scroll', arrows, { passive: true });
   // tray corner
   $('#peek').onclick = () => pywebview.api.peek();
@@ -232,23 +236,37 @@ function tip(text, el) {
   const tp = $('#tip'); tp.textContent = text; tip.el = el;
   const pic = cfg && isMac(cfg.style) && el.classList.contains('item') ? el.querySelector('img') : null;
   const r = (pic || el).getBoundingClientRect();
-  tp.style.left = Math.max(4, Math.min(innerWidth - tp.offsetWidth - 4, r.left + r.width / 2 - tp.offsetWidth / 2)) + 'px';
-  tp.style.top = (r.top - (pic ? 34 : 40)) + 'px'; tp.style.opacity = 1;
+  const e = EDGE();
+  if (e === 'left' || e === 'right') {                      // beside the icon, toward the middle of the screen
+    tp.style.left = (e === 'left' ? r.right + 10 : r.left - tp.offsetWidth - 10) + 'px';
+    tp.style.top = Math.max(4, Math.min(innerHeight - tp.offsetHeight - 4, r.top + r.height / 2 - tp.offsetHeight / 2)) + 'px';
+  } else {
+    tp.style.left = Math.max(4, Math.min(innerWidth - tp.offsetWidth - 4, r.left + r.width / 2 - tp.offsetWidth / 2)) + 'px';
+    tp.style.top = (e === 'top' ? r.bottom + 10 : r.top - (pic ? 34 : 40)) + 'px';
+  }
+  tp.style.opacity = 1;
 }
 
 // the dock never grows wider than the screen: the app strip scrolls instead
 function fit() {
   const sc = $('#scroll'); if (!sc) return;
-  sc.style.maxWidth = 'none';
-  const other = $('#dock').offsetWidth - sc.offsetWidth;
-  sc.style.maxWidth = innerWidth > 300 ? Math.max(160, innerWidth - other - 40) + 'px' : 'none';
+  sc.style.maxWidth = 'none'; sc.style.maxHeight = 'none';
+  if (VERT()) {
+    const other = $('#dock').offsetHeight - sc.offsetHeight;
+    sc.style.maxHeight = innerHeight > 300 ? Math.max(160, innerHeight - other - 40) + 'px' : 'none';
+  } else {
+    const other = $('#dock').offsetWidth - sc.offsetWidth;
+    sc.style.maxWidth = innerWidth > 300 ? Math.max(160, innerWidth - other - 40) + 'px' : 'none';
+  }
   arrows();
 }
 function arrows() {
-  const sc = $('#scroll'), over = sc.scrollWidth > sc.clientWidth + 2;
+  const sc = $('#scroll'), v = VERT();
+  const pos = v ? sc.scrollTop : sc.scrollLeft, len = v ? sc.scrollHeight : sc.scrollWidth, box = v ? sc.clientHeight : sc.clientWidth;
+  const over = len > box + 2;
   document.body.classList.toggle('overflow', over);
-  $('#left').classList.toggle('off', !over || sc.scrollLeft < 4);
-  $('#right').classList.toggle('off', !over || sc.scrollLeft > sc.scrollWidth - sc.clientWidth - 4);
+  $('#left').classList.toggle('off', !over || pos < 4);
+  $('#right').classList.toggle('off', !over || pos > len - box - 4);
 }
 
 // shapes that need per-icon positions: curves and coverflow
@@ -260,7 +278,7 @@ const CURVES = {
 };
 function shape() {
   const its = [...document.querySelectorAll('#items .item')], n = its.length, st = cfg ? cfg.style : '';
-  const sz = cfg ? cfg.size : 40, f = CURVES[st];
+  const sz = cfg ? cfg.size : 40, f = EDGE() === 'bottom' ? CURVES[st] : null;   // curves only bend upward from the bottom
   const bend = Math.round(Math.min(sz * 0.75, 12 + n * 1.5));
   document.documentElement.style.setProperty('--bend', bend + 'px');
   its.forEach((el, i) => {
@@ -276,19 +294,25 @@ function syncRegion(wide) {
   const k = window.devicePixelRatio || 1;
   if (wide === true) { syncRegion.last = 'wide'; pywebview.api.set_region(0, 0, innerWidth * k, innerHeight * k, 0); return; }
   if (magnify.on) return;                                     // Mac style: the dock is growing under the mouse
-  const r = $('#dock').getBoundingClientRect();
-  const top = Math.max(0, r.top - 64), radius = cfg && cfg.style === 'fullbar' ? 0 : 28;
-  const key = [r.left, top, r.width, r.bottom].map(Math.round).join(',');
+  const r = $('#dock').getBoundingClientRect(), e = EDGE();
+  const radius = cfg && cfg.style === 'fullbar' ? 0 : 28;
+  // the clickable part: the dock, plus room for its labels on the side that faces the middle of the screen
+  let L = r.left - 4, T = r.top, R = r.right + 4, B = r.bottom + 6;
+  if (e === 'bottom') T = Math.max(0, r.top - 64);
+  else if (e === 'top') { T = 0; B = Math.min(innerHeight, r.bottom + 64); }
+  else if (e === 'left') { L = 0; R = Math.min(innerWidth, r.right + 8); T = r.top - 4; }
+  else { L = Math.max(0, r.left - 8); R = innerWidth; T = r.top - 4; }
+  const key = [L, T, R, B, e].map(v => typeof v === 'number' ? Math.round(v) : v).join(',');
   if (key === syncRegion.last) return;                      // nothing moved: leave the window alone
   syncRegion.last = key;
-  pywebview.api.set_region(r.left * k - 4, top * k, (r.width + 8) * k, (r.bottom - top + 6) * k, radius * k);
+  pywebview.api.set_region(L * k, T * k, (R - L) * k, (B - T) * k, radius * k, [r.left * k, r.top * k, r.width * k, r.height * k]);
 }
 
 // Mac style: icons grow smoothly with the mouse and push their neighbours apart (no flicker: positions are worked out
 // in "icon units" from the item under the mouse, so growing icons never move the target under the cursor)
 const REACH = 2.2;
 function magnify(e) {
-  if (!cfg || !isMac(cfg.style)) return;
+  if (!cfg || !isMac(cfg.style) || EDGE() !== 'bottom') return;
   const its = [$('#start'), ...document.querySelectorAll('#items .item')];
   let p = null;
   if (e) {
@@ -314,7 +338,7 @@ function magnify(e) {
   cancelAnimationFrame(magnify.raf); magnify.raf = requestAnimationFrame(frame);
 }
 function magnifyOn() {
-  if (!cfg || !isMac(cfg.style) || magnify.on) return;
+  if (!cfg || !isMac(cfg.style) || EDGE() !== 'bottom' || magnify.on) return;
   clearTimeout(magnify.t); magnify.on = true; document.body.classList.add('magnify');
   if (!document.body.classList.contains('demo')) { syncRegion.last = ''; syncRegion(true); }
 }
@@ -354,7 +378,13 @@ async function refresh() {
     const sig = a => a.map(x => [x.windows.length, x.active, x.icon].join()).join('|');
     if (reorder.cur || Date.now() < (refresh.hold || 0)) { refresh.busy = false; return; }   // an icon is being moved
     const prev = apps; apps = next;
-    if (ids !== refresh.ids) { refresh.ids = ids; render(); requestAnimationFrame(() => syncRegion()); }
+    if (ids !== refresh.ids) {
+      const had = new Set((refresh.ids || '').split('|')), first = !refresh.ids;
+      refresh.ids = ids; render(); requestAnimationFrame(() => syncRegion());
+      // an app that was just pinned (or opened) may land past the end of a full dock: bring it into view
+      const fresh = first ? -1 : next.findIndex(a => !had.has(a.id));
+      if (fresh >= 0) requestAnimationFrame(() => { const el = $('#items').children[fresh]; if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }); el.classList.add('bounce'); setTimeout(() => el.classList.remove('bounce'), 1200); } });
+    }
     else if (sig(next) !== sig(prev)) patch();
   } catch (e) { /* keep the last good state */ }
   refresh.busy = false;
@@ -374,7 +404,7 @@ async function start() {
     if (JSON.stringify(c) === JSON.stringify(cfg)) return;
     if (c.blur !== cfg.blur) pywebview.api.set_blur(c.blur);
     if (c.media === false) showMedia(null);
-    const restyle = c.style !== cfg.style || c.size !== cfg.size || c.compact !== cfg.compact;
+    const restyle = c.style !== cfg.style || c.size !== cfg.size || c.compact !== cfg.compact || c.edge !== cfg.edge;
     if (restyle) syncRegion(true);
     cfg = c; applyCfg(); shape();
     if (!isMac(c.style)) { magnify.on = false; document.body.classList.remove('magnify'); document.querySelectorAll('.item').forEach(x => x.style.removeProperty('--m')); }
@@ -387,11 +417,12 @@ const demo = new URLSearchParams(location.search).get('demo');
 if (demo) {
   const q = new URLSearchParams(location.search);
   document.body.classList.add('demo');
-  cfg = { style: demo, opacity: +(q.get('a') || 35), size: +(q.get('s') || 48), compact: q.get('c') === '1', lang: q.get('l') || 'en', accent: q.get('accent') || '#6E73FF' };
+  cfg = { edge: q.get('e') || 'bottom', tint: q.get('tint') || '', style: demo, opacity: +(q.get('a') || 35), size: +(q.get('s') || 48), compact: q.get('c') === '1', lang: q.get('l') || 'en', accent: q.get('accent') || '#6E73FF' };
   const names = ['this-pc', 'folder', 'music', 'film', 'games', 'apps', 'code', 'downloads'];
   apps = names.map((n, i) => ({ id: n, name: n, icon: 'img/themes/' + (isMac(demo) && demo !== 'mac' ? ['aurora', 'gold', 'emerald', 'rose', 'frost'][i % 5] : 'aurora') + '/' + n + '.png', windows: i < 3 ? [{ title: n }] : [], active: i === 1 }));
   window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, keyboard() {}, quick_settings() {}, notifications() {}, switch_lang() {}, save_order() {}, media_cmd() {} } };
   applyCfg(); render(); bind(); tick();
+  if (/^pills/.test(demo)) showMedia({ title: 'Night drive', artist: 'Glassy radio', playing: true, key: 'demo' });
   if (demo === 'drawer') document.body.classList.add('open');
   addEventListener('resize', fit); addEventListener('load', fit);
   // the Glassify window can change the preview without reloading it

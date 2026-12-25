@@ -607,3 +607,64 @@ body.macclay .dock::before { border-radius: calc(var(--size) * .5 + var(--pad));
 body.macclay .item img { background: radial-gradient(circle at 40% 30%, #ffffff, #f4ecff 60%, #ddd0f4);
   box-shadow: inset 0 3px 4px rgba(255,255,255,1), inset 0 -4px 7px rgba(140,110,190,.3); filter: drop-shadow(0 5px 6px rgba(110,80,170,.35)); }
 body.macclay .item .ind, body.macclay .item.active .ind { background: #9b7ad8; box-shadow: none; }
+
+/* ===================== the dock on another edge of the screen ===================== */
+body.edge-top .stage { align-items: flex-start; padding: 8px 0 0; }
+body.edge-left .stage { align-items: center; justify-content: flex-start; padding: 0 0 0 8px; }
+body.edge-right .stage { align-items: center; justify-content: flex-end; padding: 0 8px 0 0; }
+body.edge-top .dock { align-items: flex-start; }
+body.edge-top .item:hover { transform: translateY(4px) scale(1.08); }
+body.vertical .dock { flex-direction: column; align-items: center; max-width: none; max-height: calc(100vh - 16px); padding: calc(var(--pad) + 6px) var(--pad); }
+body.vertical .items { flex-direction: column; align-items: center; }
+body.vertical .scroll { flex-direction: column; align-items: center; overflow-x: hidden; overflow-y: auto; padding: 8px 30px; margin: -8px -30px; }
+body.vertical .sep { width: calc(var(--size) * .8); height: 1px; align-self: center; margin: 2px 4px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); }
+body.vertical .tray { flex-direction: column; height: auto; width: var(--size); gap: 4px; }
+body.vertical .tb { padding: 0; width: calc(var(--size) * .9); justify-content: center; }
+body.vertical #quick { flex-direction: column; height: auto; padding: 6px 0; }
+body.vertical .clock b { font-size: 12px; } body.vertical .clock small { display: none; }
+body.vertical .media { display: none !important; }
+body.vertical .nav { width: calc(var(--size) * .8); height: 22px; transform: rotate(90deg); width: 22px; height: calc(var(--size) * .8); }
+body.edge-left .item:hover { transform: translateX(4px) scale(1.08); }
+body.edge-right .item:hover { transform: translateX(-4px) scale(1.08); }
+body.vertical .item .ind { left: auto; bottom: auto; top: 50%; width: 3px; height: 6px; margin: -3px 0 0; }
+body.edge-left .item .ind { left: -7px; } body.edge-right .item .ind { right: -7px; }
+body.edge-left .item.active .ind, body.edge-right .item.active .ind { width: 3px; height: 16px; margin-top: -8px; }
+/* the Mac bar is drawn at the bottom of the dock: on a side or the top it fills the dock instead */
+body.vertical.mac .dock::before, body.edge-top.mac .dock::before { inset: 0; height: auto; }
+body.vertical.mac .dock, body.edge-top.mac .dock { align-items: center; }
+body.vertical.mac .item img, body.edge-top.mac .item img { position: static; margin: 0; transform: none; }
+body.vertical.mac .item { width: var(--size); }
+
+/* ===================== Pills: separate glass pills that take on the wallpaper's colour ===================== */
+body.pills { --pill: color-mix(in srgb, var(--tint) 30%, rgba(14,16,32, calc(var(--a) * .55 + .38))); }
+body.pills .dock { background: transparent; border: 0; box-shadow: none; gap: 10px; align-items: center; padding: 6px 8px; }
+body.pills .dock::before, body.pills .sep, body.pills .lightbar { display: none; }
+body.pills .tray, body.pills .media, body.pills .scroll, body.pills .start {
+  background: var(--pill); border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.35); }
+body.pills .tray { order: 1; height: calc(var(--size) + 12px); padding: 0 10px; border-radius: 999px; gap: 4px; }
+body.pills .media { order: 2; height: calc(var(--size) + 12px); border-radius: 999px; padding: 0 10px 0 6px; width: 300px; }
+body.pills .media::before { opacity: .35; }
+body.pills .media .eq { width: 22px; opacity: .9; }
+body.pills .start { order: 3; width: calc(var(--size) + 12px); height: calc(var(--size) + 12px); border-radius: 50%; display: grid; place-items: center; }
+body.pills .start img { width: 72%; height: 72%; filter: none; }
+body.pills #left { order: 4; } body.pills .scroll { order: 5; } body.pills #right { order: 6; }
+body.pills .scroll { border-radius: 999px; padding: 6px 12px; margin: 0; align-items: center; }
+body.pills .item:hover { transform: translateY(-2px) scale(1.1); }
+body.pills .clock.tb { flex-direction: row; gap: 8px; align-items: baseline; padding: 0 6px; }
+body.pills .clock small { order: -1; font-size: 12px; opacity: .75; }
+body.pills .clock b { font-size: 14px; }
+body.pills .item .ind { background: rgba(255,255,255,.8); }
+body.pills .item.active .ind { background: color-mix(in srgb, var(--tint) 40%, #fff); }
+body.pills.vertical .tray, body.pills.vertical .scroll, body.pills.vertical .start { border-radius: calc(var(--size) / 2 + 6px); }
+body.pills.vertical .tray { height: auto; width: calc(var(--size) + 12px); padding: 10px 0; }
+body.pills.vertical .scroll { padding: 12px 6px; }
+/* Pills light: the same pills in milky white glass */
+body.pillslight { --pill: color-mix(in srgb, var(--tint) 18%, rgba(255,255,255, calc(var(--a) * .4 + .5))); }
+body.pillslight .tray .tb { --tb-ic: #1c1e26; color: #1c1e26; text-shadow: none; }
+body.pillslight .tray .tb svg { stroke: #1c1e26; filter: none; } body.pillslight .tray .tb svg circle { fill: #1c1e26; }
+body.pillslight .batt, body.pillslight .batt::after { border-color: #1c1e26; } body.pillslight .batt::after, body.pillslight .batt i { background: #1c1e26; }
+body.pillslight .mtxt { color: #15161c; text-shadow: none; } body.pillslight .mb svg { fill: #15161c; stroke: #15161c; filter: none; }
+body.pillslight .eq i { background: #15161c; box-shadow: none; }
+body.pillslight .item .ind { background: rgba(20,22,30,.7); }
+body.demo .media { animation: none; }

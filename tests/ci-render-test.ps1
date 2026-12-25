@@ -281,6 +281,32 @@ New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
 for ($i = 0; $i -lt 20 -and (DockShown); $i++) { Start-Sleep 1 }
 StopAll
 
+# J: the taskbar works on every edge of the screen (top, left, right), and moves when the setting changes
+Reset @{ dock = $false; dockStyle = 'pills'; dockEdge = 'left' }
+Remove-Item "$data\dock.log" -ErrorAction SilentlyContinue
+$dockProc = Start-Process $Exe '--dock' -PassThru
+for ($i = 0; $i -lt 60 -and -not (DockShown); $i++) { Start-Sleep 1 }
+Start-Sleep 5
+$sw = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width; $sh = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height
+foreach ($e in 'left', 'top', 'right', 'bottom') {
+  if ($e -ne 'left') {
+    $js = Get-Content "$data\settings.json" -Raw | ConvertFrom-Json; $js.dockEdge = $e
+    [IO.File]::WriteAllText("$data\settings.json", ($js | ConvertTo-Json -Depth 5)); Start-Sleep 6
+  }
+  $dw = [WF]::FindWindowW([IntPtr]::Zero, 'Glassify Dock'); $r = [WF]::Win($dw)
+  "J: $e  dock window $($r.l),$($r.t)-$($r.r),$($r.b) on $sw x $sh"
+  Shot "J-edge-$e"
+  $ok = switch ($e) { 'left' { $r.l -le 0 -and ($r.b - $r.t) -ge $sh - 2 } 'right' { $r.r -ge $sw - 1 -and ($r.b - $r.t) -ge $sh - 2 }
+                      'top' { $r.t -le 0 -and ($r.r - $r.l) -ge $sw - 2 } default { $r.b -ge $sh - 1 -and ($r.r - $r.l) -ge $sw - 2 } }
+  Check ($ok -and -not $dockProc.HasExited) "J: the taskbar sits on the $e edge"
+}
+$log = if (Test-Path "$data\dock.log") { Get-Content "$data\dock.log" -Raw } else { '' }
+"== dock.log"; $log
+Check ($log -notmatch 'Traceback') 'J: no errors while moving the taskbar'
+New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
+for ($i = 0; $i -lt 20 -and (DockShown); $i++) { Start-Sleep 1 }
+StopAll
+
 # I: Exit leaves nothing of Glassy behind (colours, every glassed icon, not only the taskbar's), and the next start
 #    puts the user's choices back on
 $pers = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'

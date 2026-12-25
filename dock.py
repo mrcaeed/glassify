@@ -51,10 +51,52 @@ def set_taskbar_state(state):
 
 
 ABM_NEW, ABM_REMOVE, ABM_QUERYPOS, ABM_SETPOS, ABE_BOTTOM = 0, 1, 2, 3, 3
-_appbar = {"on": False, "h": 0}
+ABM_GETTASKBARPOS = 5
+EDGES = {"left": 0, "top": 1, "right": 2, "bottom": 3}
+_appbar = {"on": False, "h": 0, "edge": "bottom"}
+EDGE = {"now": "bottom"}           # the screen edge the dock sits on (follows the Windows taskbar unless the user picked one)
 
 
-def appbar(hwnd, reserve):
+def windows_taskbar_edge():
+    """Where the user put the Windows taskbar: bottom, top, left or right."""
+    abd = APPBARDATA(cbSize=ctypes.sizeof(APPBARDATA))
+    if shell32.SHAppBarMessage(ABM_GETTASKBARPOS, ctypes.byref(abd)):
+        return {v: k for k, v in EDGES.items()}.get(abd.uEdge, "bottom")
+    return "bottom"
+
+
+_TINT = {"key": None, "rgb": ""}
+
+
+def wallpaper_tint():
+    """The main colour of the desktop picture ("#rrggbb"), so glass designs can take on the wallpaper's colour."""
+    try:
+        buf = ctypes.create_unicode_buffer(520)
+        u32.SystemParametersInfoW(0x0073, 520, buf, 0)                    # SPI_GETDESKWALLPAPER
+        path = buf.value
+        if not path or not os.path.exists(path):
+            path = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Themes", "TranscodedWallpaper")
+        key = (path, os.path.getmtime(path))
+        if key != _TINT["key"]:
+            from PIL import Image
+            im = Image.open(path).convert("RGB")
+            im.draft("RGB", (64, 64)); im = im.resize((24, 24))
+            px = list(im.getdata())
+            # a little more colour than the plain average, so grey-ish mixes still give a tint
+            r, g, b = (sum(c[i] for c in px) / len(px) for i in range(3))
+            m = (r + g + b) / 3
+            r, g, b = (max(0, min(255, int(m + (v - m) * 1.6))) for v in (r, g, b))
+            _TINT.update(key=key, rgb="#%02x%02x%02x" % (r, g, b))
+    except Exception:
+        pass
+    return _TINT["rgb"]
+
+
+def dock_edge(choice):
+    return choice if choice in EDGES else windows_taskbar_edge()
+
+
+def appbar(hwnd, reserve, edge="bottom"):
     """Keep `reserve` pixels at the bottom of the screen for the dock, like the Windows taskbar does,
     so maximised windows stop above it instead of going under it. reserve=0 gives the space back."""
     abd = APPBARDATA(cbSize=ctypes.sizeof(APPBARDATA), hWnd=hwnd)
@@ -63,18 +105,26 @@ def appbar(hwnd, reserve):
             shell32.SHAppBarMessage(ABM_REMOVE, ctypes.byref(abd))
             _appbar.update(on=False, h=0)
         return
-    if _appbar["on"] and _appbar["h"] == reserve:
+    if _appbar["on"] and _appbar["h"] == reserve and _appbar["edge"] == edge:
         return
     if not _appbar["on"]:
         shell32.SHAppBarMessage(ABM_NEW, ctypes.byref(abd))
         _appbar["on"] = True
     sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
-    abd.uEdge = ABE_BOTTOM
-    abd.rc = wt.RECT(0, sh - reserve, sw, sh)
+    abd.uEdge = EDGES.get(edge, ABE_BOTTOM)
+    abd.rc = {"bottom": wt.RECT(0, sh - reserve, sw, sh), "top": wt.RECT(0, 0, sw, reserve),
+              "left": wt.RECT(0, 0, reserve, sh), "right": wt.RECT(sw - reserve, 0, sw, sh)}.get(edge, wt.RECT(0, sh - reserve, sw, sh))
     shell32.SHAppBarMessage(ABM_QUERYPOS, ctypes.byref(abd))
-    abd.rc.top = abd.rc.bottom - reserve
+    if edge == "top":
+        abd.rc.bottom = abd.rc.top + reserve
+    elif edge == "left":
+        abd.rc.right = abd.rc.left + reserve
+    elif edge == "right":
+        abd.rc.left = abd.rc.right - reserve
+    else:
+        abd.rc.top = abd.rc.bottom - reserve
     shell32.SHAppBarMessage(ABM_SETPOS, ctypes.byref(abd))
-    _appbar["h"] = reserve
+    _appbar["h"] = reserve; _appbar["edge"] = edge
 
 
 def work_area():
@@ -100,11 +150,14 @@ def keep_full_screen(before, own_h, log=None):
     sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
     wa = work_area()
     import time
-    if wa.bottom < sh - 2 and not own_h and time.time() - _FULL["at"] > 30:   # at most twice a minute: never fight another bar
+    tb = windows_taskbar_edge()                       # the strip the (hidden) Windows taskbar may still keep
+    short = {"bottom": wa.bottom < sh - 2, "top": wa.top > 2, "left": wa.left > 2, "right": wa.right < sw - 2}.get(tb, False)
+    if short and not own_h and time.time() - _FULL["at"] > 30:   # at most twice a minute: never fight another bar
         _FULL["at"] = time.time()
-        # still a reserved strip at the bottom of the screen: give it to the programs (Windows moves maximised
-        # windows down to fill it). Explorer recalculates it on its own whenever its taskbar really changes.
-        full = wt.RECT(wa.left, wa.top, wa.right, sh)
+        # still a reserved strip where the Windows taskbar was: give it to the programs (Windows moves maximised
+        # windows to fill it). Explorer recalculates it on its own whenever its taskbar really changes.
+        full = wt.RECT(0 if tb == "left" else wa.left, 0 if tb == "top" else wa.top,
+                       sw if tb == "right" else wa.right, sh if tb == "bottom" else wa.bottom)
         u32.SystemParametersInfoW(0x002F, 0, ctypes.byref(full), 0x02)    # SPI_SETWORKAREA, SPIF_SENDCHANGE
         if log:
             log("work area ended at %d of %d: set to the full screen" % (wa.bottom, sh))
@@ -114,7 +167,7 @@ _IGNORE = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Win
            "TopLevelWindowForOverflowXamlIsland", "XamlExplorerHostIslandWindow", "#32768"}
 
 
-def dock_covered(own, left, right, top):
+def dock_covered(own, left, right, top, bottom=None):
     """True when any open program window reaches down into the dock's strip (maximised or just tall),
     so the dock steps aside and the program is fully usable down to the bottom of the screen."""
     hit = []
@@ -140,7 +193,7 @@ def dock_covered(own, left, right, top):
             return True
         if r.left <= 0 and r.top <= 0 and r.right >= sw and r.bottom >= u32.GetSystemMetrics(1) and c.value in ("Progman", "WorkerW"):
             return True
-        if r.bottom > top + 2 and r.right > left and r.left < right:
+        if r.bottom > top + 2 and r.right > left + 2 and r.left < right - 2 and (bottom is None or r.top < bottom - 2):
             hit.append(h)
             return False
         return True
@@ -455,7 +508,7 @@ def _own_icons():
 
 def icon_files(paths):
     """{path: raw png} for exe/lnk/AUMID paths; missing ones are grabbed in one PowerShell call."""
-    want = {p: os.path.join(ICONS, hashlib.md5(("own2|" + p.lower()).encode()).hexdigest() + ".png") for p in paths if p}
+    want = {p: os.path.join(ICONS, hashlib.md5(("own3|" + p.lower()).encode()).hexdigest() + ".png") for p in paths if p}
     missing = [(p, f) for p, f in want.items() if not os.path.exists(f)]
     if missing:
         own = _own_icons()
@@ -480,7 +533,9 @@ def icon_files(paths):
               "if ($a[0] -eq 'F') { $i = $a[1].LastIndexOf(','); $file = [Environment]::ExpandEnvironmentVariables($a[1].Substring(0, $i)); "
               "if (-not [IconGrab]::SaveFromFile($file, [int]$a[1].Substring($i + 1), $a[2])) { [void][IconGrab]::Save($file, $a[2], 256) } } "
               "elseif ($a[0] -eq 'T') { $t = $sh.CreateShortcut($a[1]).TargetPath; [void][IconGrab]::Save($(if ($t) { $t } else { $a[1] }), $a[2], 256) } "
-              "else { [void][IconGrab]::Save($a[1], $a[2], 256) } } catch { } }") % (grab, lst)
+              "else { [void][IconGrab]::Save($a[1], $a[2], 256) } } catch { } "
+              # the app's own icon could not be read: the shell's picture of the shortcut is still better than nothing
+              "if (-not (Test-Path -LiteralPath $a[2])) { try { [void][IconGrab]::Save($(if ($a[0] -eq 'F') { $a[3] } else { $a[1] }), $a[2], 256) } catch { } } }") % (grab, lst)
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], creationflags=CREATE_NO_WINDOW, timeout=120)
         try:
             os.remove(lst)
@@ -700,7 +755,7 @@ class DockApi:
                 "lang": s.get("lang", "en"), "accent": s.get("accent", "#6E73FF"), "blur": bool(s.get("dockBlur", False)),
                 "compact": bool(s.get("dockCompact", False)), "autohide": bool(s.get("dockAutoHide", False)),
                 "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart"),
-                "media": bool(s.get("dockMedia", True))}
+                "media": bool(s.get("dockMedia", True)), "edge": EDGE["now"], "tint": wallpaper_tint()}
 
     def peek(self):
         """Clock clicked: hand the bottom of the screen to the Windows taskbar for a moment (tray icons, Wi-Fi, sound)."""
@@ -1016,9 +1071,12 @@ class DockApi:
         exe = os.path.join(ROOT, "Glassify.exe")
         os.startfile(exe if os.path.exists(exe) else sys.executable)
 
-    def set_region(self, x, y, w, h, r):
-        """Only the dock itself takes mouse clicks; the rest of the strip passes them to the windows behind."""
+    def set_region(self, x, y, w, h, r, dock=None):
+        """Only the dock itself takes mouse clicks; the rest of the strip passes them to the windows behind.
+        `dock` is the dock's own rectangle (without the room left for labels), for showing and hiding it."""
         self._rect = (x, y, w, h)
+        if dock:
+            self._dock = tuple(dock)
         try:
             hwnd = self._window.native.Handle.ToInt32()
             rgn = ctypes.windll.gdi32.CreateRoundRectRgn(int(x), int(y), int(x + w) + 1, int(y + h) + 1, int(r), int(r))
@@ -1059,10 +1117,15 @@ def set_accent(hwnd, blur):
     u32.SetWindowCompositionAttribute(hwnd, ctypes.byref(data))
 
 
-def place(window, height):
+def place(window, height, edge="bottom"):
+    """The dock's window: a strip along its edge of the screen (the page draws the dock inside it)."""
     sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
-    window.resize(sw, height)
-    window.move(0, sh - height)
+    if edge in ("left", "right"):
+        window.resize(height, sh)
+        window.move(0 if edge == "left" else sw - height, 0)
+    else:
+        window.resize(sw, height)
+        window.move(0, 0 if edge == "top" else sh - height)
 
 
 STATE_FILE = os.path.join(DATA, "dock-taskbar.json")
@@ -1121,6 +1184,7 @@ def main():
         import time
         pt = wt.POINT()
         hidden, peek_until, last_cfg, cfg, last_full, last_top = False, 0, 0, {}, 0, 0
+        home = (0, u32.GetSystemMetrics(1) - height)
         try:
             native_menu_helper()                                 # ready before the first right-click
         except Exception:
@@ -1138,6 +1202,17 @@ def main():
             sh = u32.GetSystemMetrics(1)                         # read every time: resolution and scaling can change
             if now - last_cfg > 2:
                 cfg, last_cfg = api.settings(), now
+                edge = dock_edge(load_settings().get("dockEdge", "auto"))
+                if edge != EDGE["now"]:                          # the user moved the taskbar (or picked another edge)
+                    dlog("edge: %s -> %s" % (EDGE["now"], edge))
+                    EDGE["now"] = edge
+                    try:
+                        appbar(win.native.Handle.ToInt32(), 0)
+                        place(win, height, edge)
+                    except Exception as e:
+                        dlog("edge place: %s" % e)
+                    hidden = False
+                    cfg = api.settings()
             try:
                 h = win.native.Handle.ToInt32()
             except Exception:
@@ -1220,7 +1295,7 @@ def main():
             k = u32.GetDpiForWindow(h) / 96.0 if hasattr(u32, "GetDpiForWindow") else 1.0
             if mode == "never":
                 size = int(cfg.get("size", 40))
-                appbar(h, int((size + (22 if cfg.get("compact") else 34)) * k))
+                appbar(h, int((size + (22 if cfg.get("compact") else 34)) * k), EDGE["now"])
             else:
                 appbar(h, 0)
             if now - last_full > 2:
@@ -1233,11 +1308,24 @@ def main():
                 if hidden:
                     slide(h, False); hidden = False
                 continue
-            x, y, w, hh = api._rect
-            top = sh - height + y + 64 * k                     # the dock's own top edge on the screen
-            at_edge = pt.y >= sh - 2
-            on_dock = not hidden and pt.y >= top - 8 and x <= pt.x <= x + w
-            covered = mode == "always" or dock_covered(h, x, x + w, top)
+            # where the dock itself is on the screen (the page tells its rectangle inside the strip)
+            sw = u32.GetSystemMetrics(0)
+            e = EDGE["now"]
+            x, y, w, hh = getattr(api, "_dock", None) or api._rect
+            if not hidden:                                       # the strip is at home: remember where that is
+                wr = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(wr)); home = (wr.left, wr.top)
+            ox, oy = home
+            L, T, R, B = ox + x, oy + y, ox + x + w, oy + y + hh
+            if e == "bottom":
+                at_edge, B = pt.y >= sh - 2, sh
+            elif e == "top":
+                at_edge, T = pt.y <= 1, 0
+            elif e == "left":
+                at_edge, L = pt.x <= 1, 0
+            else:
+                at_edge, R = pt.x >= sw - 2, sw
+            on_dock = not hidden and L - 8 <= pt.x <= R + 8 and T - 8 <= pt.y <= B + 8
+            covered = mode == "always" or dock_covered(h, L, R, T, B)
             want = at_edge or on_dock or not covered
             if want and hidden:
                 on_top(h)
@@ -1262,19 +1350,24 @@ def main():
 
     def slide(h, away):
         import time
+        r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
         sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
-        top = sh - height
-        steps = range(1, 9)
-        for i in steps:
+        e = EDGE["now"]
+        W, H = r.right - r.left, r.bottom - r.top
+        home = {"bottom": (0, sh - H), "top": (0, 0), "left": (0, 0), "right": (sw - W, 0)}.get(e, (0, sh - H))
+        gone = {"bottom": (0, sh), "top": (0, -H), "left": (-W, 0), "right": (sw, 0)}.get(e, (0, sh))
+        for i in range(1, 9):
             k = i / 8.0
             k = k if away else 1 - k
-            u32.SetWindowPos(h, 0, 0, int(top + height * k), 0, 0, 0x0001 | 0x0004 | 0x0010)   # NOSIZE|NOZORDER|NOACTIVATE
+            u32.SetWindowPos(h, 0, int(home[0] + (gone[0] - home[0]) * k), int(home[1] + (gone[1] - home[1]) * k), 0, 0,
+                             0x0001 | 0x0004 | 0x0010)   # NOSIZE|NOZORDER|NOACTIVATE
             time.sleep(0.012)
 
     threading.Thread(target=watch_stop, daemon=True).start()
 
     def shown():
-        place(win, height)
+        EDGE["now"] = dock_edge(load_settings().get("dockEdge", "auto"))
+        place(win, height, EDGE["now"])
         try:
             h = win.native.Handle.ToInt32()
             api._own.add(h)

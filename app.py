@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.2.4"
+APP_VERSION = "1.2.5"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -504,7 +504,7 @@ class Api:
         "look": ["theme", "accent", "material", "sysStyle", "sysOpacity", "sysGlyphColor", "folderColor", "winGlass", "menuGlass",
                  "features.theme", "features.wallpaper", "features.system", "features.folders", "features.filetypes", "features.thumbs"],
         "apps": ["appStyle", "iconOpacity", "glyphColor", "appOverrides", "features.shortcuts"],
-        "taskbar": ["dock", "dockStyle", "dockOpacity", "dockSize", "dockHide", "dockAutoHide", "dockRound", "dockCompact", "dockBlur", "dockMedia", "dockOrder"],
+        "taskbar": ["dock", "dockStyle", "dockOpacity", "dockSize", "dockHide", "dockAutoHide", "dockRound", "dockCompact", "dockBlur", "dockMedia", "dockOrder", "dockEdge"],
         "background": ["background"],
         "app": ["lang", "autostart", "autoUpdate", "features.auto"],
     }
@@ -984,7 +984,7 @@ class Api:
                        ["theme", "accent", "material", "sysStyle", "sysOpacity", "sysGlyphColor", "folderColor"]),
               "icons": (["system", "folders", "shortcuts", "filetypes", "thumbs"], []),
               "apps": (["shortcuts"], ["appStyle", "iconOpacity", "glyphColor"])}
-    _DOCK_KEYS = ("dockStyle", "dockOpacity", "dockSize", "dockHide", "dockAutoHide", "dockRound", "dockCompact", "dockBlur", "dockMedia", "dockOrder")
+    _DOCK_KEYS = ("dockStyle", "dockOpacity", "dockSize", "dockHide", "dockAutoHide", "dockRound", "dockCompact", "dockBlur", "dockMedia", "dockOrder", "dockEdge")
 
     def reset_section(self, section):
         """Default + Apply on one page. Settings go back to their defaults and the features of that page are switched

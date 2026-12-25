@@ -1,6 +1,6 @@
 // Glassify UI
 const T = {
-  fa: {
+  fa: { 'tb.edge': 'جای تسک‌بار', 'tb.eAuto': 'مثل ویندوز', 'tb.eBottom': 'پایین', 'tb.eTop': 'بالا', 'tb.eLeft': 'چپ', 'tb.eRight': 'راست',
     'look.winStrength': 'پررنگی پنجره‌ی پوشه‌ها', 'look.winStrengthHint': 'پنجره‌ی پوشه‌های باز چقدر پررنگ باشه. ۱۰۰٪ یعنی پنجره‌ی معمولی. همون لحظه عوض میشه.', 'look.iconStrength': 'پررنگی آیکون پوشه‌ها', 'look.iconStrengthHint': 'آیکون‌ها با دکمه‌ی «اعمال شیشه» عوض میشن',
     tagline: 'ویندوزت را شیشه‌ای کن', 'nav.look': 'ظاهر و تم', 'nav.icons': 'آیکون‌ها', 'nav.windows': 'پنجره‌ها و منوها', 'nav.auto': 'خودکار',
     'nav.restore': 'پشتیبان و بازگردانی', 'nav.about': 'درباره', 'nav.apps': 'برنامه‌ها',
@@ -45,7 +45,7 @@ const T = {
     'upd.downloading': 'در حال دانلود نسخهٔ {v}…', 'upd.offline': 'الان نشد آپدیت را چک کنم؛ اینترنت را بررسی کن. خودش بعداً دوباره امتحان می‌کند.', 'upd.installing': 'نسخهٔ {v} در حال نصب است؛ برنامه چند ثانیه بسته و دوباره باز می‌شود…', 'upd.checking': 'در حال بررسی…',
     'set.pauseHint': 'تا وقتی خاموشش نکنی، برنامه‌ها و پوشه‌های جدید دست‌نخورده می‌مانند.', 'set.lang': 'زبان', 'set.skin': 'طرح برنامه', 'set.skinHint': 'ظاهر همین پنجره. همان لحظه عوض می‌شود.', 'st.uac': 'برای اعمال، ویندوز اجازه می‌خواهد؛ «Yes» را بزن.',
   },
-  en: {
+  en: { 'tb.edge': 'Where the taskbar sits', 'tb.eAuto': 'Like Windows', 'tb.eBottom': 'Bottom', 'tb.eTop': 'Top', 'tb.eLeft': 'Left', 'tb.eRight': 'Right',
     'look.winStrength': 'Folder window strength', 'look.winStrengthHint': 'How solid open folder windows are. 100% is a normal window. Changes right away.', 'look.iconStrength': 'Folder icon strength', 'look.iconStrengthHint': 'Icons change when you press Apply glass',
     'stat.reg': 'settings', 'stat.folders': 'folders', 'stat.apps': 'apps',
     'st.ready': 'Ready', 'st.done': 'Done! Windows is glass now.', 'st.restored': 'Everything is back.', 'st.fail': 'Something went wrong, see the log.',
@@ -253,7 +253,7 @@ function renderIconSet() {
 }
 
 const DOCK_DESIGNS = [['crystal','Crystal'],['frosted','Frosted'],['lamp','Lamp'],['neon','Neon'],['bubbles','Bubbles'],['islands','Islands'],['shelf','3D Shelf'],['orbit','Orbit'],['aurora','Aurora'],['spotlight','Spotlight'],['floating','Floating'],['fullbar','Full bar'],['halo','Halo'],['wave','Wave'],['prism','Prism'],['ice','Ice'],['led','LED lights'],['stage','Stage lights'],['lantern','Lanterns'],['rgb','RGB strip'],['cyber','Cyber neon'],['liquid','Liquid glass'],['pebbles','Pebbles'],['capsule','Capsules'],['sunset','Sunset'],['galaxy','Galaxy'],['underglow','Underglow'],['rings','Rings'],['smoke','Smoke glass'],['pulse','Pulse'],['mirror','Mirror floor'],['aqua','Aqua'],['arc','Arc'],['smile','Smile curve'],['wavy','Wave line'],['vee','V shape'],['peak','Peak'],['stairs','Stairs'],['zigzag','Zigzag'],['ripple','Ripple'],['hill','Hill'],['sway','Sway'],['glow','Glow pools'],['pedestal','Pedestals 3D'],['constellation','Constellation'],['drawer','Drawer'],['tilt3d','3D slab'],['cube','3D cubes'],['coverflow','Coverflow 3D'],['minimal','Minimal'],['island','Island'],['tube','Glass tube'],['split','Split'],['holo','Hologram']];
-DOCK_DESIGNS.unshift(['clear','Clear glass'], ['macos','Mac'], ['mac','Mac style'], ['macdark','Mac dark'], ['mac3d','Mac 3D'], ['macglass','Mac liquid glass'], ['macclay','Mac clay 3D']);
+DOCK_DESIGNS.unshift(['clear','Clear glass'], ['macos','Mac'], ['mac','Mac style'], ['macdark','Mac dark'], ['mac3d','Mac 3D'], ['macglass','Mac liquid glass'], ['macclay','Mac clay 3D'], ['pills','Pills'], ['pillslight','Pills light']);
 let CATALOG = { designs: [], css: '' };
 async function loadCatalog() {
   try { CATALOG = await pywebview.api.get_catalog(); } catch (e) { return; }
@@ -264,7 +264,7 @@ async function loadCatalog() {
 }
 // the Taskbar page works on a draft (D): designs and settings show in the preview at once, and go on the real
 // taskbar only when Apply is pressed. "Default" fills the draft with the Windows taskbar and the default settings.
-const DOCK_KEYS = { dockStyle: 'clear', dockOpacity: 35, dockSize: 40, dockHide: 'smart', dockRound: false, dockCompact: false, dockBlur: false, dockMedia: true };
+const DOCK_KEYS = { dockStyle: 'clear', dockOpacity: 35, dockSize: 40, dockHide: 'smart', dockRound: false, dockCompact: false, dockBlur: false, dockMedia: true, dockEdge: 'auto' };
 let D = null;
 function dockDraftFromSaved() { D = { on: !!state.dock }; Object.keys(DOCK_KEYS).forEach(k => D[k] = S[k] ?? DOCK_KEYS[k]); if (!S.dockHide && S.dockAutoHide) D.dockHide = 'always'; D.reset = false; }
 function dockDirty() {
@@ -663,6 +663,7 @@ function pvWinGlass() {
 }
 function bindDock() {
   if (!D) dockDraftFromSaved();
+  $$('#dockEdge button').forEach(b => { b.classList.toggle('on', b.dataset.v === D.dockEdge); b.onclick = () => { D.dockEdge = b.dataset.v; $$('#dockEdge button').forEach(x => x.classList.toggle('on', x === b)); dockChanged(); }; });
   $$('#dockHide button').forEach(b => { b.classList.toggle('on', b.dataset.v === D.dockHide); b.onclick = () => { D.dockHide = b.dataset.v; $$('#dockHide button').forEach(x => x.classList.toggle('on', x === b)); dockChanged(); }; });
   const flag = (id, k, after) => { $(id).checked = !!D[k]; $(id).onchange = e => { D[k] = e.target.checked; dockChanged(); after && after(); }; };
   flag('#dockRound', 'dockRound'); flag('#dockCompact', 'dockCompact', () => renderDock()); flag('#dockBlur', 'dockBlur'); flag('#dockMedia', 'dockMedia');
