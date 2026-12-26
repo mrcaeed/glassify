@@ -1418,14 +1418,14 @@ def main():
                 api._peek, peek_until = False, now + 10
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
-                before = shell_popups()
+                pre = shell_popups()
                 u32.SetForegroundWindow(tb)                  # slides the (auto-hide, invisible) taskbar in: Windows builds its buttons
                 try:
                     hp = native_menu_helper()
                     hp.stdin.write("%d|__tray__|\n" % tb); hp.stdin.flush()
                     ans = hp.stdout.readline().strip(); dlog("tray -> %r" % ans)
                     if ans == "ok":
-                        threading.Thread(target=place_popup, args=(before, getattr(api, "_peek_at", None), EDGE["now"]), daemon=True).start()
+                        threading.Thread(target=place_popup, args=(pre, getattr(api, "_peek_at", None), EDGE["now"]), daemon=True).start()
                     if ans != "ok":
                         raise RuntimeError("tray button not found")
                 except Exception as e:
@@ -1436,7 +1436,7 @@ def main():
                 name, exe = api._native
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
-                before = shell_popups()
+                pre = shell_popups()
                 u32.SetForegroundWindow(tb)                  # slides the (auto-hide, invisible) taskbar in: Windows builds its buttons
                 try:
                     hp = native_menu_helper()
@@ -1444,7 +1444,7 @@ def main():
                     hp.stdin.flush()
                     ans = hp.stdout.readline().strip(); dlog("menu %r %r -> %r" % (name, exe, ans))
                     if ans == "ok":
-                        threading.Thread(target=place_popup, args=(before, getattr(api, "_menu_at", None), EDGE["now"]), daemon=True).start()
+                        threading.Thread(target=place_popup, args=(pre, getattr(api, "_menu_at", None), EDGE["now"]), daemon=True).start()
                     r = 0 if ans == "ok" else 1
                 except Exception as e:
                     dlog("menu error: %s" % e)
