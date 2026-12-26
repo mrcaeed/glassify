@@ -39,6 +39,23 @@ function Save($name) {
 }
 function Check($ok, $what) { if ($ok) { "PASS  $what" } else { "FAIL  $what"; $script:fail += $what } }
 
+# ---- K: icons come out with real transparency (no black or coloured square behind Chrome, Edge, ...)
+try {
+  Add-Type -ReferencedAssemblies System.Drawing -Path (Join-Path $PSScriptRoot '..\scripts\IconGrab.cs')
+  $apps = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+            "$env:SystemRoot\notepad.exe", "$env:SystemRoot\System32\calc.exe", "$env:SystemRoot\explorer.exe") | Where-Object { Test-Path $_ }
+  foreach ($a in $apps) {
+    foreach ($how in 'file', 'shell') {
+      $png = Join-Path $out ("K-" + [IO.Path]::GetFileNameWithoutExtension($a) + "-$how.png")
+      $ok = if ($how -eq 'file') { [IconGrab]::SaveFromFile($a, 0, $png) } else { [IconGrab]::Save($a, $png, 256) }
+      if (-not $ok) { "K: $how $a gave no picture"; continue }
+      $b = [System.Drawing.Bitmap]::FromFile($png); $c = $b.GetPixel(1, 1); $w = $b.Width; $b.Dispose()
+      "K: $how $([IO.Path]::GetFileName($a)) ${w}px corner alpha=$($c.A) rgb=$($c.R),$($c.G),$($c.B)"
+      Check ($c.A -eq 0) "K: $how icon of $([IO.Path]::GetFileName($a)) has a see-through corner (no square behind it)"
+    }
+  }
+} catch { "K: could not run: $_"; Check $false 'K: icon transparency test ran' }
+
 # A: a normal start shows the page
 Reset @{}
 Start-Process $Exe

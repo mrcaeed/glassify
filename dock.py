@@ -541,7 +541,7 @@ def _own_icons():
 
 def icon_files(paths):
     """{path: raw png} for exe/lnk/AUMID paths; missing ones are grabbed in one PowerShell call."""
-    want = {p: os.path.join(ICONS, hashlib.md5(("own3|" + p.lower()).encode()).hexdigest() + ".png") for p in paths if p}
+    want = {p: os.path.join(ICONS, hashlib.md5(("own4|" + p.lower()).encode()).hexdigest() + ".png") for p in paths if p}
     missing = [(p, f) for p, f in want.items() if not os.path.exists(f)]
     if missing:
         own = _own_icons()
@@ -565,10 +565,12 @@ def icon_files(paths):
               "Get-Content -LiteralPath '%s' -Encoding UTF8 | ForEach-Object { $a = $_.Split([char]9); try { "
               "if ($a[0] -eq 'F') { $i = $a[1].LastIndexOf(','); $file = [Environment]::ExpandEnvironmentVariables($a[1].Substring(0, $i)); "
               "if (-not [IconGrab]::SaveFromFile($file, [int]$a[1].Substring($i + 1), $a[2])) { [void][IconGrab]::Save($file, $a[2], 256) } } "
-              "elseif ($a[0] -eq 'T') { $t = $sh.CreateShortcut($a[1]).TargetPath; [void][IconGrab]::Save($(if ($t) { $t } else { $a[1] }), $a[2], 256) } "
+              "elseif ($a[0] -eq 'T') { $t = $sh.CreateShortcut($a[1]).TargetPath; if (-not [IconGrab]::Save($(if ($t) { $t } else { $a[1] }), $a[2], 256) -and $t) { [void][IconGrab]::SaveFromFile($t, 0, $a[2]) } } "
               "else { [void][IconGrab]::Save($a[1], $a[2], 256) } } catch { } "
               # the app's own icon could not be read: the shell's picture of the shortcut is still better than nothing
-              "if (-not (Test-Path -LiteralPath $a[2])) { try { [void][IconGrab]::Save($(if ($a[0] -eq 'F') { $a[3] } else { $a[1] }), $a[2], 256) } catch { } } }") % (grab, lst)
+              "if (-not (Test-Path -LiteralPath $a[2])) { try { [void][IconGrab]::Save($(if ($a[0] -eq 'F') { $a[3] } else { $a[1] }), $a[2], 256) } catch { } } "
+              # still nothing (a picture without transparency is refused): the program's first icon, with its mask
+              "if (-not (Test-Path -LiteralPath $a[2])) { try { $t = if ($a[1] -like '*.lnk') { $sh.CreateShortcut($a[1]).TargetPath } else { $a[1] }; if ($t -and (Test-Path -LiteralPath $t)) { [void][IconGrab]::SaveFromFile($t, 0, $a[2]) } } catch { } } }") % (grab, lst)
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], creationflags=CREATE_NO_WINDOW, timeout=120)
         try:
             os.remove(lst)
@@ -670,7 +672,7 @@ def styled(path, raw):
             return raw
         col = STYLE.get("color", "#FFFFFF").lstrip("#")
         rgb = tuple(int(col[i:i + 2], 16) for i in (0, 2, 4)) if len(col) == 6 else (255, 255, 255)
-        key = hashlib.md5(("r4|%s|%s|%s|%s|%s|%s" % (path.lower(), st, STYLE.get("opacity", 100), col, NAMES.get(path, ""), STYLE.get("round"))).encode()).hexdigest()
+        key = hashlib.md5(("r5|%s|%s|%s|%s|%s|%s" % (path.lower(), st, STYLE.get("opacity", 100), col, NAMES.get(path, ""), STYLE.get("round"))).encode()).hexdigest()
         out = os.path.join(ICONS, "s-" + key + ".png")
         if os.path.exists(out):
             return out

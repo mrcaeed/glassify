@@ -74,7 +74,12 @@ function Write-FileSafe($path, [string[]]$lines, $encoding) {
 }
 function Save-IconPng($source, $png, $size) {
     $tmp = $png + '.' + [guid]::NewGuid().ToString('N') + '.tmp.png'
-    if (-not [IconGrab]::Save($source, $tmp, $size)) { return $false }
+    if (-not [IconGrab]::Save($source, $tmp, $size)) {
+        # the shell gave a picture without transparency (it would show a square): use the program's own icon
+        $t = $source
+        if ($source -like '*.lnk') { try { $t = (New-Object -ComObject WScript.Shell).CreateShortcut($source).TargetPath } catch { $t = '' } }
+        if (-not $t -or -not (Test-Path -LiteralPath $t) -or -not [IconGrab]::SaveFromFile($t, 0, $tmp)) { return $false }
+    }
     Move-Item -LiteralPath $tmp -Destination $png -Force
     return $true
 }
