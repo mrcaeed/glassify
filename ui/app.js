@@ -1,6 +1,6 @@
 // Glassify UI
 const T = {
-  fa: { 'tb.studio': 'استودیوی طرح: ۳۰۰ طرح', 'tb.studioHint': 'اول یه شکل انتخاب کن، بعد یه رنگ. هر شکلی با هر رنگی میاد.', 'tb.edge': 'جای تسک‌بار', 'tb.eAuto': 'مثل ویندوز', 'tb.eBottom': 'پایین', 'tb.eTop': 'بالا', 'tb.eLeft': 'چپ', 'tb.eRight': 'راست',
+  fa: { 'ab.upd': 'آخرین نسخه', 'ab.check': 'بررسی آخرین نسخه', 'ab.download': 'صفحه‌ی دانلود', 'tb.studio': 'استودیوی طرح: ۳۰۰ طرح', 'tb.studioHint': 'اول یه شکل انتخاب کن، بعد یه رنگ. هر شکلی با هر رنگی میاد.', 'tb.edge': 'جای تسک‌بار', 'tb.eAuto': 'مثل ویندوز', 'tb.eBottom': 'پایین', 'tb.eTop': 'بالا', 'tb.eLeft': 'چپ', 'tb.eRight': 'راست',
     'look.winStrength': 'پررنگی پنجره‌ی پوشه‌ها', 'look.winStrengthHint': 'پنجره‌ی پوشه‌های باز چقدر پررنگ باشه. ۱۰۰٪ یعنی پنجره‌ی معمولی. همون لحظه عوض میشه.', 'look.iconStrength': 'پررنگی آیکون پوشه‌ها', 'look.iconStrengthHint': 'آیکون‌ها با دکمه‌ی «اعمال شیشه» عوض میشن',
     tagline: 'ویندوزت را شیشه‌ای کن', 'nav.look': 'ظاهر و تم', 'nav.icons': 'آیکون‌ها', 'nav.windows': 'پنجره‌ها و منوها', 'nav.auto': 'خودکار',
     'nav.restore': 'پشتیبان و بازگردانی', 'nav.about': 'درباره', 'nav.apps': 'برنامه‌ها',
@@ -45,7 +45,7 @@ const T = {
     'upd.downloading': 'در حال دانلود نسخهٔ {v}…', 'upd.offline': 'الان نشد آپدیت را چک کنم؛ اینترنت را بررسی کن. خودش بعداً دوباره امتحان می‌کند.', 'upd.installing': 'نسخهٔ {v} در حال نصب است؛ برنامه چند ثانیه بسته و دوباره باز می‌شود…', 'upd.checking': 'در حال بررسی…',
     'set.pauseHint': 'تا وقتی خاموشش نکنی، برنامه‌ها و پوشه‌های جدید دست‌نخورده می‌مانند.', 'set.lang': 'زبان', 'set.skin': 'طرح برنامه', 'set.skinHint': 'ظاهر همین پنجره. همان لحظه عوض می‌شود.', 'st.uac': 'برای اعمال، ویندوز اجازه می‌خواهد؛ «Yes» را بزن.',
   },
-  en: { 'tb.studio': 'Design studio: 300 designs', 'tb.studioHint': 'Pick a shape, then a colour. Every shape works in every colour.', 'tb.edge': 'Where the taskbar sits', 'tb.eAuto': 'Like Windows', 'tb.eBottom': 'Bottom', 'tb.eTop': 'Top', 'tb.eLeft': 'Left', 'tb.eRight': 'Right',
+  en: { 'ab.upd': 'Latest version', 'ab.check': 'Check for the latest version', 'ab.download': 'Download page', 'tb.studio': 'Design studio: 300 designs', 'tb.studioHint': 'Pick a shape, then a colour. Every shape works in every colour.', 'tb.edge': 'Where the taskbar sits', 'tb.eAuto': 'Like Windows', 'tb.eBottom': 'Bottom', 'tb.eTop': 'Top', 'tb.eLeft': 'Left', 'tb.eRight': 'Right',
     'look.winStrength': 'Folder window strength', 'look.winStrengthHint': 'How solid open folder windows are. 100% is a normal window. Changes right away.', 'look.iconStrength': 'Folder icon strength', 'look.iconStrengthHint': 'Icons change when you press Apply glass',
     'stat.reg': 'settings', 'stat.folders': 'folders', 'stat.apps': 'apps',
     'st.ready': 'Ready', 'st.done': 'Done! Windows is glass now.', 'st.restored': 'Everything is back.', 'st.fail': 'Something went wrong, see the log.',
@@ -252,7 +252,7 @@ function renderIconSet() {
   $('#iconset').innerHTML = [...FOLDER_SET, ...TILE_SET].map(n => `<img src="${img(S.theme, n)}" title="${n}">`).join('');
 }
 
-const DOCK_DESIGNS = [['crystal','Crystal'],['frosted','Frosted'],['lamp','Lamp'],['neon','Neon'],['bubbles','Bubbles'],['islands','Islands'],['shelf','3D Shelf'],['orbit','Orbit'],['aurora','Aurora'],['spotlight','Spotlight'],['floating','Floating'],['fullbar','Full bar'],['halo','Halo'],['wave','Wave'],['prism','Prism'],['ice','Ice'],['led','LED lights'],['stage','Stage lights'],['lantern','Lanterns'],['rgb','RGB strip'],['cyber','Cyber neon'],['liquid','Liquid glass'],['pebbles','Pebbles'],['capsule','Capsules'],['sunset','Sunset'],['galaxy','Galaxy'],['underglow','Underglow'],['rings','Rings'],['smoke','Smoke glass'],['pulse','Pulse'],['mirror','Mirror floor'],['aqua','Aqua'],['arc','Arc'],['smile','Smile curve'],['wavy','Wave line'],['vee','V shape'],['peak','Peak'],['stairs','Stairs'],['zigzag','Zigzag'],['ripple','Ripple'],['hill','Hill'],['sway','Sway'],['glow','Glow pools'],['pedestal','Pedestals 3D'],['constellation','Constellation'],['drawer','Drawer'],['tilt3d','3D slab'],['cube','3D cubes'],['coverflow','Coverflow 3D'],['minimal','Minimal'],['island','Island'],['tube','Glass tube'],['split','Split'],['holo','Hologram']];
+const DOCK_DESIGNS = [['macpills', 'Mac pills'], ['macpillsdark', 'Mac pills graphite'], ['macpillsglass', 'Mac pills clear'], ['macpillsvivid', 'Mac pills vivid'], ['macpillsmono', 'Mac pills mono'], ['macpillsdusk', 'Mac pills dusk'], ['crystal','Crystal'],['frosted','Frosted'],['lamp','Lamp'],['neon','Neon'],['bubbles','Bubbles'],['islands','Islands'],['shelf','3D Shelf'],['orbit','Orbit'],['aurora','Aurora'],['spotlight','Spotlight'],['floating','Floating'],['fullbar','Full bar'],['halo','Halo'],['wave','Wave'],['prism','Prism'],['ice','Ice'],['led','LED lights'],['stage','Stage lights'],['lantern','Lanterns'],['rgb','RGB strip'],['cyber','Cyber neon'],['liquid','Liquid glass'],['pebbles','Pebbles'],['capsule','Capsules'],['sunset','Sunset'],['galaxy','Galaxy'],['underglow','Underglow'],['rings','Rings'],['smoke','Smoke glass'],['pulse','Pulse'],['mirror','Mirror floor'],['aqua','Aqua'],['arc','Arc'],['smile','Smile curve'],['wavy','Wave line'],['vee','V shape'],['peak','Peak'],['stairs','Stairs'],['zigzag','Zigzag'],['ripple','Ripple'],['hill','Hill'],['sway','Sway'],['glow','Glow pools'],['pedestal','Pedestals 3D'],['constellation','Constellation'],['drawer','Drawer'],['tilt3d','3D slab'],['cube','3D cubes'],['coverflow','Coverflow 3D'],['minimal','Minimal'],['island','Island'],['tube','Glass tube'],['split','Split'],['holo','Hologram']];
 DOCK_DESIGNS.unshift(['clear','Clear glass'], ['macos','Mac'], ['mac','Mac style'], ['macdark','Mac dark'], ['mac3d','Mac 3D'], ['macglass','Mac liquid glass'], ['macclay','Mac clay 3D'], ['pills','Pills'], ['pillslight','Pills light']);
 let CATALOG = { designs: [], css: '' };
 async function loadCatalog() {
@@ -831,6 +831,7 @@ async function init() {
     const txt = { latest: tr('upd.latest'), ready: tr('upd.ready'), downloading: tr('upd.downloading'), offline: tr('upd.offline'), busy: tr('upd.checking'), installing: tr('upd.installing') }[u.state] || '';
     $('#updStatus').textContent = 'v' + state.version + (txt ? ' — ' + txt.replace('{v}', v) : '');
     $('#installUpd').style.display = u.state === 'ready' ? '' : 'none';
+    if ($('#abUpd')) { $('#abUpd').textContent = $('#updStatus').textContent; $('#abInstall').style.display = u.state === 'ready' ? '' : 'none'; }
   };
   window.onUpdateReady = (v, notes) => { showUpd({ state: 'ready', version: v }); showUpdModal(v, notes); };
   $('#autoUpdate').checked = state.autoUpdate !== false;
@@ -840,6 +841,7 @@ async function init() {
     if (u.state === 'ready') showUpdModal(u.version, u.notes);
   };
   $('#installUpd').onclick = () => pywebview.api.install_update();
+  if ($('#abCheck')) { $('#abCheck').onclick = () => $('#checkUpd').click(); $('#abInstall').onclick = () => pywebview.api.install_update(); }
   showUpd(state.update);
   // kind of glass
   const syncMaterial = () => $$('#materialSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.material || 'clear')));

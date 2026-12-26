@@ -2,7 +2,9 @@
 // the screen edge the dock sits on: left/right make it a column
 const EDGE = () => (cfg && cfg.edge) || 'bottom';
 const VERT = () => EDGE() === 'left' || EDGE() === 'right';
-const isMac = st => st === 'mac' || /^mac(os|3d|dark|glass|clay)$/.test(st || '') || /^gen-mac-/.test(st || '');
+// a page element as a rectangle in window pixels, so Windows' own panels can be moved next to it
+const rectOf = el => { const r = el.getBoundingClientRect(), k = devicePixelRatio || 1; return [r.left * k, r.top * k, r.width * k, r.height * k].map(Math.round); };
+const isMac = st => st === 'mac' || /^mac(os|3d|dark|glass|clay|pills|pillsdark|pillsglass|pillsvivid|pillsmono|pillsdusk)$/.test(st || '') || /^gen-mac-/.test(st || '');
 // Design studio: every layout in every colour theme ("gen-<layout>-<theme>"): 10 layouts x 30 themes
 const GEN_LAYOUTS = { bar: '', pills: 'pills', islands: 'islands', floating: 'floating', mac: 'mac', neon: 'neon', line: 'gline', bubbles: 'bubbles', slab: 'gslab', duo: 'gduo' };
 const GEN_THEMES = {   // first colour, second colour, glow, text
@@ -36,7 +38,7 @@ const t = k => (TXT[k][cfg && cfg.lang] || TXT[k].en);
 function applyCfg() {
   const b = document.body;
   const g = genParts(cfg.style);
-  b.className = (g ? 'gen L-' + g[0] + ' ' + GEN_LAYOUTS[g[0]] + ' ' : '') + (isMac(cfg.style) && cfg.style !== 'mac' && !g ? 'mac ' : '') + (cfg.style === 'pillslight' ? 'pills ' : '') + cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '') + ' edge-' + EDGE() + (VERT() ? ' vertical' : '');
+  b.className = (g ? 'gen L-' + g[0] + ' ' + GEN_LAYOUTS[g[0]] + ' ' : '') + (isMac(cfg.style) && cfg.style !== 'mac' && !g ? 'mac ' : '') + (cfg.style === 'pillslight' || /^macpills/.test(cfg.style) ? 'pills ' : '') + (/^macpills/.test(cfg.style) ? 'macp ' : '') + cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '') + ' edge-' + EDGE() + (VERT() ? ' vertical' : '');
   const r = document.documentElement.style;
   r.setProperty('--a', (cfg.opacity / 100).toFixed(2));
   r.setProperty('--size', cfg.size + 'px');
@@ -84,7 +86,7 @@ function bind() {
   };
   box.oncontextmenu = e => { e.preventDefault(); hideThumbs(true); const el = e.target.closest('.item'); if (!el) return; const a = apps[+el.dataset.i];
     // the app's own Windows menu (jump list: recent files, new window, pin...), exactly as on the Windows taskbar
-    pywebview.api.native_menu(a).then(ok => { if (!ok) menu(el, a); }).catch(() => menu(el, a)); };
+    pywebview.api.native_menu(a, rectOf(el.querySelector('img') || el)).then(ok => { if (!ok) menu(el, a); }).catch(() => menu(el, a)); };
   $('#start').oncontextmenu = e => { e.preventDefault(); pywebview.api.open_glassify(); };
   document.addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); if (!e.target.closest('#thumbs, .item')) hideThumbs(true); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); hideThumbs(true); } });
@@ -136,7 +138,7 @@ function bind() {
   $('#right').onclick = () => sc.scrollBy(VERT() ? { top: sc.clientHeight * .7, behavior: 'smooth' } : { left: sc.clientWidth * .7, behavior: 'smooth' });
   sc.addEventListener('scroll', arrows, { passive: true });
   // tray corner
-  $('#peek').onclick = () => pywebview.api.peek();
+  $('#peek').onclick = () => pywebview.api.peek(rectOf($('#peek')));
   $('#quick').onclick = () => pywebview.api.quick_settings();
   $('#lang').onclick = async () => {
     // the new language shows on the button as soon as Windows has switched (no waiting for the next check)
@@ -318,6 +320,8 @@ function tip(text, el) {
 
 // the dock never grows wider than the screen: the app strip scrolls instead
 function fit() {
+  const st0 = $('#start'), dk0 = $('#dock');
+  if (st0 && dk0 && document.body.classList.contains('macp')) dk0.style.setProperty('--appsL', (VERT() ? st0.offsetTop : st0.offsetLeft) - 8 + 'px');
   const sc = $('#scroll'); if (!sc) return;
   sc.style.maxWidth = 'none'; sc.style.maxHeight = 'none';
   if (VERT()) {

@@ -215,6 +215,9 @@
         <p class="lead" data-i18n="ab.lead">Free and open source. Icons are drawn by code, so every theme and every app gets its own glass, made on your PC.</p>
         <div class="card powered"><span data-i18n="ab.powered">Powered by</span> <a href="#" onclick="pywebview.api.open_url('https://naviruvpn.com');return false"><img src="img/naviru.png" alt=""> naviruvpn.com</a></div>
         <div class="card powered"><span data-i18n="ab.dev">Developer</span> <a href="#" onclick="pywebview.api.open_url('https://t.me/mrcaeed');return false">@mrcaeed <small>(Telegram)</small></a></div>
+        <div class="card row"><div><h3 data-i18n="ab.upd">Latest version</h3><p id="abUpd"></p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="abCheck" data-i18n="ab.check">Check for the latest version</button><button class="btn primary" id="abInstall" style="display:none" data-i18n="set.install">Update now</button>
+          <button class="btn ghost" id="abDownload" data-i18n="ab.download" onclick="pywebview.api.open_url('https://github.com/mrcaeed/glassify/releases/latest')">Download page</button></div></div>
         <div class="card"><p id="aboutVer"></p><p data-i18n="ab.credits">App symbols come from Simple Icons (CC0). App icons belong to their owners.</p></div>
       </section>
     </main>

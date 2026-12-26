@@ -289,11 +289,15 @@ for ($i = 0; $i -lt 60 -and -not (DockShown); $i++) { Start-Sleep 1 }
 Start-Sleep 4
 Set-Content "$data\dock.cmd" 'media'; Start-Sleep 4
 Set-Content "$data\dock.cmd" 'kbd'; Start-Sleep 3
+# the hidden-icons panel opens next to our ^ button, here as if it sat 200 px from the left of the taskbar
+Set-Content "$data\dock.cmd" 'peek:200,100,30,30'; Start-Sleep 4
+Shot 'H-hidden-icons'
 Shot 'H-dock-extras'
 $log = if (Test-Path "$data\dock.log") { Get-Content "$data\dock.log" -Raw } else { '' }
 "== dock.log"; $log
 Check ($log -match 'media ready') 'H: music bar can read the Windows media session'
 Check ($log -match 'kbd direct=') 'H: touch keyboard call answers'
+"H: hidden icons: " + (($log -split "`n") | Where-Object { $_ -match 'tray ->|popup ' }) -join ' / '
 Check (-not $dockProc.HasExited) 'H: taskbar keeps running'
 New-Item -ItemType File -Force "$data\dock.stop" | Out-Null
 for ($i = 0; $i -lt 20 -and (DockShown); $i++) { Start-Sleep 1 }

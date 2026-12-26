@@ -736,3 +736,54 @@ body.vertical #thumbs { flex-direction: column; max-height: calc(100vh - 8px); }
 #thumbs .pic img { max-width: 100%; max-height: 100%; display: block; }
 #thumbs .pic em { color: rgba(255,255,255,.5); font-style: normal; font-size: 22px; }
 body.vertical #thumbs .th { width: 168px; } body.vertical #thumbs .pic { height: 96px; }
+
+/* ===================== Mac pills: the Mac dock (magnify, colour icons) with the clock and music in their own glass pills ===================== */
+body.macp { --mp: rgba(246,246,250, calc(var(--a) * .35 + .55)); --mpb: rgba(255,255,255,.65); --mink: #1c1e26; }
+body.macp .dock::before { display: block; left: var(--appsL, 0); right: 0; background: var(--mp); border: .5px solid var(--mpb);
+  backdrop-filter: blur(30px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 30px rgba(0,0,0,.3); }
+body.macp .scroll, body.macp .start { background: none; border: 0; box-shadow: none; }
+body.macp .scroll { padding: calc(var(--size) * .8 + 30px) 8px 7px; margin: calc(var(--size) * -.8 - 30px) -8px -7px; border-radius: 0; }
+body.macp .start { width: var(--size); height: var(--size); align-self: flex-end; margin-left: 8px; }
+body.macp .start img { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+body.macp .tray, body.macp .media { align-self: flex-end; height: calc(var(--size) + var(--pad) * 2 + 2px); background: var(--mp); border: .5px solid var(--mpb);
+  backdrop-filter: blur(30px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 30px rgba(0,0,0,.3); border-radius: var(--r); }
+body.macp .media { border-radius: var(--r); }
+body.macp .media::before { opacity: .3; }
+body.macp .mtxt { color: var(--mink); text-shadow: none; }
+body.macp .mb svg { fill: var(--mink); stroke: var(--mink); filter: none; }
+body.macp .mb.play { background: color-mix(in srgb, var(--mink) 12%, transparent); box-shadow: none; }
+body.macp .mb:hover { background: color-mix(in srgb, var(--mink) 10%, transparent); }
+body.macp .eq i { background: var(--mink); box-shadow: none; }
+body.macp .tray .tb { --tb-ic: var(--mink); color: var(--mink); text-shadow: none; }
+body.macp .tray .tb svg { stroke: var(--mink); } body.macp .tray .tb svg circle { fill: var(--mink); }
+body.macp .batt, body.macp .batt::after { border-color: var(--mink); } body.macp .batt::after, body.macp .batt i { background: var(--mink); }
+body.macp .nav { color: var(--mink); }
+body.macp .item .ind, body.macp .item.active .ind { background: var(--mink); box-shadow: none; }
+body.macp .item .cnt { background: #ff3b30; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+body.macp .item:hover { transform: none; }
+/* Sonoma: milky white, icons on soft white plates */
+body.macpills .item img { border-radius: 24%; background: radial-gradient(circle at 50% 28%, #fff 0%, #f3f5f9 55%, #d9dee7 100%); padding: 12%; box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(0,0,0,.12); }
+/* Graphite: dark glass, icons on graphite plates */
+body.macpillsdark { --mp: rgba(34,36,42, calc(var(--a) * .35 + .55)); --mpb: rgba(255,255,255,.16); --mink: #f5f5f7; }
+body.macpillsdark .dock::before, body.macpillsdark .tray, body.macpillsdark .media { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.45); }
+body.macpillsdark .item img { border-radius: 24%; background: radial-gradient(circle at 50% 26%, #5a5e6a 0%, #34363e 60%, #1f2026 100%); padding: 12%; box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.15); }
+/* Clear glass: see-through, tinted by your wallpaper, icons as they are */
+body.macpillsglass { --mp: color-mix(in srgb, var(--tint) 22%, rgba(255,255,255, calc(var(--a) * .25 + .12))); --mpb: rgba(255,255,255,.45); --mink: #fff; }
+body.macpillsglass .mtxt, body.macpillsglass .tray .tb { text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+body.macpillsglass .item img { filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+/* Vivid: a colour gradient like the macOS wallpapers */
+body.macpillsvivid { --mp: linear-gradient(120deg, rgba(255,95,109, calc(var(--a) * .3 + .5)), rgba(255,195,113, calc(var(--a) * .3 + .45)) 35%, rgba(99,102,241, calc(var(--a) * .3 + .5)) 70%, rgba(56,189,248, calc(var(--a) * .3 + .5)));
+  --mpb: rgba(255,255,255,.5); --mink: #fff; }
+body.macpillsvivid .mtxt, body.macpillsvivid .tray .tb { text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+body.macpillsvivid .item img { filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+/* Mono: black and white, minimal */
+body.macpillsmono { --mp: rgba(8,8,10, calc(var(--a) * .3 + .62)); --mpb: rgba(255,255,255,.22); --mink: #fff; }
+body.macpillsmono .item img { filter: grayscale(1) contrast(1.1) drop-shadow(0 2px 4px rgba(0,0,0,.5)); transition: filter .25s, width .22s; }
+body.macpillsmono .item:hover img, body.macpillsmono .item.active img { filter: none; }
+/* Dusk: warm purple evening glass */
+body.macpillsdusk { --mp: linear-gradient(rgba(76,48,110, calc(var(--a) * .3 + .55)), rgba(36,24,64, calc(var(--a) * .3 + .6))); --mpb: rgba(255,190,255,.3); --mink: #ffe9fb; }
+body.macpillsdusk .item img { filter: drop-shadow(0 3px 8px rgba(255,120,200,.35)); }
+body.macpillsdusk .item .ind, body.macpillsdusk .item.active .ind { background: #ff9ad5; box-shadow: 0 0 6px #ff9ad5; }
+body.macp .dock { align-items: flex-end; gap: 10px; }

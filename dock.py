@@ -286,6 +286,62 @@ while ($true) {
 _menu_helper = None
 
 
+def shell_popups():
+    """Visible top-level windows of the Windows shell (Explorer): the hidden-icons panel, jump lists..."""
+    tb = u32.FindWindowW("Shell_TrayWnd", None)
+    spid = wt.DWORD(); u32.GetWindowThreadProcessId(tb, ctypes.byref(spid))
+    out = {}
+
+    def cb(h, _):
+        if not u32.IsWindowVisible(h) or h == tb:
+            return True
+        pid = wt.DWORD(); u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+        if pid.value != spid.value:
+            return True
+        cls = ctypes.create_unicode_buffer(128); u32.GetClassNameW(h, cls, 128)
+        if cls.value in ("Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Progman", "WorkerW", "CabinetWClass"):
+            return True
+        r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
+        w, ht = r.right - r.left, r.bottom - r.top
+        if 40 < w < u32.GetSystemMetrics(0) * 0.8 and 40 < ht < u32.GetSystemMetrics(1) * 0.9:
+            out[h] = (r.left, r.top, w, ht, cls.value)
+        return True
+    u32.EnumWindows(ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)(cb), 0)
+    return out
+
+
+def place_popup(before, anchor, edge, wait=1.6):
+    """Windows opens its panels (hidden icons, an app's jump list) by its own invisible taskbar, often far from where
+    the user clicked on our taskbar. Find the panel that just opened and move it next to the button that was clicked."""
+    import time
+    if not anchor:
+        return
+    ax, ay, aw, ah = anchor
+    sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+    end, moved = time.time() + wait, {}
+    while time.time() < end:
+        for h, (x, y, w, ht, cls) in shell_popups().items():
+            if h in before and before[h][:4] == (x, y, w, ht) and h not in moved:
+                continue
+            if edge == "top":
+                nx, ny = ax + aw // 2 - w // 2, ay + ah + 8
+            elif edge == "left":
+                nx, ny = ax + aw + 8, ay + ah // 2 - ht // 2
+            elif edge == "right":
+                nx, ny = ax - w - 8, ay + ah // 2 - ht // 2
+            else:
+                nx, ny = ax + aw // 2 - w // 2, ay - ht - 8
+            nx, ny = max(4, min(sw - w - 4, nx)), max(4, min(sh - ht - 4, ny))
+            if (x, y) != (nx, ny):
+                u32.SetWindowPos(h, None, nx, ny, 0, 0, 0x0001 | 0x0004 | 0x0010)   # NOSIZE|NOZORDER|NOACTIVATE
+                if h not in moved:
+                    dlog("popup %s moved to %d,%d" % (cls, nx, ny))
+            moved[h] = 1
+        if moved and time.time() > end - wait + 0.9:
+            break
+        time.sleep(0.03)
+
+
 def dlog(msg):
     """A short diagnostics log (%LOCALAPPDATA%\\Glassify\\dock.log), kept under 200 KB."""
     try:
@@ -842,8 +898,19 @@ class DockApi:
                 "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart"),
                 "media": bool(s.get("dockMedia", True)), "edge": EDGE["now"], "tint": wallpaper_tint()}
 
-    def peek(self):
-        """Clock clicked: hand the bottom of the screen to the Windows taskbar for a moment (tray icons, Wi-Fi, sound)."""
+    def _anchor(self, rect):
+        """A button on our page (client pixels) as a rectangle on the screen."""
+        try:
+            h = next(iter(self._own))
+            r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
+            x, y, w, ht = [int(v) for v in rect]
+            return (r.left + x, r.top + y, w, ht)
+        except Exception:
+            return None
+
+    def peek(self, rect=None):
+        """The ^ button: the hidden-icons panel, opened next to that button (not where Windows would put it)."""
+        self._peek_at = self._anchor(rect) if rect else None
         self._peek = True
         return True
 
@@ -1055,9 +1122,10 @@ class DockApi:
         self._keys(0x5B, 0x41)            # Win+A: Wi-Fi, Bluetooth, sound, brightness
         return True
 
-    def native_menu(self, app):
+    def native_menu(self, app, rect=None):
         """Right-click: show the app's own Windows menu (recent files, new window, pin...). False = not found."""
         import time
+        self._menu_at = self._anchor(rect) if rect else None
         exe = os.path.basename((app.get("exe") or "").split("|")[0]).lower()
         if exe in ("explorer.exe", "applicationframehost.exe"):
             exe = ""
@@ -1339,6 +1407,8 @@ def main():
                         t0 = time.time(); r = touch_keyboard(); dlog("kbd direct=%s %.0f ms" % (r, (time.time() - t0) * 1000))
                     elif cmd == "media":
                         dlog("media now: %r" % (api.media(),))
+                    elif cmd.startswith("peek:"):          # test hook: as if the ^ button at x,y,w,h (window pixels) was clicked
+                        api.peek([int(v) for v in cmd[5:].split(",")])
                     elif cmd.startswith("menu:"):
                         api._native = tuple((cmd[5:] + "|").split("|")[:2])
                 except Exception as e:
@@ -1348,11 +1418,14 @@ def main():
                 api._peek, peek_until = False, now + 10
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
+                before = shell_popups()
                 u32.SetForegroundWindow(tb)                  # slides the (auto-hide, invisible) taskbar in: Windows builds its buttons
                 try:
                     hp = native_menu_helper()
                     hp.stdin.write("%d|__tray__|\n" % tb); hp.stdin.flush()
                     ans = hp.stdout.readline().strip(); dlog("tray -> %r" % ans)
+                    if ans == "ok":
+                        threading.Thread(target=place_popup, args=(before, getattr(api, "_peek_at", None), EDGE["now"]), daemon=True).start()
                     if ans != "ok":
                         raise RuntimeError("tray button not found")
                 except Exception as e:
@@ -1363,12 +1436,15 @@ def main():
                 name, exe = api._native
                 ghost_taskbar(True)
                 tb = u32.FindWindowW("Shell_TrayWnd", None)
+                before = shell_popups()
                 u32.SetForegroundWindow(tb)                  # slides the (auto-hide, invisible) taskbar in: Windows builds its buttons
                 try:
                     hp = native_menu_helper()
                     hp.stdin.write("%d|%s|%s\n" % (tb, name.replace("|", " "), exe.replace("|", " ")))
                     hp.stdin.flush()
                     ans = hp.stdout.readline().strip(); dlog("menu %r %r -> %r" % (name, exe, ans))
+                    if ans == "ok":
+                        threading.Thread(target=place_popup, args=(before, getattr(api, "_menu_at", None), EDGE["now"]), daemon=True).start()
                     r = 0 if ans == "ok" else 1
                 except Exception as e:
                     dlog("menu error: %s" % e)
