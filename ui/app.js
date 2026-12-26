@@ -295,12 +295,23 @@ function renderStudio() {
   box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => pick(L, b.dataset.t));
   box.querySelector('[data-r]').onclick = () => { const ts = Object.keys(GEN_T); pick(GEN_L[Math.random() * GEN_L.length | 0][0], ts[Math.random() * ts.length | 0]); };
 }
+// designs added lately: shown first with a "New" badge, and a dot on Taskbar in the menu until the page is opened
+const NEW_DOCK = { macpills: '1.2.9', macpillsdark: '1.2.9', macpillsglass: '1.2.9', macpillsvivid: '1.2.9', macpillsmono: '1.2.9', macpillsdusk: '1.2.9', pills: '1.2.5', pillslight: '1.2.5' };
+function markNewDock() {
+  const a = document.querySelector('.nav a[data-page="windows"]'); if (!a) return;
+  const latest = Object.values(NEW_DOCK).sort().pop();
+  a.classList.toggle('hasnew', localStorage.getItem('seenDockNew') !== latest);
+  a.addEventListener('click', () => { localStorage.setItem('seenDockNew', latest); a.classList.remove('hasnew'); }, { once: true });
+}
+setTimeout(markNewDock, 0);
 function renderDock() {
   if (!D) dockDraftFromSaved();
   const cur = D.on ? (D.dockStyle || 'clear') : 'off', a = D.dockOpacity, sz = D.dockSize, c = D.dockCompact ? 1 : 0;
   const off = `<button data-v="off" class="${cur === 'off' ? 'on' : ''}"><div class="frame offframe"><div class="wintb"><i></i><i></i><i></i><i></i><i></i></div></div><b>${tr('tb.off')}</b></button>`;
   const wall = userWall ? `style="background-image:url('${userWall}')"` : '';      // the cards sit on the user's own wallpaper
-  $('#dockDesigns').innerHTML = off + DOCK_DESIGNS.map(([k, n]) => `<button data-v="${k}" class="${cur === k ? 'on' : ''}"><div class="frame" ${wall}><iframe data-src="dock.html?demo=${k}&a=${a}&s=${sz}&c=${c}&l=${S.lang}&accent=${encodeURIComponent(S.accent || '#6E73FF')}"></iframe></div><b>${n}</b></button>`).join('');
+  const order = DOCK_DESIGNS.filter(d => NEW_DOCK[d[0]]).sort((x, y) => NEW_DOCK[y[0]].localeCompare(NEW_DOCK[x[0]])).concat(DOCK_DESIGNS.filter(d => !NEW_DOCK[d[0]]));
+  const newTag = S.lang === 'fa' ? 'جدید' : 'New';
+  $('#dockDesigns').innerHTML = off + order.map(([k, n]) => `<button data-v="${k}" class="${cur === k ? 'on' : ''} ${NEW_DOCK[k] ? 'isnew' : ''}">${NEW_DOCK[k] ? `<i class="newtag">${newTag} · ${NEW_DOCK[k]}</i>` : ''}<div class="frame" ${wall}><iframe data-src="dock.html?demo=${k}&a=${a}&s=${sz}&c=${c}&l=${S.lang}&accent=${encodeURIComponent(S.accent || '#6E73FF')}"></iframe></div><b>${n}</b></button>`).join('');
   $$('#dockDesigns button').forEach(b => {
     const fr = b.querySelector('iframe');
     if (fr && CATALOG.css) fr.addEventListener('load', () => fr.contentWindow.postMessage({ css: CATALOG.css }, '*'));

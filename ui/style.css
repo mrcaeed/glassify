@@ -660,3 +660,10 @@ input[type=range].gauged { position: absolute; opacity: 0; pointer-events: none;
 .gauge .gv { position: absolute; left: 0; right: 0; top: 86px; font: 700 16px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--text); text-shadow: 0 0 10px color-mix(in srgb, var(--accent2) 60%, transparent); }
 .gauge .gmin, .gauge .gmax { position: absolute; bottom: 0; font-size: 10px; color: var(--muted); }
 .gauge .gmin { left: 14px; } .gauge .gmax { right: 14px; }
+
+/* "New" badges for designs added lately */
+.dockdesigns > button { position: relative; }
+.dockdesigns .newtag { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 2; font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  color: #fff; background: linear-gradient(135deg, #ff4d8d, #ff9a3c); box-shadow: 0 2px 8px rgba(255,77,141,.5); letter-spacing: .2px; }
+.dockdesigns > button.isnew .frame { box-shadow: 0 0 0 1.5px rgba(255,140,120,.55); }
+.nav a.hasnew span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 6px; border-radius: 50%; background: #ff4d8d; box-shadow: 0 0 6px #ff4d8d; vertical-align: middle; }
