@@ -74,7 +74,12 @@ function Write-FileSafe($path, [string[]]$lines, $encoding) {
 }
 function Save-IconPng($source, $png, $size) {
     $tmp = $png + '.' + [guid]::NewGuid().ToString('N') + '.tmp.png'
-    if (-not [IconGrab]::Save($source, $tmp, $size)) { return $false }
+    if (-not [IconGrab]::Save($source, $tmp, $size)) {
+        # the shell gave a picture without transparency (it would show a square): use the program's own icon
+        $t = $source
+        if ($source -like '*.lnk') { try { $t = (New-Object -ComObject WScript.Shell).CreateShortcut($source).TargetPath } catch { $t = '' } }
+        if (-not $t -or -not (Test-Path -LiteralPath $t) -or -not [IconGrab]::SaveFromFile($t, 0, $tmp)) { return $false }
+    }
     Move-Item -LiteralPath $tmp -Destination $png -Force
     return $true
 }
@@ -518,8 +523,22 @@ function Get-AllShortcuts {
 function Set-AllShortcuts { return (Set-ShortcutsGlass @(Get-AllShortcuts)) }
 
 # ------------------------------------------------------------ refresh
-function Update-Shell([switch]$RestartExplorer) {
+function Update-Shell([switch]$RestartExplorer, [switch]$Icons) {
     $r = [UIntPtr]::Zero
+    if ($Icons -and -not $RestartExplorer) {
+        # Explorer keeps drawn icons in memory: without a restart, empty its icon cache and make it build the icons
+        # again (a one-step change of the icon size forces that), so restored icons really show their own picture
+        Start-Process -FilePath "$env:WINDIR\System32\ie4uinit.exe" -ArgumentList '-ClearIconCache' -WindowStyle Hidden -Wait -ErrorAction SilentlyContinue
+        $wm = 'HKCU:\Control Panel\Desktop\WindowMetrics'
+        $size = (Get-ItemProperty $wm -Name 'Shell Icon Size' -ErrorAction SilentlyContinue).'Shell Icon Size'
+        try {
+            Set-ItemProperty $wm 'Shell Icon Size' ([string]$(if ($size) { [int]$size + 1 } else { 33 }))
+            [void][GlassNative]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]0x2A, 'WindowMetrics', 2, 3000, [ref]$r)
+        } finally {
+            if ($size) { Set-ItemProperty $wm 'Shell Icon Size' $size } else { Remove-ItemProperty $wm 'Shell Icon Size' -ErrorAction SilentlyContinue }
+            [void][GlassNative]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]0x2A, 'WindowMetrics', 2, 3000, [ref]$r)
+        }
+    }
     foreach ($m in 'ImmersiveColorSet', 'WindowsThemeElement', 'Environment') { [void][GlassNative]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, $m, 2, 3000, [ref]$r) }
     [GlassNative]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
     Start-Process -FilePath "$env:WINDIR\System32\ie4uinit.exe" -ArgumentList '-show' -WindowStyle Hidden -Wait -ErrorAction SilentlyContinue

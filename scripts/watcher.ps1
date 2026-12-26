@@ -27,6 +27,9 @@ if ($doFolders) {
     $desk.EnableRaisingEvents = $true
 }
 
+# Glassy was closed from the tray: the taskbar's pinned apps keep their own Windows icons until it starts again
+$tbPinned = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
+function SkipPinned($p) { (Test-Path (Join-Path $G.Data 'taskbar-glass.off')) -and $p.StartsWith($tbPinned, [StringComparison]::OrdinalIgnoreCase) }
 $pending = @{}
 $folderDue = $null
 $nextScan = (Get-Date).AddMinutes(15)
@@ -45,13 +48,13 @@ while ($true) {
     $ready = @($pending.Keys | Where-Object { $pending[$_] -le $now })
     if ($ready.Count) {
         foreach ($p in $ready) { $pending.Remove($p) }
-        [void](Set-ShortcutsGlass @($ready | Where-Object { Test-Path -LiteralPath $_ }))
+        [void](Set-ShortcutsGlass @($ready | Where-Object { (Test-Path -LiteralPath $_) -and -not (SkipPinned $_) }))
     }
     if ($folderDue -and $folderDue -le $now) { $folderDue = $null; $G.Feature = 'folders'; Set-DesktopFolderIcons }
     if ($nextScan -le $now) {
         $nextScan = $now.AddMinutes(15)
         try {
-            if ($doApps) { [void](Set-AllShortcuts) }
+            if ($doApps) { [void](Set-ShortcutsGlass @(Get-AllShortcuts | Where-Object { -not (SkipPinned $_) })) }
             if ($doFolders) { $G.Feature = 'folders'; Set-DesktopFolderIcons }
             if ($doTypes -and (Set-FileTypeIcons)) { [GlassNative]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero) }
         } catch { Write-GLog "scan error: $($_.Exception.Message)" }

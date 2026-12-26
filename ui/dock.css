@@ -513,3 +513,279 @@ body.mac .nav { color: #1c1e26; background: rgba(0,0,0,.07); box-shadow: none; }
 body.mac .tip { padding: 3px 11px 4px; border-radius: 7px; background: rgba(236,236,240,.94); color: #15161c; border: .5px solid rgba(0,0,0,.18);
   box-shadow: 0 4px 14px rgba(0,0,0,.3); font-size: 13px; }
 body.mac .tip::after { content: ""; position: absolute; left: calc(50% - 6px); bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: rgba(236,236,240,.94); }
+
+/* ============ drag an icon left or right to move it ============ */
+.item.dragging { z-index: 5; transition: none; cursor: grabbing; }
+.item.dragging img { transform: translateY(-8px) scale(1.18); filter: drop-shadow(0 10px 12px rgba(0,0,0,.45)); transition: transform .15s; }
+body.reorder .item:not(.dragging) { transform: none !important; }
+body.reorder .tip { opacity: 0 !important; }
+
+/* ============ music bar: what plays right now, on glass ============ */
+.media { position: relative; flex: none; display: flex; align-items: center; gap: 4px; height: var(--size); min-height: 34px; width: 264px; padding: 0 6px 0 4px;
+  border-radius: calc(var(--size) / 2.6); overflow: hidden; isolation: isolate;
+  background: rgba(255,255,255,.10); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), inset 0 1px 0 rgba(255,255,255,.45), 0 6px 16px rgba(0,0,0,.25);
+  animation: mediaIn .35s cubic-bezier(.3,1.4,.5,1); }
+.media[hidden] { display: none; }
+@keyframes mediaIn { from { opacity: 0; transform: translateY(8px) scale(.92); } }
+.media::before { /* the album picture, blurred: the glass takes its colours */ content: ""; position: absolute; inset: -20px; z-index: -1; background: var(--art, none) center / cover;
+  filter: blur(18px) saturate(1.5); opacity: .55; }
+.media::after { content: ""; position: absolute; inset: 0 0 55% 0; z-index: -1; background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0)); pointer-events: none; }
+.mart { flex: none; width: calc(var(--size) * .78); height: calc(var(--size) * .78); min-width: 28px; min-height: 28px; border-radius: 9px;
+  background: var(--art, linear-gradient(135deg, var(--accent), var(--accent2))) center / cover; box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.3);
+  display: grid; place-items: center; font-size: 16px; }
+.mart.none::after { content: "\266A"; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.mtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; padding: 0 2px; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.mtxt b, .mtxt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtxt b { font-size: 12px; font-weight: 600; }
+.mtxt small { font-size: 11px; opacity: .8; }
+.eq { flex: none; display: flex; align-items: flex-end; gap: 2px; height: 12px; width: 12px; opacity: 0; transition: opacity .3s; }
+.eq i { flex: 1; height: 30%; border-radius: 1px; background: #fff; box-shadow: 0 0 4px var(--accent2); }
+.media.playing .eq { opacity: .9; }
+.media.playing .eq i { animation: eq .9s ease-in-out infinite alternate; }
+.media.playing .eq i:nth-child(2) { animation-delay: -.3s; } .media.playing .eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { 0% { height: 25%; } 50% { height: 100%; } 100% { height: 45%; } }
+.mb { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: background .15s, transform .12s; }
+.mb:hover { background: rgba(255,255,255,.2); }
+.mb:active { transform: scale(.88); }
+.mb svg { width: 14px; height: 14px; fill: #fff; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.mb.play { width: 30px; height: 30px; background: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+.mb.play svg { width: 15px; height: 15px; }
+.mb.play .pa { display: none; fill: none; stroke-width: 2.6; }
+.media.playing .mb.play .pa { display: block; } .media.playing .mb.play .pl { display: none; }
+body.compact .media { width: 190px; }
+body.compact .media .eq { display: none; }
+/* designs without a bar: the music bar is its own small glass island */
+body.bubbles .media, body.floating .media, body.islands .media, body.split .media, body.pebbles .media, body.capsule .media, body.glow .media, body.pedestal .media, body.constellation .media { align-self: center; }
+/* tray buttons answer the click at once */
+.tb.tap { animation: tap .35s; }
+@keyframes tap { 40% { transform: scale(.86); background: rgba(255,255,255,.3); } }
+
+/* ---------- Mac family: the Mac bar with the apps' own colourful icons on round plates ---------- */
+body.macos .item img, body.macdark .item img, body.mac3d .item img, body.macglass .item img, body.macclay .item img {
+  box-sizing: border-box; border-radius: 50%; padding: calc(var(--size) * .17); object-fit: contain; }
+/* Mac: white round plates on the light bar */
+body.macos .item img { background: radial-gradient(circle at 50% 28%, #fff 0%, #f3f5f9 55%, #d9dee7 100%);
+  box-shadow: inset 0 -2px 3px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.12); filter: drop-shadow(0 3px 4px rgba(0,0,0,.28)); }
+/* Mac dark: smoked bar, graphite plates, white tray */
+body.macdark .dock::before { background: linear-gradient(rgba(44,46,54, calc(var(--a) * .5 + .45)), rgba(22,23,28, calc(var(--a) * .5 + .5)));
+  border-color: rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 .5px rgba(0,0,0,.5), 0 12px 32px rgba(0,0,0,.45); }
+body.macdark .item img { background: radial-gradient(circle at 50% 26%, #5a5e6a 0%, #34363e 60%, #1f2026 100%);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 0 0 .5px rgba(255,255,255,.1); filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+body.macdark .item .ind, body.macdark .item.active .ind { background: rgba(255,255,255,.85); box-shadow: 0 0 4px rgba(255,255,255,.6); }
+body.macdark .tray .tb { --tb-ic: #fff; --tb-hbg: rgba(255,255,255,.1); color: #fff; }
+body.macdark .tray .tb svg { stroke: #fff; } body.macdark .tray .tb svg circle { fill: #fff; }
+body.macdark .batt, body.macdark .batt::after { border-color: #fff; } body.macdark .batt::after, body.macdark .batt i { background: #fff; }
+body.macdark .sep { background: rgba(255,255,255,.25); box-shadow: none; }
+body.macdark .nav { color: #fff; background: rgba(255,255,255,.1); }
+body.macdark .tip { background: rgba(36,37,44,.95); color: #fff; border-color: rgba(255,255,255,.15); }
+body.macdark .tip::after { border-top-color: rgba(36,37,44,.95); }
+/* Mac 3D: a glass floor in perspective, glossy spheres and their reflection */
+body.mac3d .dock::before { height: calc(var(--size) * .8 + var(--pad) * 2); border-radius: 14px;
+  transform: perspective(520px) rotateX(38deg); transform-origin: 50% 100%;
+  background: linear-gradient(rgba(255,255,255, calc(var(--a) * .4 + .28)), rgba(200,210,230, calc(var(--a) * .4 + .18)));
+  border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 3px 0 rgba(150,160,180,.6), 0 14px 26px rgba(0,0,0,.35); }
+body.mac3d .item img { padding: calc(var(--size) * .2);
+  background: radial-gradient(ellipse 62% 40% at 50% 14%, rgba(255,255,255,.95), rgba(255,255,255,0) 100%),
+              radial-gradient(circle at 50% 70%, #ffffff 0%, #e6ebf4 50%, #a9b3c6 100%);
+  box-shadow: inset 0 -4px 7px rgba(60,70,100,.28), inset 0 3px 4px rgba(255,255,255,.9);
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); -webkit-box-reflect: below 3px linear-gradient(transparent 62%, rgba(255,255,255,.28)); }
+body.mac3d .item .ind { bottom: calc(var(--pad) * -1 - 3px); background: #fff; box-shadow: 0 0 6px 2px rgba(130,200,255,.9); }
+/* Mac liquid glass: a clear bar and clear glass bubbles around each colourful icon */
+body.macglass .dock::before { background: linear-gradient(rgba(255,255,255, calc(var(--a) * .25 + .1)), rgba(255,255,255, calc(var(--a) * .2 + .04)));
+  border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.2), 0 10px 30px rgba(0,0,0,.25); }
+body.macglass .item img { background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.55), rgba(255,255,255,.12) 45%, rgba(255,255,255,.06) 70%, rgba(255,255,255,.3) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.65), inset 0 -3px 6px rgba(255,255,255,.25); filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+body.macglass .item .ind, body.macglass .item.active .ind { background: #fff; box-shadow: 0 0 6px #fff; }
+body.macglass .tray .tb { --tb-ic: #fff; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+body.macglass .tray .tb svg { stroke: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); } body.macglass .tray .tb svg circle { fill: #fff; }
+body.macglass .batt, body.macglass .batt::after { border-color: #fff; } body.macglass .batt::after, body.macglass .batt i { background: #fff; }
+body.macglass .sep { background: rgba(255,255,255,.5); box-shadow: none; }
+/* Mac clay: soft pastel 3D, puffy plates and a cushion bar */
+body.macclay .dock::before { border-radius: calc(var(--size) * .5 + var(--pad));
+  background: linear-gradient(#fdf6ff, #ece3fb); border: 0;
+  box-shadow: inset 0 3px 4px rgba(255,255,255,.95), inset 0 -5px 10px rgba(150,120,200,.25), 0 10px 22px rgba(110,80,170,.3); }
+body.macclay .item img { background: radial-gradient(circle at 40% 30%, #ffffff, #f4ecff 60%, #ddd0f4);
+  box-shadow: inset 0 3px 4px rgba(255,255,255,1), inset 0 -4px 7px rgba(140,110,190,.3); filter: drop-shadow(0 5px 6px rgba(110,80,170,.35)); }
+body.macclay .item .ind, body.macclay .item.active .ind { background: #9b7ad8; box-shadow: none; }
+
+/* ===================== the dock on another edge of the screen ===================== */
+body.edge-top .stage { align-items: flex-start; padding: 8px 0 0; }
+body.edge-left .stage { align-items: center; justify-content: flex-start; padding: 0 0 0 8px; }
+body.edge-right .stage { align-items: center; justify-content: flex-end; padding: 0 8px 0 0; }
+body.edge-top .dock { align-items: flex-start; }
+body.edge-top .item:hover { transform: translateY(4px) scale(1.08); }
+body.vertical .dock { flex-direction: column; align-items: center; max-width: none; max-height: calc(100vh - 16px); padding: calc(var(--pad) + 6px) var(--pad); }
+body.vertical .items { flex-direction: column; align-items: center; }
+body.vertical .scroll { flex-direction: column; align-items: center; overflow-x: hidden; overflow-y: auto; padding: 8px 30px; margin: -8px -30px; }
+body.vertical .sep { width: calc(var(--size) * .8); height: 1px; align-self: center; margin: 2px 4px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); }
+body.vertical .tray { flex-direction: column; height: auto; width: var(--size); gap: 4px; }
+body.vertical .tb { padding: 0; width: calc(var(--size) * .9); justify-content: center; }
+body.vertical #quick { flex-direction: column; height: auto; padding: 6px 0; }
+body.vertical .clock b { font-size: 12px; } body.vertical .clock small { display: none; }
+body.vertical .media { display: none !important; }
+body.vertical .nav { width: calc(var(--size) * .8); height: 22px; transform: rotate(90deg); width: 22px; height: calc(var(--size) * .8); }
+body.edge-left .item:hover { transform: translateX(4px) scale(1.08); }
+body.edge-right .item:hover { transform: translateX(-4px) scale(1.08); }
+body.vertical .item .ind { left: auto; bottom: auto; top: 50%; width: 3px; height: 6px; margin: -3px 0 0; }
+body.edge-left .item .ind { left: -7px; } body.edge-right .item .ind { right: -7px; }
+body.edge-left .item.active .ind, body.edge-right .item.active .ind { width: 3px; height: 16px; margin-top: -8px; }
+/* the Mac bar is drawn at the bottom of the dock: on a side or the top it fills the dock instead */
+body.vertical.mac .dock::before, body.edge-top.mac .dock::before { inset: 0; height: auto; }
+body.vertical.mac .dock, body.edge-top.mac .dock { align-items: center; }
+body.vertical.mac .item img, body.edge-top.mac .item img { position: static; margin: 0; transform: none; }
+body.vertical.mac .item { width: var(--size); }
+
+/* ===================== Pills: separate glass pills that take on the wallpaper's colour ===================== */
+body.pills { --pill: color-mix(in srgb, var(--tint) 30%, rgba(14,16,32, calc(var(--a) * .55 + .38))); }
+body.pills .dock { background: transparent; border: 0; box-shadow: none; gap: 10px; align-items: center; padding: 6px 8px; }
+body.pills .dock::before, body.pills .sep, body.pills .lightbar { display: none; }
+body.pills .tray, body.pills .media, body.pills .scroll, body.pills .start {
+  background: var(--pill); border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.35); }
+body.pills .tray { order: 1; height: calc(var(--size) + 12px); padding: 0 10px; border-radius: 999px; gap: 4px; }
+body.pills .media { order: 2; height: calc(var(--size) + 12px); border-radius: 999px; padding: 0 10px 0 6px; width: 300px; }
+body.pills .media::before { opacity: .35; }
+body.pills .media .eq { width: 22px; opacity: .9; }
+body.pills .start { order: 3; width: calc(var(--size) + 12px); height: calc(var(--size) + 12px); border-radius: 50%; display: grid; place-items: center; }
+body.pills .start img { width: 72%; height: 72%; filter: none; }
+body.pills #left { order: 4; } body.pills .scroll { order: 5; } body.pills #right { order: 6; }
+body.pills .scroll { border-radius: 999px; padding: 6px 12px; margin: 0; align-items: center; }
+body.pills .item:hover { transform: translateY(-2px) scale(1.1); }
+body.pills .clock.tb { flex-direction: row; gap: 8px; align-items: baseline; padding: 0 6px; }
+body.pills .clock small { order: -1; font-size: 12px; opacity: .75; }
+body.pills .clock b { font-size: 14px; }
+body.pills .item .ind { background: rgba(255,255,255,.8); }
+body.pills .item.active .ind { background: color-mix(in srgb, var(--tint) 40%, #fff); }
+body.pills.vertical .tray, body.pills.vertical .scroll, body.pills.vertical .start { border-radius: calc(var(--size) / 2 + 6px); }
+body.pills.vertical .tray { height: auto; width: calc(var(--size) + 12px); padding: 10px 0; }
+body.pills.vertical .scroll { padding: 12px 6px; }
+/* Pills light: the same pills in milky white glass */
+body.pillslight { --pill: color-mix(in srgb, var(--tint) 18%, rgba(255,255,255, calc(var(--a) * .4 + .5))); }
+body.pillslight .tray .tb { --tb-ic: #1c1e26; color: #1c1e26; text-shadow: none; }
+body.pillslight .tray .tb svg { stroke: #1c1e26; filter: none; } body.pillslight .tray .tb svg circle { fill: #1c1e26; }
+body.pillslight .batt, body.pillslight .batt::after { border-color: #1c1e26; } body.pillslight .batt::after, body.pillslight .batt i { background: #1c1e26; }
+body.pillslight .mtxt { color: #15161c; text-shadow: none; } body.pillslight .mb svg { fill: #15161c; stroke: #15161c; filter: none; }
+body.pillslight .eq i { background: #15161c; box-shadow: none; }
+body.pillslight .item .ind { background: rgba(20,22,30,.7); }
+body.demo .media { animation: none; }
+
+/* ===================== Design studio: layouts x colour themes (vars set by dock.js) ===================== */
+body.gen { --gA: color-mix(in srgb, var(--g1) calc(35% + var(--a) * 60%), transparent); --gB: color-mix(in srgb, var(--g2) calc(35% + var(--a) * 60%), transparent); }
+body.gen .tray .tb, body.gen .clock, body.gen .mtxt { color: var(--ink); --tb-ic: var(--ink); }
+body.gen .tray .tb svg { stroke: var(--ink); } body.gen .tray .tb svg circle { fill: var(--ink); }
+body.gen .batt, body.gen .batt::after { border-color: var(--ink); } body.gen .batt::after, body.gen .batt i { background: var(--ink); }
+body.gen .item .ind { background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+body.gen .item.active .ind { width: 16px; margin-left: -8px; border-radius: 3px; }
+body.gen .sep { background: linear-gradient(transparent, var(--glow), transparent); opacity: .6; }
+/* bar */
+body.L-bar .dock { background: linear-gradient(135deg, var(--gA), var(--gB)); border-color: color-mix(in srgb, var(--glow) 55%, transparent); }
+/* pills */
+body.L-pills { --pill: linear-gradient(135deg, var(--gA), var(--gB)); }
+/* islands */
+body.L-islands .items, body.L-islands .clock { background: linear-gradient(135deg, var(--gA), var(--gB)); border-color: color-mix(in srgb, var(--glow) 50%, transparent); }
+/* floating: no bar, coloured glow under each icon */
+body.L-floating .item img { filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--g1) 80%, transparent)); }
+body.L-floating .tray { background: linear-gradient(135deg, var(--gA), var(--gB)); border-radius: 14px; padding: 0 6px; }
+/* mac */
+body.L-mac .dock::before { background: linear-gradient(var(--gA), var(--gB)); border-color: color-mix(in srgb, var(--glow) 60%, transparent); }
+/* neon */
+body.L-neon .dock { background: color-mix(in srgb, var(--g1) calc(40% + var(--a) * 50%), transparent); border-color: var(--glow);
+  box-shadow: 0 0 12px var(--glow), inset 0 0 12px color-mix(in srgb, var(--glow) 60%, transparent), 0 0 40px color-mix(in srgb, var(--glow) 40%, transparent); }
+body.L-neon .item:hover img { filter: drop-shadow(0 0 8px var(--glow)); }
+/* line: a thin glowing line under the icons, no bar */
+body.gline .dock { background: transparent; border: 0; box-shadow: none; }
+body.gline .dock::before { inset: auto 6% 2px 6%; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--g1), var(--g2), transparent); box-shadow: 0 0 12px var(--glow); }
+body.gline .item img { filter: drop-shadow(0 3px 6px rgba(0,0,0,.4)); }
+body.gline .tray .tb, body.gline .clock { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+/* bubbles */
+body.L-bubbles .item { background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--glow) 70%, transparent), var(--gA) 55%, var(--gB)); }
+/* slab: a thick 3D block with a coloured front edge */
+body.gslab .dock { background: linear-gradient(var(--gA), var(--gB)); border: 1px solid color-mix(in srgb, var(--glow) 60%, transparent); border-radius: 14px;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--g2) 85%, #000), 0 7px 0 rgba(0,0,0,.35), 0 18px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); transform: translateY(-6px); }
+body.gslab .item:hover { transform: translateY(-5px) scale(1.06); }
+/* duo: apps on one half-colour, tray on the other */
+body.gduo .dock { background: transparent; border: 0; box-shadow: none; gap: 0; padding: 0; }
+body.gduo .dock::before { display: none; }
+body.gduo .scroll, body.gduo .start { background: var(--gA); }
+body.gduo .start { border-radius: 18px 0 0 18px; padding: 8px 6px 8px 12px; height: calc(var(--size) + 16px); display: grid; place-items: center; }
+body.gduo .scroll { padding: 8px 12px 8px 6px; margin: 0; border-radius: 0 18px 18px 0; margin-right: 10px; align-items: center; }
+body.gduo .tray, body.gduo .media { background: var(--gB); border-radius: 18px; height: calc(var(--size) + 16px); padding: 0 10px; }
+body.gduo .media { margin-right: 10px; }
+body.gduo .sep { display: none; }
+
+/* ===================== open apps: window count + hover previews ===================== */
+.item .cnt { position: absolute; top: -4px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; font: 700 9.5px/15px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  color: #fff; text-align: center; background: var(--accent2); box-shadow: 0 0 0 1.5px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.4); opacity: 0; transform: scale(.4); transition: .2s; pointer-events: none; z-index: 3; }
+.item.multi .cnt { opacity: 1; transform: none; }
+.item.multi .ind::after { content: ""; position: absolute; left: 8px; top: 0; width: 5px; height: 5px; border-radius: 50%; background: inherit; box-shadow: inherit; }
+.item.active.multi .ind::after { display: none; }
+body.gen .item .cnt { background: var(--g1); color: var(--ink); box-shadow: 0 0 0 1.5px var(--glow), 0 2px 6px rgba(0,0,0,.4); }
+#thumbs { position: fixed; display: flex; gap: 8px; padding: 8px; border-radius: 16px; z-index: 60; max-width: calc(100vw - 8px);
+  background: rgba(24, 28, 40, .62); backdrop-filter: blur(24px) saturate(1.6); border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 12px 36px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18); opacity: 0; transform: translateY(6px); transition: opacity .16s, transform .16s; }
+#thumbs.show { opacity: 1; transform: none; }
+body.vertical #thumbs { flex-direction: column; max-height: calc(100vh - 8px); }
+#thumbs .th { width: 196px; border-radius: 11px; padding: 6px; cursor: default; transition: background .15s; }
+#thumbs .th:hover { background: rgba(255,255,255,.14); }
+#thumbs .tt { display: flex; align-items: center; gap: 6px; height: 20px; margin-bottom: 6px; color: #fff; font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+#thumbs .tt img { width: 16px; height: 16px; }
+#thumbs .tt span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#thumbs .tt i { font-style: normal; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 6px; opacity: 0; transition: .15s; }
+#thumbs .th:hover .tt i { opacity: .9; } #thumbs .tt i:hover { background: #e81123; opacity: 1; }
+#thumbs .pic { height: 110px; border-radius: 7px; overflow: hidden; display: grid; place-items: center; background: rgba(0,0,0,.25); }
+#thumbs .pic img { max-width: 100%; max-height: 100%; display: block; }
+#thumbs .pic em { color: rgba(255,255,255,.5); font-style: normal; font-size: 22px; }
+body.vertical #thumbs .th { width: 168px; } body.vertical #thumbs .pic { height: 96px; }
+
+/* ===================== Mac pills: the Mac dock (magnify, colour icons) with the clock and music in their own glass pills ===================== */
+body.macp { --mp: rgba(246,246,250, calc(var(--a) * .35 + .55)); --mpb: rgba(255,255,255,.65); --mink: #1c1e26; }
+body.macp .dock::before { display: block; left: var(--appsL, 0); right: 0; background: var(--mp); border: .5px solid var(--mpb);
+  backdrop-filter: blur(30px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 30px rgba(0,0,0,.3); }
+body.macp .scroll, body.macp .start { background: none; border: 0; box-shadow: none; }
+body.macp .scroll { padding: calc(var(--size) * .8 + 30px) 8px 7px; margin: calc(var(--size) * -.8 - 30px) -8px -7px; border-radius: 0; }
+body.macp .start { width: var(--size); height: var(--size); align-self: flex-end; margin-left: 8px; }
+body.macp .start img { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+body.macp .tray, body.macp .media { align-self: flex-end; height: calc(var(--size) + var(--pad) * 2 + 2px); background: var(--mp); border: .5px solid var(--mpb);
+  backdrop-filter: blur(30px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 30px rgba(0,0,0,.3); border-radius: var(--r); }
+body.macp .media { border-radius: var(--r); }
+body.macp .media::before { opacity: .3; }
+body.macp .mtxt { color: var(--mink); text-shadow: none; }
+body.macp .mb svg { fill: var(--mink); stroke: var(--mink); filter: none; }
+body.macp .mb.play { background: color-mix(in srgb, var(--mink) 12%, transparent); box-shadow: none; }
+body.macp .mb:hover { background: color-mix(in srgb, var(--mink) 10%, transparent); }
+body.macp .eq i { background: var(--mink); box-shadow: none; }
+body.macp .tray .tb { --tb-ic: var(--mink); color: var(--mink); text-shadow: none; }
+body.macp .tray .tb svg { stroke: var(--mink); } body.macp .tray .tb svg circle { fill: var(--mink); }
+body.macp .batt, body.macp .batt::after { border-color: var(--mink); } body.macp .batt::after, body.macp .batt i { background: var(--mink); }
+body.macp .nav { color: var(--mink); }
+body.macp .item .ind, body.macp .item.active .ind { background: var(--mink); box-shadow: none; }
+body.macp .item .cnt { background: #ff3b30; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+body.macp .item:hover { transform: none; }
+/* every Mac pill design: each app's own colour icon on a rounded-square plate, the way macOS (Tahoe) shows every app icon */
+body.macp .item img { box-sizing: border-box; border-radius: 23%; padding: calc(var(--size) * .15); object-fit: contain;   /* the macOS rounded-square icon shape */
+  background: var(--plate, radial-gradient(circle at 50% 28%, #fff 0%, #f3f5f9 55%, #d9dee7 100%));
+  box-shadow: inset 0 -2px 3px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.14); filter: drop-shadow(0 3px 4px rgba(0,0,0,.28)); }
+/* Graphite: dark glass, graphite plates */
+body.macpillsdark { --mp: rgba(34,36,42, calc(var(--a) * .35 + .55)); --mpb: rgba(255,255,255,.16); --mink: #f5f5f7;
+  --plate: radial-gradient(circle at 50% 26%, #5a5e6a 0%, #34363e 60%, #1f2026 100%); }
+body.macpillsdark .dock::before, body.macpillsdark .tray, body.macpillsdark .media { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.45); }
+/* Clear glass: see-through, tinted by your wallpaper, icons as they are */
+body.macpillsglass { --mp: color-mix(in srgb, var(--tint) 22%, rgba(255,255,255, calc(var(--a) * .25 + .12))); --mpb: rgba(255,255,255,.45); --mink: #fff; }
+body.macpillsglass .mtxt, body.macpillsglass .tray .tb { text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+body.macpillsglass { --plate: radial-gradient(circle at 50% 25%, rgba(255,255,255,.85), rgba(255,255,255,.45) 70%, rgba(255,255,255,.3)); }
+/* Vivid: a colour gradient like the macOS wallpapers */
+body.macpillsvivid { --mp: linear-gradient(120deg, rgba(255,95,109, calc(var(--a) * .3 + .5)), rgba(255,195,113, calc(var(--a) * .3 + .45)) 35%, rgba(99,102,241, calc(var(--a) * .3 + .5)) 70%, rgba(56,189,248, calc(var(--a) * .3 + .5)));
+  --mpb: rgba(255,255,255,.5); --mink: #fff; }
+body.macpillsvivid .mtxt, body.macpillsvivid .tray .tb { text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+body.macpillsvivid { --plate: radial-gradient(circle at 50% 28%, #fff, #fdf4ff 60%, #e9e3ff); }
+/* Mono: black and white, minimal */
+body.macpillsmono { --mp: rgba(8,8,10, calc(var(--a) * .3 + .62)); --mpb: rgba(255,255,255,.22); --mink: #fff; }
+body.macpillsmono { --plate: radial-gradient(circle at 50% 26%, #3a3a3e, #161618 70%, #050506); }
+body.macpillsmono .item img { filter: grayscale(1) contrast(1.1) drop-shadow(0 2px 4px rgba(0,0,0,.5)); transition: filter .25s, width .22s; }
+body.macpillsmono .item:hover img, body.macpillsmono .item.active img { filter: none; }
+/* Dusk: warm purple evening glass */
+body.macpillsdusk { --mp: linear-gradient(rgba(76,48,110, calc(var(--a) * .3 + .55)), rgba(36,24,64, calc(var(--a) * .3 + .6))); --mpb: rgba(255,190,255,.3); --mink: #ffe9fb; }
+body.macpillsdusk { --plate: radial-gradient(circle at 50% 26%, #fff6fd, #f5dcf3 65%, #e3bfe9); }
+body.macpillsdusk .item img { filter: drop-shadow(0 3px 8px rgba(255,120,200,.35)); }
+body.macpillsdusk .item .ind, body.macpillsdusk .item.active .ind { background: #ff9ad5; box-shadow: 0 0 6px #ff9ad5; }
+body.macp .dock { align-items: flex-end; gap: 10px; }

@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Above the clouds: a sea of soft clouds drifts below a clear sky at golden hour
+let layers = [];
+scene(() => {
+  layers = [0, 1, 2, 3].map(l => Array.from({ length: 16 }, () => ({ x: rnd(-200, W.w + 200), y: W.h * (.5 + l * .12) + rnd(-20, 20), r: rnd(80, 160) * (1 + l * .4), v: 6 + l * 6 })));
+}, dt => {
+  const x = W.x, w = W.w, h = W.h;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2f6fd0'); g.addColorStop(.45, '#8fb9ee'); g.addColorStop(.6, '#ffd9b0'); g.addColorStop(1, '#ffefe0'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const s = x.createRadialGradient(w * .2, h * .5, 0, w * .2, h * .5, h * .5); s.addColorStop(0, 'rgba(255,248,225,.95)'); s.addColorStop(.1, 'rgba(255,235,200,.5)'); s.addColorStop(1, 'rgba(255,230,200,0)'); x.fillStyle = s; x.fillRect(0, 0, w, h);
+  layers.forEach((L, li) => {
+    for (const c of L) {
+      c.x += c.v * dt; if (c.x - c.r > w) c.x = -c.r;
+      const cg = x.createRadialGradient(c.x - c.r * .2, c.y - c.r * .3, c.r * .1, c.x, c.y, c.r);
+      cg.addColorStop(0, 'rgba(255,255,255,.95)'); cg.addColorStop(.6, `rgba(${240 - li * 10},${235 - li * 10},${240 - li * 5},.75)`); cg.addColorStop(1, 'rgba(230,225,240,0)');
+      x.fillStyle = cg; x.beginPath(); x.ellipse(c.x, c.y, c.r, c.r * .45, 0, 0, 7); x.fill();
+    }
+  });
+});</script></body></html>
