@@ -761,29 +761,31 @@ body.macp .nav { color: var(--mink); }
 body.macp .item .ind, body.macp .item.active .ind { background: var(--mink); box-shadow: none; }
 body.macp .item .cnt { background: #ff3b30; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
 body.macp .item:hover { transform: none; }
-/* Sonoma: milky white, icons on soft white plates */
-body.macpills .item img { border-radius: 24%; background: radial-gradient(circle at 50% 28%, #fff 0%, #f3f5f9 55%, #d9dee7 100%); padding: 12%; box-sizing: border-box;
-  box-shadow: 0 1px 2px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(0,0,0,.12); }
-/* Graphite: dark glass, icons on graphite plates */
-body.macpillsdark { --mp: rgba(34,36,42, calc(var(--a) * .35 + .55)); --mpb: rgba(255,255,255,.16); --mink: #f5f5f7; }
+/* every Mac pill design: each app's own colour icon on a rounded-square plate, the way macOS (Tahoe) shows every app icon */
+body.macp .item img { box-sizing: border-box; border-radius: 23%; padding: calc(var(--size) * .15); object-fit: contain;   /* the macOS rounded-square icon shape */
+  background: var(--plate, radial-gradient(circle at 50% 28%, #fff 0%, #f3f5f9 55%, #d9dee7 100%));
+  box-shadow: inset 0 -2px 3px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.14); filter: drop-shadow(0 3px 4px rgba(0,0,0,.28)); }
+/* Graphite: dark glass, graphite plates */
+body.macpillsdark { --mp: rgba(34,36,42, calc(var(--a) * .35 + .55)); --mpb: rgba(255,255,255,.16); --mink: #f5f5f7;
+  --plate: radial-gradient(circle at 50% 26%, #5a5e6a 0%, #34363e 60%, #1f2026 100%); }
 body.macpillsdark .dock::before, body.macpillsdark .tray, body.macpillsdark .media { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.45); }
-body.macpillsdark .item img { border-radius: 24%; background: radial-gradient(circle at 50% 26%, #5a5e6a 0%, #34363e 60%, #1f2026 100%); padding: 12%; box-sizing: border-box;
-  box-shadow: 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.15); }
 /* Clear glass: see-through, tinted by your wallpaper, icons as they are */
 body.macpillsglass { --mp: color-mix(in srgb, var(--tint) 22%, rgba(255,255,255, calc(var(--a) * .25 + .12))); --mpb: rgba(255,255,255,.45); --mink: #fff; }
 body.macpillsglass .mtxt, body.macpillsglass .tray .tb { text-shadow: 0 1px 3px rgba(0,0,0,.55); }
-body.macpillsglass .item img { filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+body.macpillsglass { --plate: radial-gradient(circle at 50% 25%, rgba(255,255,255,.85), rgba(255,255,255,.45) 70%, rgba(255,255,255,.3)); }
 /* Vivid: a colour gradient like the macOS wallpapers */
 body.macpillsvivid { --mp: linear-gradient(120deg, rgba(255,95,109, calc(var(--a) * .3 + .5)), rgba(255,195,113, calc(var(--a) * .3 + .45)) 35%, rgba(99,102,241, calc(var(--a) * .3 + .5)) 70%, rgba(56,189,248, calc(var(--a) * .3 + .5)));
   --mpb: rgba(255,255,255,.5); --mink: #fff; }
 body.macpillsvivid .mtxt, body.macpillsvivid .tray .tb { text-shadow: 0 1px 2px rgba(0,0,0,.4); }
-body.macpillsvivid .item img { filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+body.macpillsvivid { --plate: radial-gradient(circle at 50% 28%, #fff, #fdf4ff 60%, #e9e3ff); }
 /* Mono: black and white, minimal */
 body.macpillsmono { --mp: rgba(8,8,10, calc(var(--a) * .3 + .62)); --mpb: rgba(255,255,255,.22); --mink: #fff; }
+body.macpillsmono { --plate: radial-gradient(circle at 50% 26%, #3a3a3e, #161618 70%, #050506); }
 body.macpillsmono .item img { filter: grayscale(1) contrast(1.1) drop-shadow(0 2px 4px rgba(0,0,0,.5)); transition: filter .25s, width .22s; }
 body.macpillsmono .item:hover img, body.macpillsmono .item.active img { filter: none; }
 /* Dusk: warm purple evening glass */
 body.macpillsdusk { --mp: linear-gradient(rgba(76,48,110, calc(var(--a) * .3 + .55)), rgba(36,24,64, calc(var(--a) * .3 + .6))); --mpb: rgba(255,190,255,.3); --mink: #ffe9fb; }
+body.macpillsdusk { --plate: radial-gradient(circle at 50% 26%, #fff6fd, #f5dcf3 65%, #e3bfe9); }
 body.macpillsdusk .item img { filter: drop-shadow(0 3px 8px rgba(255,120,200,.35)); }
 body.macpillsdusk .item .ind, body.macpillsdusk .item.active .ind { background: #ff9ad5; box-shadow: 0 0 6px #ff9ad5; }
 body.macp .dock { align-items: flex-end; gap: 10px; }

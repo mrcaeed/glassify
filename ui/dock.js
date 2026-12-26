@@ -494,9 +494,10 @@ if (demo) {
   const q = new URLSearchParams(location.search);
   document.body.classList.add('demo');
   cfg = { edge: q.get('e') || 'bottom', tint: q.get('tint') || '', style: demo, opacity: +(q.get('a') || 35), size: +(q.get('s') || 48), compact: q.get('c') === '1', lang: q.get('l') || 'en', accent: q.get('accent') || '#6E73FF' };
+  const DEMO_APPS = ['googlechrome', 'firefoxbrowser', 'spotify', 'telegram', 'whatsapp', 'discord', 'youtube', 'steam'];   // Mac previews: colour app icons
   const names = ['this-pc', 'folder', 'music', 'film', 'games', 'apps', 'code', 'downloads'];
   const many = +(q.get('n') || 0); while (many && names.length < many) names.push(names[names.length % 8]);
-  apps = names.map((n, i) => ({ id: n + i, name: n, icon: 'img/themes/' + (isMac(demo) && demo !== 'mac' ? ['aurora', 'gold', 'emerald', 'rose', 'frost'][i % 5] : 'aurora') + '/' + n + '.png', windows: i < 3 ? (i === 0 ? [{ title: n, hwnd: 1 }, { title: n + ' 2', hwnd: 2 }] : [{ title: n, hwnd: 10 + i }]) : [], active: i === 1 }));
+  apps = names.map((n, i) => ({ id: n + i, name: n, icon: isMac(demo) && demo !== 'mac' ? 'img/demo-apps/' + DEMO_APPS[i % 8] + '.svg' : 'img/themes/aurora/' + n + '.png', windows: i < 3 ? (i === 0 ? [{ title: n, hwnd: 1 }, { title: n + ' 2', hwnd: 2 }] : [{ title: n, hwnd: 10 + i }]) : [], active: i === 1 }));
   window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, keyboard() {}, quick_settings() {}, notifications() {}, switch_lang() {}, save_order() {}, media_cmd() {}, focus_window() {}, close_window() {}, thumbs: async () => ({}), native_menu: async () => false } };
   applyCfg(); render(); bind(); tick();
   if (/pills|gen-/.test(demo)) showMedia({ title: 'Night drive', artist: 'Glassy radio', playing: true, key: 'demo' });
