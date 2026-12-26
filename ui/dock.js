@@ -139,7 +139,7 @@ function bind() {
   sc.addEventListener('scroll', arrows, { passive: true });
   // tray corner
   $('#peek').onclick = () => pywebview.api.peek(rectOf($('#peek')));
-  $('#quick').onclick = () => pywebview.api.quick_settings();
+  $('#quick').onclick = () => pywebview.api.quick_settings(rectOf($('#quick')));
   $('#lang').onclick = async () => {
     // the new language shows on the button as soon as Windows has switched (no waiting for the next check)
     let r = null; try { r = await pywebview.api.switch_lang(); } catch (e) { }
@@ -153,7 +153,7 @@ function bind() {
   $('#mPrev').onclick = () => pywebview.api.media_cmd('prev');
   $('#media').querySelector('.mtxt').onmouseenter = e => { const m = showMedia.m; if (m) tip(m.title + (m.artist ? ' — ' + m.artist : ''), $('#media')); };
   $('#media').querySelector('.mtxt').onmouseleave = () => $('#tip').style.opacity = 0;
-  $('#clock').onclick = () => pywebview.api.notifications();
+  $('#clock').onclick = () => pywebview.api.notifications(rectOf($('#clock')));
   [['#peek', 'peek'], ['#kbd', 'kbd'], ['#quick', 'quick'], ['#lang', 'lang'], ['#clock', 'clock']].forEach(([s, k]) => {
     $(s).onmouseenter = e => tip(t(k), e.currentTarget); $(s).onmouseleave = () => $('#tip').style.opacity = 0;
   });

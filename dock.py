@@ -286,31 +286,50 @@ while ($true) {
 _menu_helper = None
 
 
+def proc_name(pid):
+    """The program file name of a process (lower case), "" if it can't be read."""
+    h = k32.OpenProcess(0x1000, False, pid)              # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return ""
+    try:
+        buf = ctypes.create_unicode_buffer(520); n = wt.DWORD(520)
+        return os.path.basename(buf.value).lower() if k32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)) else ""
+    finally:
+        k32.CloseHandle(h)
+
+
+# the Windows panels that belong to the taskbar: hidden icons and jump lists (Explorer), quick settings and
+# notifications (ShellExperienceHost on Windows 11, the action center on Windows 10)
+SHELL_HOSTS = ("explorer.exe", "shellexperiencehost.exe", "shellhost.exe")
+
+
 def shell_popups():
-    """Visible top-level windows of the Windows shell (Explorer): the hidden-icons panel, jump lists..."""
+    """Visible top-level windows of the Windows shell: the hidden-icons panel, jump lists, quick settings, notifications."""
     tb = u32.FindWindowW("Shell_TrayWnd", None)
-    spid = wt.DWORD(); u32.GetWindowThreadProcessId(tb, ctypes.byref(spid))
+    names = {}
     out = {}
 
     def cb(h, _):
         if not u32.IsWindowVisible(h) or h == tb:
             return True
         pid = wt.DWORD(); u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
-        if pid.value != spid.value:
+        if pid.value not in names:
+            names[pid.value] = proc_name(pid.value)
+        if names[pid.value] not in SHELL_HOSTS:
             return True
         cls = ctypes.create_unicode_buffer(128); u32.GetClassNameW(h, cls, 128)
         if cls.value in ("Shell_TrayWnd", "Shell_SecondaryTrayWnd", "Progman", "WorkerW", "CabinetWClass"):
             return True
         r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
         w, ht = r.right - r.left, r.bottom - r.top
-        if 40 < w < u32.GetSystemMetrics(0) * 0.8 and 40 < ht < u32.GetSystemMetrics(1) * 0.9:
+        if 40 < w < u32.GetSystemMetrics(0) * 0.8 and 40 < ht <= u32.GetSystemMetrics(1):
             out[h] = (r.left, r.top, w, ht, cls.value)
         return True
     u32.EnumWindows(ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)(cb), 0)
     return out
 
 
-def place_popup(before, anchor, edge, wait=1.6):
+def place_popup(before, anchor, edge, wait=1.6, hold=0.9):
     """Windows opens its panels (hidden icons, an app's jump list) by its own invisible taskbar, often far from where
     the user clicked on our taskbar. Find the panel that just opened and move it next to the button that was clicked."""
     import time
@@ -337,7 +356,7 @@ def place_popup(before, anchor, edge, wait=1.6):
                 if h not in moved:
                     dlog("popup %s moved to %d,%d" % (cls, nx, ny))
             moved[h] = 1
-        if moved and time.time() > end - wait + 0.9:
+        if moved and time.time() > end - wait + hold:
             break
         time.sleep(0.03)
 
@@ -1118,9 +1137,18 @@ class DockApi:
         for v in reversed(vk):
             u32.keybd_event(v, 0, 2, 0)
 
-    def quick_settings(self):
-        self._keys(0x5B, 0x41)            # Win+A: Wi-Fi, Bluetooth, sound, brightness
+    def _open_panel(self, keys, rect):
+        """Open a Windows panel by its shortcut, then move it next to the button that was clicked on our taskbar."""
+        pre = shell_popups()
+        self._keys(*keys)
+        at = self._anchor(rect) if rect else None
+        if at:
+            # these panels slide in with an animation and Windows may put them back once: keep them in place a little longer
+            threading.Thread(target=place_popup, args=(pre, at, EDGE["now"], 2.5, 2.0), daemon=True).start()
         return True
+
+    def quick_settings(self, rect=None):
+        return self._open_panel((0x5B, 0x41), rect)      # Win+A: Wi-Fi, Bluetooth, sound, brightness
 
     def native_menu(self, app, rect=None):
         """Right-click: show the app's own Windows menu (recent files, new window, pin...). False = not found."""
@@ -1148,9 +1176,8 @@ class DockApi:
         self._kbd = True
         return True
 
-    def notifications(self):
-        self._keys(0x5B, 0x4E)            # Win+N: notifications and calendar
-        return True
+    def notifications(self, rect=None):
+        return self._open_panel((0x5B, 0x4E), rect)      # Win+N: notifications and calendar
 
     def _user_window(self):
         """The window the user is working in (not the dock itself, which takes the focus when it is clicked)."""
@@ -1407,6 +1434,8 @@ def main():
                         t0 = time.time(); r = touch_keyboard(); dlog("kbd direct=%s %.0f ms" % (r, (time.time() - t0) * 1000))
                     elif cmd == "media":
                         dlog("media now: %r" % (api.media(),))
+                    elif cmd.startswith("qs:"):            # test hook: as if the Wi-Fi/sound button at x,y,w,h was clicked
+                        api.quick_settings([int(v) for v in cmd[3:].split(",")])
                     elif cmd.startswith("peek:"):          # test hook: as if the ^ button at x,y,w,h (window pixels) was clicked
                         api.peek([int(v) for v in cmd[5:].split(",")])
                     elif cmd.startswith("menu:"):

@@ -291,6 +291,8 @@ Set-Content "$data\dock.cmd" 'media'; Start-Sleep 4
 Set-Content "$data\dock.cmd" 'kbd'; Start-Sleep 3
 # the hidden-icons panel opens next to our ^ button, here as if it sat 200 px from the left of the taskbar
 Set-Content "$data\dock.cmd" 'peek:200,100,30,30'; Start-Sleep 4
+Set-Content "$data\dock.cmd" 'qs:300,100,60,30'; Start-Sleep 4
+Shot 'H-quick-settings'
 Shot 'H-hidden-icons'
 Shot 'H-dock-extras'
 $log = if (Test-Path "$data\dock.log") { Get-Content "$data\dock.log" -Raw } else { '' }
