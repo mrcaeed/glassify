@@ -67,11 +67,11 @@ public static class IconGrab
         ICONINFO ii; if (!GetIconInfo(hicon, out ii)) return false;
         try
         {
-            int w, h; var px = ii.hbmColor != IntPtr.Zero ? Bits(ii.hbmColor, out w, out h) : null;
+            int w = 0, h = 0; var px = ii.hbmColor != IntPtr.Zero ? Bits(ii.hbmColor, out w, out h) : null;
             if (px == null) return false;
             if (NoAlpha(px))
             {
-                int mw, mh; var mask = ii.hbmMask != IntPtr.Zero ? Bits(ii.hbmMask, out mw, out mh) : null;
+                int mw = 0, mh = 0; var mask = ii.hbmMask != IntPtr.Zero ? Bits(ii.hbmMask, out mw, out mh) : null;
                 for (int k = 0; k < px.Length; k += 4)
                     px[k + 3] = (byte)(mask != null && k < mask.Length && mask[k] != 0 ? 0 : 255);   // mask white = see-through
             }
