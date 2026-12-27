@@ -10,7 +10,7 @@ const L = ['bar', 'pills', 'islands', 'floating', 'mac', 'neon', 'line', 'bubble
 const T = Object.keys(eval('(' + app.match(/const GEN_T = (\{[\s\S]*?\});/)[1] + ')'));
 const all = [...new Set(['clear', 'mac', 'macos', 'macdark', 'mac3d', 'macglass', 'macclay', 'pills', 'pillslight', 'heartbeat', 'helix', 'bounce', 'tide', 'macpillsaurora', 'macpillsocean', 'macpillsrose', 'macpillsnight', ...base, ...L.flatMap(l => (process.argv[3] === 'all' ? T : ['ocean', 'pearl', 'cyber']).map(t => `gen-${l}-${t}`))])]
   .filter(d => !process.argv[2] || d.includes(process.argv[2]));
-const EDGES = { bottom: [1366, 470], top: [1366, 470], left: [400, 768], right: [400, 768] };
+const EDGES = { bottom: [1366, 470], top: [1366, 470], left: [440, 768], right: [440, 768] };
 (async () => {
   let b = await chromium.launch(); const fails = [];
   const pages = {};

@@ -1465,7 +1465,7 @@ def place(window, height, edge="bottom"):
     """The dock's window: a strip along its edge of the screen (the page draws the dock inside it)."""
     sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
     if edge in ("left", "right"):
-        w = 400                                          # wide enough for window previews and panels beside the bar
+        w = 440                                          # wide enough for window previews and panels beside the bar
         window.resize(w, sh)
         window.move(0 if edge == "left" else sw - w, 0)
     else:
