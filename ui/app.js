@@ -252,7 +252,7 @@ function renderIconSet() {
   $('#iconset').innerHTML = [...FOLDER_SET, ...TILE_SET].map(n => `<img src="${img(S.theme, n)}" title="${n}">`).join('');
 }
 
-const DOCK_DESIGNS = [['macpills', 'Mac pills'], ['macpillsdark', 'Mac pills graphite'], ['macpillsglass', 'Mac pills clear'], ['macpillsvivid', 'Mac pills vivid'], ['macpillsmono', 'Mac pills mono'], ['macpillsdusk', 'Mac pills dusk'], ['crystal','Crystal'],['frosted','Frosted'],['lamp','Lamp'],['neon','Neon'],['bubbles','Bubbles'],['islands','Islands'],['shelf','3D Shelf'],['orbit','Orbit'],['aurora','Aurora'],['spotlight','Spotlight'],['floating','Floating'],['fullbar','Full bar'],['halo','Halo'],['wave','Wave'],['prism','Prism'],['ice','Ice'],['led','LED lights'],['stage','Stage lights'],['lantern','Lanterns'],['rgb','RGB strip'],['cyber','Cyber neon'],['liquid','Liquid glass'],['pebbles','Pebbles'],['capsule','Capsules'],['sunset','Sunset'],['galaxy','Galaxy'],['underglow','Underglow'],['rings','Rings'],['smoke','Smoke glass'],['pulse','Pulse'],['mirror','Mirror floor'],['aqua','Aqua'],['arc','Arc'],['smile','Smile curve'],['wavy','Wave line'],['vee','V shape'],['peak','Peak'],['stairs','Stairs'],['zigzag','Zigzag'],['ripple','Ripple'],['hill','Hill'],['sway','Sway'],['glow','Glow pools'],['pedestal','Pedestals 3D'],['constellation','Constellation'],['drawer','Drawer'],['tilt3d','3D slab'],['cube','3D cubes'],['coverflow','Coverflow 3D'],['minimal','Minimal'],['island','Island'],['tube','Glass tube'],['split','Split'],['holo','Hologram']];
+const DOCK_DESIGNS = [['macpills', 'Mac pills'], ['macpillsdark', 'Mac pills graphite'], ['macpillsglass', 'Mac pills clear'], ['macpillsvivid', 'Mac pills vivid'], ['macpillsmono', 'Mac pills mono'], ['macpillsdusk', 'Mac pills dusk'], ['macpillsaurora', 'Mac pills aurora'], ['macpillsocean', 'Mac pills ocean'], ['macpillsrose', 'Mac pills rose gold'], ['macpillsnight', 'Mac pills night'], ['heartbeat', 'Heartbeat'], ['helix', 'Helix'], ['bounce', 'Bounce'], ['tide', 'Tide'], ['crystal','Crystal'],['frosted','Frosted'],['lamp','Lamp'],['neon','Neon'],['bubbles','Bubbles'],['islands','Islands'],['shelf','3D Shelf'],['orbit','Orbit'],['aurora','Aurora'],['spotlight','Spotlight'],['floating','Floating'],['fullbar','Full bar'],['halo','Halo'],['wave','Wave'],['prism','Prism'],['ice','Ice'],['led','LED lights'],['stage','Stage lights'],['lantern','Lanterns'],['rgb','RGB strip'],['cyber','Cyber neon'],['liquid','Liquid glass'],['pebbles','Pebbles'],['capsule','Capsules'],['sunset','Sunset'],['galaxy','Galaxy'],['underglow','Underglow'],['rings','Rings'],['smoke','Smoke glass'],['pulse','Pulse'],['mirror','Mirror floor'],['aqua','Aqua'],['arc','Arc'],['smile','Smile curve'],['wavy','Wave line'],['vee','V shape'],['peak','Peak'],['stairs','Stairs'],['zigzag','Zigzag'],['ripple','Ripple'],['hill','Hill'],['sway','Sway'],['glow','Glow pools'],['pedestal','Pedestals 3D'],['constellation','Constellation'],['drawer','Drawer'],['tilt3d','3D slab'],['cube','3D cubes'],['coverflow','Coverflow 3D'],['minimal','Minimal'],['island','Island'],['tube','Glass tube'],['split','Split'],['holo','Hologram']];
 DOCK_DESIGNS.unshift(['clear','Clear glass'], ['macos','Mac'], ['mac','Mac style'], ['macdark','Mac dark'], ['mac3d','Mac 3D'], ['macglass','Mac liquid glass'], ['macclay','Mac clay 3D'], ['pills','Pills'], ['pillslight','Pills light']);
 let CATALOG = { designs: [], css: '' };
 async function loadCatalog() {
@@ -280,7 +280,9 @@ const GEN_T = { ocean: ['#1e6bd6', '#14b8c4'], sunset: ['#ff7a45', '#c2367a'], f
   coffee: ['#4b2e1e', '#a9714b'], steel: ['#3c4654', '#9aa7b6'], candy: ['#ff6ec7', '#7afcff'], aurora: ['#12c2a0', '#6a5cff'], peach: ['#ffb38a', '#ffd6a5'],
   cyber: ['#0a0f1f', '#00f0ff'], toxic: ['#0d1a05', '#a6ff00'], royal: ['#14206b', '#ffd76a'], sakura: ['#ffd1e1', '#ff8fb5'], desert: ['#c2864f', '#ecc48e'],
   arctic: ['#e6f3ff', '#9fc9f2'], ember: ['#2a0e05', '#ff6a2b'], lagoon: ['#006d77', '#83c5be'], berry: ['#5b0e2d', '#ff4d6d'], slate: ['#1f2933', '#9aa5b1'],
-  lime: ['#c6f432', '#7ab800'], sky: ['#7ec8ff', '#d4ecff'], ink: ['#05060a', '#ffffff'], pearl: ['#f4f1ec', '#dcd6cc'], rainbow: ['#ff5f6d', '#5f9dff'] };
+  lime: ['#c6f432', '#7ab800'], sky: ['#7ec8ff', '#d4ecff'], ink: ['#05060a', '#ffffff'], pearl: ['#f4f1ec', '#dcd6cc'], rainbow: ['#ff5f6d', '#5f9dff'],
+  nebula: ['#2b1055', '#d53369'], jade: ['#00543c', '#3fb68b'], copper: ['#5a2e12', '#c87533'], plasma: ['#3a00ff', '#ff00c8'], dune: ['#e7c9a0', '#f7ead6'], storm: ['#232b3a', '#5d6b85'],
+};
 const GEN_ALL = () => GEN_L.flatMap(([l]) => Object.keys(GEN_T).map(t => `gen-${l}-${t}`));
 function renderStudio() {
   const box = $('#dockStudio'); if (!box) return;
@@ -296,7 +298,7 @@ function renderStudio() {
   box.querySelector('[data-r]').onclick = () => { const ts = Object.keys(GEN_T); pick(GEN_L[Math.random() * GEN_L.length | 0][0], ts[Math.random() * ts.length | 0]); };
 }
 // designs added lately: shown first with a "New" badge, and a dot on Taskbar in the menu until the page is opened
-const NEW_DOCK = { macpills: '1.2.9', macpillsdark: '1.2.9', macpillsglass: '1.2.9', macpillsvivid: '1.2.9', macpillsmono: '1.2.9', macpillsdusk: '1.2.9', pills: '1.2.5', pillslight: '1.2.5' };
+const NEW_DOCK = { macpillsaurora: '1.3.4', macpillsocean: '1.3.4', macpillsrose: '1.3.4', macpillsnight: '1.3.4', heartbeat: '1.3.4', helix: '1.3.4', bounce: '1.3.4', tide: '1.3.4', macpills: '1.2.9', macpillsdark: '1.2.9', macpillsglass: '1.2.9', macpillsvivid: '1.2.9', macpillsmono: '1.2.9', macpillsdusk: '1.2.9', pills: '1.2.5', pillslight: '1.2.5' };
 function markNewDock() {
   const a = document.querySelector('.nav a[data-page="windows"]'); if (!a) return;
   const latest = Object.values(NEW_DOCK).sort().pop();

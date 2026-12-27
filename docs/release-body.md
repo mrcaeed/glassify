@@ -9,7 +9,7 @@
 </div>
 
 ### Download
-**[Glassify-Setup-{ver}.exe](https://github.com/{repo}/releases/download/v{ver}/Glassify-Setup-{ver}.exe)** (Windows 10 and 11). Already installed? Glassy updates itself: open it and press **Update**.
+**[Glassify-Setup-{ver}.exe](https://github.com/{repo}/releases/download/v{ver}/Glassify-Setup-{ver}.exe)** (Windows 11). Already installed? Glassy updates itself: open it and press **Update**.
 
 ### Source code
 Glassy is free and open source. The exact code this installer was built from: [v{ver}](https://github.com/{repo}/tree/v{ver}). The installer is built and tested by GitHub Actions from that code, not on someone's own PC.
