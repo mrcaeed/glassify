@@ -53,6 +53,6 @@ if ($want.auto) {
 }
 
 Write-Progress2 96 'Refreshing Windows'
-Update-Shell -RestartExplorer:(-not $NoRestart)
+Update-Shell -RestartExplorer:(-not $NoRestart) -Icons
 Write-Progress2 100 'Done'
 Write-GLog 'apply done'

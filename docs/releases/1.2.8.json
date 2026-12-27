@@ -1,0 +1,4 @@
+{
+  "en": "Glassy 1.2.8: the square behind taskbar icons (black, white or coloured, around Chrome, Edge, Firefox, folders and others) is fixed at the source: Glassy now reads each icon together with its transparency instead of losing it, and uses the icon's own mask for older icons. All taskbar icons are read again after the update.",
+  "fa": "Glassy 1.2.8: قاب دور آیکون‌های تسک‌بار (سیاه، سفید یا رنگی، دور کروم، اج، فایرفاکس، پوشه‌ها و بقیه) از ریشه درست شد: Glassy حالا هر آیکون رو همراه با قسمت‌های شفافش می‌خونه، نه اینکه شفافیتش گم بشه، و برای آیکون‌های قدیمی از ماسک خود آیکون استفاده می‌کنه. بعد از آپدیت همه‌ی آیکون‌های تسک‌بار از نو خونده میشن."
+}

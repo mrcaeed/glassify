@@ -26,12 +26,29 @@
 
 ## Install
 
-1. Download **`Glassify-Setup-1.1.0.exe`** from [Releases](../../releases/latest).
+1. Download the latest **`Glassify-Setup-<version>.exe`** from [Releases](../../releases/latest).
 2. Run it. Glassy needs Windows 11 (22H2 or newer).
 
-The installer is not code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"*. Click **More info**, then **Run anyway**. The full source is in this repository, and every release lists the SHA-256 of the installer.
+The installer is not code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"*. Click **More info**, then **Run anyway**.
 
-Glassy updates itself: when a new version is ready, it asks you before it installs it.
+Glassy updates itself: when a new version is ready, it asks you before it installs it. You can also check from the About page.
+
+### Is the file genuine?
+
+- **Source:** every line of Glassy is in this repository. Each release links to the exact code it was built from (the `v<version>` tag), and the installer is built and tested by GitHub Actions from that code.
+- **SHA-256:** each release shows the SHA-256 of the installer and has it in a `.sha256` file. After downloading, run this in PowerShell in the same folder and compare:
+
+  ```powershell
+  (Get-FileHash .\Glassify-Setup-<version>.exe -Algorithm SHA256).Hash
+  ```
+
+  If the two don't match, don't run the file.
+
+<div dir="rtl">
+
+**چطور مطمئن بشم فایل سالمه؟** کد کامل برنامه همین‌جاست و هر نسخه به کد دقیقی که ازش ساخته شده لینک داره. کنار هر نسخه یه کد SHA-256 هست، مثل اثر انگشت فایل. بعد از دانلود دستور بالا رو تو PowerShell بزن. عددش باید با همون کد یکی باشه، وگرنه فایل رو اجرا نکن.
+
+</div>
 
 ## Safe by design
 

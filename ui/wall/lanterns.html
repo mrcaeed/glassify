@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Sky lanterns: hundreds of warm paper lights rise slowly into the night
+let L = [];
+const make = top => ({ x: rnd(0, W.w), y: top ? rnd(0, W.h) : W.h + rnd(20, 200), z: rnd(.25, 1), sw: rnd(0, 6), r: rnd(.8, 1.2) });
+scene(() => { L = Array.from({ length: 140 }, () => make(true)).sort((a, b) => a.z - b.z); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#060a1e'); g.addColorStop(.7, '#1b1838'); g.addColorStop(1, '#3a2236'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#05050c'; x.beginPath(); x.moveTo(0, h); for (let X = 0; X <= w; X += 20) x.lineTo(X, h * .9 + Math.sin(X / 140) * 18 + Math.sin(X / 47) * 6); x.lineTo(w, h); x.fill();
+  for (const l of L) {
+    l.y -= (14 + 28 * l.z) * dt; l.x += Math.sin(t * .4 + l.sw) * 6 * dt * l.z;
+    if (l.y < -40) Object.assign(l, make(false));
+    const s = 22 * l.z * l.r, fl = .85 + .15 * Math.sin(t * 7 + l.sw * 5);
+    const glow = x.createRadialGradient(l.x, l.y, 0, l.x, l.y, s * 3); glow.addColorStop(0, `rgba(255,170,70,${.35 * fl * l.z})`); glow.addColorStop(1, 'rgba(255,120,40,0)');
+    x.fillStyle = glow; x.fillRect(l.x - s * 3, l.y - s * 3, s * 6, s * 6);
+    const body = x.createLinearGradient(l.x, l.y - s, l.x, l.y + s); body.addColorStop(0, `rgba(255,200,120,${.75 * l.z + .2})`); body.addColorStop(1, `rgba(255,${120 + 80 * fl | 0},40,${.9 * l.z + .1})`);
+    x.fillStyle = body; x.beginPath(); x.moveTo(l.x - s * .55, l.y - s); x.lineTo(l.x + s * .55, l.y - s); x.lineTo(l.x + s * .42, l.y + s * .8); x.lineTo(l.x - s * .42, l.y + s * .8); x.closePath(); x.fill();
+  }
+});</script></body></html>

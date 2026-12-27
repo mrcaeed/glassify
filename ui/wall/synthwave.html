@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Retro sunset: a striped sun sinks behind neon mountains over an endless glowing grid
+scene(() => {}, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t, hz = h * .58;
+  const g = x.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#0b0322'); g.addColorStop(.6, '#3a0a52'); g.addColorStop(1, '#ff3d8a'); x.fillStyle = g; x.fillRect(0, 0, w, hz);
+  for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(255,255,255,${(i * 37 % 10) / 20})`; x.fillRect((i * 997) % w, (i * 431) % (hz * .6), 1.5, 1.5); }
+  const R = Math.min(w, h) * .22, sx = w / 2, sy = hz - R * .35;
+  x.save(); x.beginPath(); x.arc(sx, sy, R, 0, 7); x.clip();
+  const sg = x.createLinearGradient(0, sy - R, 0, sy + R); sg.addColorStop(0, '#ffe76a'); sg.addColorStop(1, '#ff2f7e'); x.fillStyle = sg; x.fillRect(sx - R, sy - R, R * 2, R * 2);
+  x.fillStyle = '#3a0a52'; for (let i = 0; i < 7; i++) { const y = sy + R * (.05 + i * .14) + ((t * 8) % (R * .14)); x.fillRect(sx - R, y, R * 2, 2 + i * 1.6); }
+  x.restore();
+  const sh = x.createRadialGradient(sx, sy, R, sx, sy, R * 2.2); sh.addColorStop(0, 'rgba(255,80,160,.35)'); sh.addColorStop(1, 'rgba(255,80,160,0)'); x.fillStyle = sh; x.fillRect(0, 0, w, hz);
+  x.fillStyle = '#1a0630'; x.strokeStyle = '#ff4fd8'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, hz);
+  for (let X = 0; X <= w; X += 30) x.lineTo(X, hz - Math.abs(Math.sin(X / 170) * Math.cos(X / 63)) * h * .12 * (Math.abs(X - w / 2) / w + .3));
+  x.lineTo(w, hz); x.fill(); x.stroke();
+  const fg = x.createLinearGradient(0, hz, 0, h); fg.addColorStop(0, '#2a0838'); fg.addColorStop(1, '#07010f'); x.fillStyle = fg; x.fillRect(0, hz, w, h - hz);
+  x.strokeStyle = 'rgba(80,220,255,.75)'; x.lineWidth = 1.4; x.shadowColor = '#4fdcff'; x.shadowBlur = 8;
+  for (let i = -24; i <= 24; i++) { x.beginPath(); x.moveTo(w / 2 + i * 20, hz); x.lineTo(w / 2 + i * w * .16, h); x.stroke(); }
+  const off = (t * .6) % 1;
+  for (let i = 0; i < 18; i++) { const k = (i + off) / 18, y = hz + (h - hz) * k * k; x.globalAlpha = k; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+  x.globalAlpha = 1; x.shadowBlur = 0;
+});</script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Mountain sunrise: layered ridges, mist in the valleys and clouds catching the first light
+let clouds = [];
+scene(() => { clouds = Array.from({ length: 9 }, () => ({ x: rnd(0, W.w), y: rnd(W.h * .08, W.h * .35), s: rnd(.6, 1.4), v: rnd(4, 12) })); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t, k = Math.min(1, t / 90);
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `hsl(${215 - 10 * k},55%,${22 + 18 * k}%)`); g.addColorStop(.55, `hsl(${25 + 10 * k},85%,${62 + 8 * k}%)`); g.addColorStop(1, '#ffd6a0'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const sy = h * (.62 - .1 * k), sun = x.createRadialGradient(w * .38, sy, 0, w * .38, sy, h * .5); sun.addColorStop(0, 'rgba(255,250,225,1)'); sun.addColorStop(.06, 'rgba(255,235,180,.9)'); sun.addColorStop(.2, 'rgba(255,190,120,.35)'); sun.addColorStop(1, 'rgba(255,160,100,0)');
+  x.fillStyle = sun; x.fillRect(0, 0, w, h);
+  for (const c of clouds) { c.x += c.v * dt; if (c.x > w + 200) c.x = -200; for (let i = 0; i < 5; i++) { const r = 40 * c.s + i * 8; const cg = x.createRadialGradient(c.x + i * 40 * c.s, c.y, 0, c.x + i * 40 * c.s, c.y, r); cg.addColorStop(0, 'rgba(255,215,190,.55)'); cg.addColorStop(1, 'rgba(255,200,180,0)'); x.fillStyle = cg; x.fillRect(c.x + i * 40 * c.s - r, c.y - r, r * 2, r * 2); } }
+  const ridge = (base, amp, f, col, sh) => { x.beginPath(); x.moveTo(0, h); for (let X = 0; X <= w; X += 6) { const n = Math.sin(X / f + sh) + .5 * Math.sin(X / (f * .43) + sh * 3) + .25 * Math.sin(X / (f * .17) + sh * 7); x.lineTo(X, base - n * amp); } x.lineTo(w, h); x.fillStyle = col; x.fill(); };
+  ridge(h * .66, 60, 220, 'rgba(150,110,140,.75)', 1); ridge(h * .74, 55, 180, 'rgba(105,75,110,.85)', 2.3);
+  const mist = x.createLinearGradient(0, h * .7, 0, h * .85); mist.addColorStop(0, 'rgba(255,220,210,0)'); mist.addColorStop(1, `rgba(255,220,210,${.35 + .1 * Math.sin(t * .2)})`); x.fillStyle = mist; x.fillRect(0, h * .7, w, h * .15);
+  ridge(h * .84, 50, 150, '#4a3048', 4); ridge(h * .94, 40, 120, '#251827', 6);
+});</script></body></html>

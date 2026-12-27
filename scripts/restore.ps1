@@ -7,6 +7,10 @@ if ($Only) { foreach ($f in $Only.Split(',')) { $sel[$f.Trim()] = $true } }
 function Want($f) { return ($everything -or $sel[$f]) }
 Write-GLog "restore start: $(if ($everything) { 'all' } else { $Only })"
 
+# the helper that glasses new apps and folders would see the restored files change and glass them again at once:
+# it stops first, and (when only part of Glassy is put back) starts again at the end with the new settings
+$watcher = Get-ScheduledTask -TaskName 'Glassify Watcher' -ErrorAction SilentlyContinue
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*Glassify*watcher.ps1*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 if (Want 'auto') {
     Write-Progress2 5 'Stopping automatic mode'
     Unregister-ScheduledTask -TaskName 'Glassify Watcher' -Confirm:$false -ErrorAction SilentlyContinue
@@ -59,7 +63,7 @@ if (Want 'folders') {
 
 Write-Progress2 65 'Original settings'
 $reg = Read-State 'registry'
-$left = @(); $created = @()
+$left = @(); $created = @(); $again = @()
 for ($n = $reg.Count - 1; $n -ge 0; $n--) {
     $r = $reg[$n]
     $feat = if ($r.Feature) { $r.Feature } else { 'misc' }
@@ -73,6 +77,7 @@ for ($n = $reg.Count - 1; $n -ge 0; $n--) {
             $v = $r.Value
             switch ($r.Kind) { 'Binary' { $v = [Convert]::FromBase64String($v) } 'DWord' { $v = [int]$v } 'QWord' { $v = [long]$v } 'MultiString' { $v = [string[]]$v } }
             $k.SetValue($r.Name, $v, [Microsoft.Win32.RegistryValueKind]$r.Kind)
+            if ($r.Path -like '*\Themes\Personalize') { $again += [pscustomobject]@{ Sub = $sub; Name = $r.Name; Value = $v; Kind = $r.Kind } }
         } elseif ($k) { $k.DeleteValue($r.Name, $false) }
         if ($k) { $k.Close() }
         if ($r.CreatedKey) { $created += [pscustomobject]@{ Hive = $hive; Key = $r.CreatedKey } }
@@ -132,6 +137,11 @@ try {
         Remove-Item -LiteralPath $st -Force
     }
 } catch { }
-Update-Shell -RestartExplorer:(-not $NoRestart)
+# setting the wallpaper makes Windows write its theme's colour settings again: put the user's own back once more
+foreach ($a in $again) {
+    try { $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($a.Sub); $k.SetValue($a.Name, $a.Value, [Microsoft.Win32.RegistryValueKind]$a.Kind); $k.Close() } catch { }
+}
+Update-Shell -RestartExplorer:(-not $NoRestart) -Icons
+if ($watcher -and -not (Want 'auto')) { Start-ScheduledTask -TaskName 'Glassify Watcher' -ErrorAction SilentlyContinue }
 Write-Progress2 100 'Restored'
 Write-GLog 'restore done'

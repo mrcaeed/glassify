@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="wall.js"></script><script>// Desert night: dunes under a sky full of stars, a slow moonrise and drifting sand haze
+let stars = [];
+scene(() => { stars = Array.from({ length: 420 }, () => [rnd(0, W.w), rnd(0, W.h * .7), rnd(.3, 1.4), rnd(0, 6)]); }, dt => {
+  const x = W.x, w = W.w, h = W.h, t = W.t;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#05061a'); g.addColorStop(.55, '#1c1840'); g.addColorStop(.8, '#5a3550'); g.addColorStop(1, '#2a1828'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  // milky way band
+  x.save(); x.translate(w * .55, h * .3); x.rotate(-.5);
+  const mw = x.createLinearGradient(0, -h * .12, 0, h * .12); mw.addColorStop(0, 'rgba(160,150,255,0)'); mw.addColorStop(.5, 'rgba(200,190,255,.12)'); mw.addColorStop(1, 'rgba(160,150,255,0)');
+  x.fillStyle = mw; x.fillRect(-w, -h * .12, w * 2, h * .24); x.restore();
+  for (const [sx, sy, r, p] of stars) { x.fillStyle = `rgba(255,255,240,${.35 + .45 * Math.sin(t * 1.3 + p) ** 2})`; x.fillRect(sx, sy, r, r); }
+  const my = h * .42 - Math.min(t * 2, h * .1);
+  const m = x.createRadialGradient(w * .78, my, 0, w * .78, my, 90); m.addColorStop(0, 'rgba(255,240,210,.95)'); m.addColorStop(.25, 'rgba(255,230,190,.9)'); m.addColorStop(.3, 'rgba(255,220,180,.25)'); m.addColorStop(1, 'rgba(255,200,160,0)');
+  x.fillStyle = m; x.fillRect(w * .78 - 90, my - 90, 180, 180);
+  const dune = (base, amp, len, col, sh) => { x.beginPath(); x.moveTo(0, h); for (let X = 0; X <= w; X += 8) x.lineTo(X, base + Math.sin(X / len + sh) * amp + Math.sin(X / (len * .37) + sh * 2) * amp * .3); x.lineTo(w, h); x.fillStyle = col; x.fill(); };
+  dune(h * .74, 26, 260, '#3a2238', 1); dune(h * .8, 34, 330, '#2a1626', 2.4); dune(h * .88, 22, 200, '#1a0e18', 4);
+  // sand haze drifting along the dunes
+  for (let i = 0; i < 3; i++) { const hx = ((t * 18 + i * w / 3) % (w + 600)) - 300; const hz = x.createRadialGradient(hx, h * .8, 0, hx, h * .8, 300); hz.addColorStop(0, 'rgba(255,190,170,.06)'); hz.addColorStop(1, 'rgba(255,190,170,0)'); x.fillStyle = hz; x.fillRect(hx - 300, h * .8 - 300, 600, 600); }
+});</script></body></html>

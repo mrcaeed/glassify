@@ -1,0 +1,4 @@
+{
+  "en": "Glassy 1.1.5: Programs open full screen again. While Glassy's taskbar is on, a maximised window always reaches the bottom of the screen, even after Windows switched the taskbar's auto-hide off on its own (at start-up or after Explorer restarted).",
+  "fa": "Glassy 1.1.5: برنامه‌ها دوباره تمام‌صفحه باز میشن. وقتی تسک‌بار Glassy روشنه، پنجره‌ی بزرگ‌شده همیشه تا پایین صفحه میاد، حتی اگه ویندوز خودش (موقع روشن شدن یا بعد از ری‌استارت Explorer) مخفی‌شدن خودکار تسک‌بار رو خاموش کرده باشه."
+}
