@@ -789,16 +789,17 @@ def _round(im):
 
 
 def normalized(raw):
-    """Some programs (Core Temp, old tools) only ship a tiny icon with lots of empty space: crop and enlarge it."""
+    """Every icon fills the same space: the empty margin some programs leave around their picture (a little for
+    Chrome, a lot for Core Temp and old tools) is cut, so all icons look the same size side by side."""
     try:
         from PIL import Image
         im = Image.open(raw).convert("RGBA")
         bb = im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
-        if not bb or max(bb[2] - bb[0], bb[3] - bb[1]) >= im.width * 0.6:
+        if not bb or max(bb[2] - bb[0], bb[3] - bb[1]) >= im.width * 0.94:
             return raw
-        out = os.path.join(ICONS, "n-" + os.path.basename(raw))
+        out = os.path.join(ICONS, "n2-" + os.path.basename(raw))
         if not os.path.exists(out):
-            ic = im.crop(bb); k = 112 / max(ic.size)
+            ic = im.crop(bb); k = 122 / max(ic.size)
             ic = ic.resize((max(1, int(ic.width * k)), max(1, int(ic.height * k))), Image.LANCZOS)
             c = Image.new("RGBA", (128, 128)); c.alpha_composite(ic, ((128 - ic.width) // 2, (128 - ic.height) // 2)); c.save(out)
         return out

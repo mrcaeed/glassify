@@ -789,3 +789,12 @@ body.macpillsdusk { --plate: radial-gradient(circle at 50% 26%, #fff6fd, #f5dcf3
 body.macpillsdusk .item img { filter: drop-shadow(0 3px 8px rgba(255,120,200,.35)); }
 body.macpillsdusk .item .ind, body.macpillsdusk .item.active .ind { background: #ff9ad5; box-shadow: 0 0 6px #ff9ad5; }
 body.macp .dock { align-items: flex-end; gap: 10px; }
+
+/* ===================== Mac designs: no plate behind the icons (Saeed: the app's own icon, bigger, on its own) ===================== */
+html body.mac .item img { background: none !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important;
+  object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+html body.mac3d .item img { filter: drop-shadow(0 6px 6px rgba(0,0,0,.4)); }
+html body.macclay .item img { filter: drop-shadow(0 5px 6px rgba(110,80,170,.4)); }
+html body.macpillsmono .item img { filter: grayscale(1) contrast(1.1) drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+html body.macpillsmono .item:hover img, html body.macpillsmono .item.active img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+html body.macpillsdusk .item img { filter: drop-shadow(0 3px 8px rgba(255,120,200,.45)); }
