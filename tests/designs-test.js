@@ -8,9 +8,9 @@ const app = fs.readFileSync(path.join(ui, 'app.js'), 'utf8');
 const base = eval(app.match(/const DOCK_DESIGNS = (\[[\s\S]*?\]);/)[1]).map(d => d[0]);
 const L = ['bar', 'pills', 'islands', 'floating', 'mac', 'neon', 'line', 'bubbles', 'slab', 'duo'];
 const T = Object.keys(eval('(' + app.match(/const GEN_T = (\{[\s\S]*?\});/)[1] + ')'));
-const all = [...new Set(['clear', 'mac', 'macos', 'macdark', 'mac3d', 'macglass', 'macclay', 'pills', 'pillslight', ...base, ...L.flatMap(l => (process.argv[3] === 'all' ? T : ['ocean', 'pearl', 'cyber']).map(t => `gen-${l}-${t}`))])]
+const all = [...new Set(['clear', 'mac', 'macos', 'macdark', 'mac3d', 'macglass', 'macclay', 'pills', 'pillslight', 'heartbeat', 'helix', 'bounce', 'tide', 'macpillsaurora', 'macpillsocean', 'macpillsrose', 'macpillsnight', ...base, ...L.flatMap(l => (process.argv[3] === 'all' ? T : ['ocean', 'pearl', 'cyber']).map(t => `gen-${l}-${t}`))])]
   .filter(d => !process.argv[2] || d.includes(process.argv[2]));
-const EDGES = { bottom: [1366, 300], top: [1366, 300], left: [380, 768], right: [380, 768] };
+const EDGES = { bottom: [1366, 470], top: [1366, 470], left: [400, 768], right: [400, 768] };
 (async () => {
   let b = await chromium.launch(); const fails = [];
   const pages = {};
@@ -61,6 +61,35 @@ const EDGES = { bottom: [1366, 300], top: [1366, 300], left: [380, 768], right: 
         const [a, c, e2, f] = th.box; if (a < -1 || c < -1 || e2 > r.W + 1 || f > r.H + 1) bad(`previews off screen ${th.box.map(Math.round)}`); }
     }
     await p.mouse.move(2, 2); await p.waitForTimeout(450);
+    // curves: the icons must ride the line on every edge (not a straight row)
+    if (/^(arc|smile|wavy|vee|peak|stairs|zigzag|ripple|hill|sway|heartbeat|helix|bounce|tide)$/.test(d)) {
+      const spread = await p.evaluate(v => { const xs = [...document.querySelectorAll('#items .item img')].slice(0, 8).map(i => { const q = i.getBoundingClientRect(); return v ? q.left : q.top; });
+        return Math.max(...xs) - Math.min(...xs); }, r.vert);
+      if (spread < 6) bad(`curve is flat (${spread.toFixed(1)}px)`);
+    }
+    // the glass panels open next to their own button, on screen, not over the bar
+    for (const id of ['clock', 'quick']) {
+      const ok = await p.evaluate(async id => {
+        const api = pywebview.api;
+        api.quick_state = () => Promise.resolve({ ssid: 'Home', vol: 40, mute: false, nets: [{ ssid: 'Home', signal: 90, secure: true, known: true }, { ssid: 'Cafe', signal: 40, secure: false, known: false }] });
+        api.brightness = () => Promise.resolve(70); api.open_settings = () => Promise.resolve(true);
+        const btn = document.querySelector('#' + id), q = btn && btn.getBoundingClientRect();
+        if (!q || q.width < 2 || getComputedStyle(btn).visibility === 'hidden') return 'skip';
+        btn.click(); await new Promise(r => setTimeout(r, 350));
+        const pn = document.querySelector('#panel'); if (!pn) return 'no panel';
+        const a = pn.getBoundingClientRect(), dk = document.querySelector('#dock').getBoundingClientRect(), v = document.body.classList.contains('vertical');
+        if (a.left < 0 || a.top < 0 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) return 'off screen ' + [a.left, a.top, a.right, a.bottom].map(Math.round);
+        const c = v ? q.top + q.height / 2 : q.left + q.width / 2, s0 = v ? a.top : a.left, s1 = v ? a.bottom : a.right;
+        if (c < s0 - 30 || c > s1 + 30) return 'not next to its button';
+        const over = Math.max(0, Math.min(a.right, dk.right) - Math.max(a.left, dk.left)) * Math.max(0, Math.min(a.bottom, dk.bottom) - Math.max(a.top, dk.top));
+        if (over > 40) return 'covers the bar';
+        if (id === 'quick' && pn.querySelectorAll('.net').length !== 2) return 'networks not listed';
+        if (id === 'clock' && !pn.querySelector('.grid .today')) return 'calendar has no today';
+        document.body.click(); await new Promise(r => setTimeout(r, 50));
+        return document.querySelector('#panel') ? 'does not close' : 'ok';
+      }, id);
+      if (ok !== 'ok' && ok !== 'skip') bad(`${id} panel: ${ok}`);
+    }
     if (errs.length) bad('script error: ' + errs[0]);
     p.off('pageerror', onErr); n++; if (n % 40 === 0) console.error(n + ' checks');
   } catch (x) { fails.push(`${d} @${e}: test crashed: ${String(x.message).split('\n')[0]}`); try { await pages[e].close(); } catch (_) {} }

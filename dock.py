@@ -902,6 +902,78 @@ def ordered(apps, order):
     return [a for _, a in sorted(((pos.get(a["id"], n + i), a) for i, a in enumerate(apps)), key=lambda t: t[0])]
 
 
+
+def _run_text(args):
+    r = subprocess.run(args, capture_output=True, creationflags=CREATE_NO_WINDOW, timeout=15)
+    raw = r.stdout
+    for enc in ("utf-8", "mbcs", "cp437"):
+        try:
+            return raw.decode(enc)
+        except Exception:
+            continue
+    return raw.decode("latin-1", "replace")
+
+
+def wifi_profiles():
+    """Networks this PC has joined before (their names; netsh labels change with the Windows language)."""
+    names = []
+    for line in _run_text(["netsh", "wlan", "show", "profiles"]).splitlines():
+        if ":" in line and line.startswith("    "):
+            n = line.split(":", 1)[1].strip()
+            if n:
+                names.append(n)
+    return names
+
+
+def wifi_scan():
+    """(connected network, [{ssid, signal, secure, known}]) from netsh, without depending on its language."""
+    import re
+    ssid = ""
+    for line in _run_text(["netsh", "wlan", "show", "interfaces"]).splitlines():
+        m = re.match(r"^\s*SSID\s*:\s*(.*)$", line)
+        if m:
+            ssid = m.group(1).strip()
+    nets, cur = [], None
+    for line in _run_text(["netsh", "wlan", "show", "networks", "mode=bssid"]).splitlines():
+        m = re.match(r"^SSID \d+\s*:\s*(.*)$", line)
+        if m:
+            cur = {"ssid": m.group(1).strip(), "signal": 0, "secure": True}
+            if cur["ssid"]:
+                nets.append(cur)
+            continue
+        if cur is None:
+            continue
+        m = re.search(r":\s*(\d+)\s*%", line)
+        if m and not cur["signal"]:
+            cur["signal"] = int(m.group(1))
+        if re.search(r":\s*Open\s*$", line):
+            cur["secure"] = False
+    known = set(wifi_profiles())
+    seen, out = set(), []
+    for n in sorted(nets, key=lambda n: -n["signal"]):
+        if n["ssid"] in seen:
+            continue
+        seen.add(n["ssid"]); n["known"] = n["ssid"] in known; out.append(n)
+    return ssid, out[:12]
+
+
+def _endpoint_volume():
+    """The speakers' volume control (Windows Core Audio through pycaw)."""
+    import comtypes
+    try:
+        comtypes.CoInitialize()
+    except OSError:
+        pass
+    from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+    d = AudioUtilities.GetSpeakers()
+    ev = getattr(d, "EndpointVolume", None)
+    if ev is not None:
+        return ev
+    from comtypes import CLSCTX_ALL
+    iface = d.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+    return ctypes.cast(iface, ctypes.POINTER(IAudioEndpointVolume))
+
+
 class DockApi:
     def __init__(self):
         self._window = None
@@ -1148,6 +1220,80 @@ class DockApi:
             threading.Thread(target=place_popup, args=(pre, at, EDGE["now"], 2.5, 2.0), daemon=True).start()
         return True
 
+    # ------------------------------------------------- Glassy's own glass panels (Wi-Fi, sound, brightness)
+    # Windows 11 keeps its own Quick Settings and calendar panels in a shell layer that other programs can't move,
+    # so they always open at the screen's corner. The dock draws its own panels instead, next to the button.
+    def quick_state(self):
+        """Wi-Fi networks, the volume and whether the screen brightness can be set, for the glass panel."""
+        out = {"nets": [], "ssid": "", "vol": None, "mute": False}
+        try:
+            out["ssid"], out["nets"] = wifi_scan()
+        except Exception:
+            pass
+        try:
+            ev = _endpoint_volume()
+            out["vol"] = round(ev.GetMasterVolumeLevelScalar() * 100)
+            out["mute"] = bool(ev.GetMute())
+        except Exception:
+            pass
+        return out
+
+    def wifi_connect(self, ssid):
+        """Join a network this PC already knows; new networks need a password, so Windows' own page opens."""
+        try:
+            known = wifi_profiles()
+            if ssid in known:
+                r = subprocess.run(["netsh", "wlan", "connect", "name=" + ssid], capture_output=True,
+                                   creationflags=CREATE_NO_WINDOW, timeout=15)
+                return "ok" if r.returncode == 0 else "fail"
+        except Exception:
+            pass
+        os.startfile("ms-settings:network-wifi")
+        return "settings"
+
+    def set_volume(self, v, mute=None):
+        try:
+            ev = _endpoint_volume()
+            if v is not None:
+                ev.SetMasterVolumeLevelScalar(max(0.0, min(1.0, float(v) / 100)), None)
+            if mute is not None:
+                ev.SetMute(1 if mute else 0, None)
+            return True
+        except Exception:
+            # no Core Audio here: fall back to the volume keys
+            vk = 0xAD if mute is not None else (0xAF if (v or 0) >= 50 else 0xAE)
+            self._keys(vk)
+            return False
+
+    def brightness(self):
+        """The built-in screen's brightness (laptops), or None for a desktop monitor."""
+        try:
+            r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                "(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness -ErrorAction Stop | Select-Object -First 1).CurrentBrightness"],
+                               capture_output=True, text=True, creationflags=CREATE_NO_WINDOW, timeout=10)
+            return int(r.stdout.strip()) if r.stdout.strip().isdigit() else None
+        except Exception:
+            return None
+
+    def set_brightness(self, v):
+        v = max(0, min(100, int(v)))
+        subprocess.Popen(["powershell", "-NoProfile", "-Command",
+                          "Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods | "
+                          "Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{Timeout=1; Brightness=%d}" % v],
+                         creationflags=CREATE_NO_WINDOW)
+        return True
+
+    def open_settings(self, what):
+        pages = {"wifi": "ms-settings:network-wifi", "bluetooth": "ms-settings:bluetooth", "sound": "ms-settings:sound",
+                 "display": "ms-settings:display", "time": "ms-settings:dateandtime", "network": "ms-settings:network"}
+        if what in pages:
+            os.startfile(pages[what])
+        elif what == "windows-quick":
+            self._keys(0x5B, 0x41)                       # Windows' own Quick Settings, at its usual place
+        elif what == "windows-notes":
+            self._keys(0x5B, 0x4E)                       # Windows' notification centre
+        return True
+
     def quick_settings(self, rect=None):
         return self._open_panel((0x5B, 0x41), rect)      # Win+A: Wi-Fi, Bluetooth, sound, brightness
 
@@ -1319,7 +1465,7 @@ def place(window, height, edge="bottom"):
     """The dock's window: a strip along its edge of the screen (the page draws the dock inside it)."""
     sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
     if edge in ("left", "right"):
-        w = height + 80                                  # a little wider: window previews open beside the bar
+        w = 400                                          # wide enough for window previews and panels beside the bar
         window.resize(w, sh)
         window.move(0 if edge == "left" else sw - w, 0)
     else:
@@ -1366,7 +1512,7 @@ def main():
         os.remove(STOP_FILE)
     except OSError:
         pass
-    height = 300                                         # room above the bar for window previews and labels
+    height = 470                                         # room above the bar for previews, labels and the glass panels
     win = webview.create_window("Glassify Dock", os.path.join(RES, "ui", "dock.html"), js_api=api,
                                 width=1200, height=height, frameless=True, transparent=True, on_top=True,
                                 easy_drag=False, background_color="#000000", focus=False)

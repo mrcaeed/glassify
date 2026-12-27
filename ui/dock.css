@@ -798,3 +798,76 @@ html body.macclay .item img { filter: drop-shadow(0 5px 6px rgba(110,80,170,.4))
 html body.macpillsmono .item img { filter: grayscale(1) contrast(1.1) drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 html body.macpillsmono .item:hover img, html body.macpillsmono .item.active img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 html body.macpillsdusk .item img { filter: drop-shadow(0 3px 8px rgba(255,120,200,.45)); }
+
+
+/* ===================== Glassy's own glass panels: Wi-Fi + sound + brightness, and the clock with a calendar ===================== */
+#panel { position: fixed; z-index: 70; width: 300px; text-align: start; padding: 14px; border-radius: 22px; color: #fff; font: 13px "Segoe UI Variable Text", "Segoe UI", Tahoma, sans-serif;
+  background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.06)), color-mix(in srgb, var(--tint, #283048) 35%, rgba(18,22,34,.62));
+  backdrop-filter: blur(28px) saturate(1.7); border: 1px solid rgba(255,255,255,.26);
+  box-shadow: 0 18px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.3); opacity: 0; transform: translateY(8px) scale(.98); transition: opacity .16s, transform .18s; }
+#panel.from-top { transform: translateY(-8px) scale(.98); }
+#panel.show { opacity: 1; transform: none; }
+#panel button { font: inherit; color: inherit; border: 0; cursor: pointer; background: rgba(255,255,255,.14); border-radius: 999px; padding: 7px 12px; transition: background .15s; }
+#panel button:hover { background: rgba(255,255,255,.26); }
+#panel .ph { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+#panel .ph .ssid { opacity: .7; font-size: 12px; }
+#panel .nets { max-height: 172px; overflow-y: auto; margin: 0 -6px 10px; scrollbar-width: thin; }
+#panel .net { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 12px; cursor: pointer; transition: background .15s; }
+#panel .net:hover { background: rgba(255,255,255,.14); }
+#panel .net.cur { background: rgba(255,255,255,.18); cursor: default; }
+#panel .net span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel .net small { opacity: .6; font-size: 10px; }
+#panel .net em { font-style: normal; font-size: 11px; opacity: .8; }
+#panel .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+#panel .bars i { width: 3px; border-radius: 2px; background: rgba(255,255,255,.28); }
+#panel .bars i:nth-child(1) { height: 25%; } #panel .bars i:nth-child(2) { height: 50%; } #panel .bars i:nth-child(3) { height: 75%; } #panel .bars i:nth-child(4) { height: 100%; }
+#panel .bars i.on { background: #fff; box-shadow: 0 0 4px rgba(255,255,255,.6); }
+#panel .muted { opacity: .65; padding: 8px; }
+#panel .row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 8px; border-radius: 16px; background: rgba(255,255,255,.1); }
+#panel .row.off { display: none; }
+#panel .row b { font-weight: 500; min-width: 58px; }
+#panel .row em { font-style: normal; width: 26px; text-align: center; font-size: 12px; opacity: .85; }
+#panel .row .ico { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.16); cursor: pointer; }
+#panel .row .ico.muted { opacity: .45; text-decoration: line-through; }
+#panel input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 6px; background: rgba(255,255,255,.25); outline: 0; }
+#panel input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.18), 0 2px 6px rgba(0,0,0,.4); }
+#panel .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+#panel .acts button { flex: 1; font-size: 12px; white-space: nowrap; }
+#panel .big { font-size: 34px; font-weight: 300; letter-spacing: .5px; text-shadow: 0 2px 10px rgba(0,0,0,.3); }
+#panel .day { opacity: .9; margin-top: 2px; }
+#panel .alt { opacity: .65; font-size: 12px; margin: 2px 0 10px; }
+#panel .cal { padding: 8px; border-radius: 16px; background: rgba(255,255,255,.08); margin-bottom: 10px; }
+#panel .ch { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+#panel .ch button { width: 28px; height: 28px; padding: 0; font-size: 16px; }
+#panel .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+#panel .grid b { font-weight: 500; opacity: .55; font-size: 11px; padding: 3px 0; }
+#panel .grid span { padding: 4px 0; border-radius: 50%; font-size: 12px; }
+#panel .grid span.today { background: var(--accent, #6E73FF); box-shadow: 0 0 10px var(--accent, #6E73FF); font-weight: 600; }
+
+/* ===================== curves on every edge: room on the side that faces the middle of the screen ===================== */
+body.edge-top:is(.arc,.smile,.wavy,.vee,.peak,.stairs,.zigzag,.ripple,.hill,.sway,.heartbeat,.helix,.bounce,.tide) .scroll { padding-top: 0; margin-top: 0; padding-bottom: calc(34px + var(--bend)); margin-bottom: calc(-34px - var(--bend)); }
+body.edge-left:is(.arc,.smile,.wavy,.vee,.peak,.stairs,.zigzag,.ripple,.hill,.sway,.heartbeat,.helix,.bounce,.tide) .scroll { padding-top: 8px; margin-top: -8px; padding-right: calc(30px + var(--bend)); margin-right: calc(-30px - var(--bend)); }
+body.edge-right:is(.arc,.smile,.wavy,.vee,.peak,.stairs,.zigzag,.ripple,.hill,.sway,.heartbeat,.helix,.bounce,.tide) .scroll { padding-top: 8px; margin-top: -8px; padding-left: calc(30px + var(--bend)); margin-left: calc(-30px - var(--bend)); }
+
+/* ===================== new curves: Heartbeat, Helix, Bounce, Tide (icons only, riding a line) ===================== */
+body.heartbeat .scroll, body.helix .scroll, body.bounce .scroll, body.tide .scroll { padding-top: calc(34px + var(--bend)); margin-top: calc(-34px - var(--bend)); }
+body.heartbeat .dock, body.helix .dock, body.bounce .dock, body.tide .dock { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+body.heartbeat .item img, body.helix .item img, body.bounce .item img, body.tide .item img { filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
+body.heartbeat .item img { filter: drop-shadow(0 0 6px rgba(255,80,110,.65)) drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+body.heartbeat .item .ind, body.heartbeat .item.active .ind { background: #ff5577; box-shadow: 0 0 8px #ff5577; }
+body.helix .item:nth-child(odd) img { filter: drop-shadow(0 0 6px rgba(110,220,255,.6)) drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+body.helix .item:nth-child(even) img { filter: drop-shadow(0 0 6px rgba(190,120,255,.6)) drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+body.tide .item img { filter: drop-shadow(0 0 6px rgba(90,200,250,.5)) drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+
+/* ===================== four more Mac pills: Aurora, Ocean, Rose gold, Night ===================== */
+body.macpillsaurora { --mp: linear-gradient(120deg, rgba(18,120,110, calc(var(--a) * .3 + .5)), rgba(60,70,170, calc(var(--a) * .3 + .5))); --mpb: rgba(160,255,230,.35); --mink: #eafffa; }
+body.macpillsaurora .item .ind, body.macpillsaurora .item.active .ind { background: #6fffd8; box-shadow: 0 0 6px #6fffd8; }
+body.macpillsocean { --mp: linear-gradient(rgba(14,60,120, calc(var(--a) * .3 + .55)), rgba(6,30,70, calc(var(--a) * .3 + .6))); --mpb: rgba(120,200,255,.35); --mink: #e6f4ff; }
+body.macpillsocean .item .ind, body.macpillsocean .item.active .ind { background: #5ac8fa; box-shadow: 0 0 6px #5ac8fa; }
+body.macpillsrose { --mp: linear-gradient(rgba(255,226,214, calc(var(--a) * .3 + .6)), rgba(236,180,170, calc(var(--a) * .3 + .6))); --mpb: rgba(255,255,255,.6); --mink: #4a2620; }
+body.macpillsrose .item .ind, body.macpillsrose .item.active .ind { background: #b76e5c; }
+body.macpillsnight { --mp: rgba(8,8,12, calc(var(--a) * .25 + .68)); --mpb: rgba(255,255,255,.12); --mink: #f2f2f7; }
+body.macpillsnight .item .ind, body.macpillsnight .item.active .ind { background: #bf5af2; box-shadow: 0 0 8px #bf5af2; }
+html body.macpillsaurora .item img { filter: drop-shadow(0 3px 8px rgba(80,255,200,.35)); }
+html body.macpillsocean .item img { filter: drop-shadow(0 3px 8px rgba(60,160,255,.4)); }
+html body.macpillsnight .item img { filter: drop-shadow(0 3px 8px rgba(191,90,242,.35)); }

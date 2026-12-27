@@ -4,7 +4,7 @@ const EDGE = () => (cfg && cfg.edge) || 'bottom';
 const VERT = () => EDGE() === 'left' || EDGE() === 'right';
 // a page element as a rectangle in window pixels, so Windows' own panels can be moved next to it
 const rectOf = el => { const r = el.getBoundingClientRect(), k = devicePixelRatio || 1; return [r.left * k, r.top * k, r.width * k, r.height * k].map(Math.round); };
-const isMac = st => st === 'mac' || /^mac(os|3d|dark|glass|clay|pills|pillsdark|pillsglass|pillsvivid|pillsmono|pillsdusk)$/.test(st || '') || /^gen-mac-/.test(st || '');
+const isMac = st => st === 'mac' || /^mac(os|3d|dark|glass|clay|pills|pillsdark|pillsglass|pillsvivid|pillsmono|pillsdusk|pillsaurora|pillsocean|pillsrose|pillsnight)$/.test(st || '') || /^gen-mac-/.test(st || '');
 // Design studio: every layout in every colour theme ("gen-<layout>-<theme>"): 10 layouts x 30 themes
 const GEN_LAYOUTS = { bar: '', pills: 'pills', islands: 'islands', floating: 'floating', mac: 'mac', neon: 'neon', line: 'gline', bubbles: 'bubbles', slab: 'gslab', duo: 'gduo' };
 const GEN_THEMES = {   // first colour, second colour, glow, text
@@ -18,6 +18,8 @@ const GEN_THEMES = {   // first colour, second colour, glow, text
   ember: ['#2a0e05', '#8a2b0b', '#ff6a2b', '#ffe3d1'], lagoon: ['#006d77', '#83c5be', '#edf6f9', '#fff'], berry: ['#5b0e2d', '#a4133c', '#ff4d6d', '#fff'],
   slate: ['#1f2933', '#3e4c59', '#9aa5b1', '#fff'], lime: ['#c6f432', '#e9ff9a', '#7ab800', '#1d2a00'], sky: ['#7ec8ff', '#d4ecff', '#ffffff', '#08304f'],
   ink: ['#05060a', '#1a1c24', '#ffffff', '#fff'], pearl: ['#f4f1ec', '#dcd6cc', '#ffffff', '#24201a'], rainbow: ['#ff5f6d', '#5f9dff', '#ffd86b', '#fff'],
+  nebula: ['#2b1055', '#d53369', '#ff9ef0', '#fff'], jade: ['#00543c', '#3fb68b', '#b8ffe0', '#fff'], copper: ['#5a2e12', '#c87533', '#ffd2a6', '#fff'],
+  plasma: ['#3a00ff', '#ff00c8', '#9ff', '#fff'], dune: ['#e7c9a0', '#f7ead6', '#fff8ee', '#3b2610'], storm: ['#232b3a', '#5d6b85', '#b8d2ff', '#fff'],
 };
 function genParts(st) { const m = /^gen-([a-z]+)-([a-z]+)$/.exec(st || ''); return m && GEN_LAYOUTS[m[1]] !== undefined && GEN_THEMES[m[2]] ? [m[1], m[2]] : null; }
 // Glassify Dock
@@ -38,7 +40,7 @@ const t = k => (TXT[k][cfg && cfg.lang] || TXT[k].en);
 function applyCfg() {
   const b = document.body;
   const g = genParts(cfg.style);
-  b.className = (g ? 'gen L-' + g[0] + ' ' + GEN_LAYOUTS[g[0]] + ' ' : '') + (isMac(cfg.style) && cfg.style !== 'mac' && !g ? 'mac ' : '') + (cfg.style === 'pillslight' || /^macpills/.test(cfg.style) ? 'pills ' : '') + (/^macpills/.test(cfg.style) ? 'macp ' : '') + cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '') + ' edge-' + EDGE() + (VERT() ? ' vertical' : '');
+  b.className = (g ? 'gen L-' + g[0] + ' ' + GEN_LAYOUTS[g[0]] + ' ' : '') + (isMac(cfg.style) && cfg.style !== 'mac' && !g ? 'mac ' : '') + (cfg.style === 'pillslight' || /^macpills/.test(cfg.style) ? 'pills ' : '') + (/^macpills/.test(cfg.style) ? 'macp ' : '') + (/^(heartbeat|helix|bounce|tide)$/.test(cfg.style) ? 'wavy ' : '') + cfg.style + (cfg.compact ? ' compact' : '') + (cfg.blur ? ' frost' : '') + (b.classList.contains('open') ? ' open' : '') + (b.classList.contains('demo') ? ' demo' : '') + (b.classList.contains('play') ? ' play' : '') + ' edge-' + EDGE() + (VERT() ? ' vertical' : '');
   const r = document.documentElement.style;
   r.setProperty('--a', (cfg.opacity / 100).toFixed(2));
   r.setProperty('--size', cfg.size + 'px');
@@ -88,7 +90,8 @@ function bind() {
     // the app's own Windows menu (jump list: recent files, new window, pin...), exactly as on the Windows taskbar
     pywebview.api.native_menu(a, rectOf(el.querySelector('img') || el)).then(ok => { if (!ok) menu(el, a); }).catch(() => menu(el, a)); };
   $('#start').oncontextmenu = e => { e.preventDefault(); pywebview.api.open_glassify(); };
-  document.addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); if (!e.target.closest('#thumbs, .item')) hideThumbs(true); });
+  document.addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); if (!e.target.closest('#thumbs, .item')) hideThumbs(true); if (!e.target.closest('#panel')) closePanel(); });
+  addEventListener('blur', () => closePanel());
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); hideThumbs(true); } });
   box.onmouseover = e => {
     const el = e.target.closest('.item'); if (!el || el === bind.hover) return;
@@ -139,7 +142,7 @@ function bind() {
   sc.addEventListener('scroll', arrows, { passive: true });
   // tray corner
   $('#peek').onclick = () => pywebview.api.peek(rectOf($('#peek')));
-  $('#quick').onclick = () => pywebview.api.quick_settings(rectOf($('#quick')));
+  $('#quick').onclick = e => { e.stopPropagation(); togglePanel('quick', $('#quick')); };
   $('#lang').onclick = async () => {
     // the new language shows on the button as soon as Windows has switched (no waiting for the next check)
     let r = null; try { r = await pywebview.api.switch_lang(); } catch (e) { }
@@ -153,7 +156,7 @@ function bind() {
   $('#mPrev').onclick = () => pywebview.api.media_cmd('prev');
   $('#media').querySelector('.mtxt').onmouseenter = e => { const m = showMedia.m; if (m) tip(m.title + (m.artist ? ' — ' + m.artist : ''), $('#media')); };
   $('#media').querySelector('.mtxt').onmouseleave = () => $('#tip').style.opacity = 0;
-  $('#clock').onclick = () => pywebview.api.notifications(rectOf($('#clock')));
+  $('#clock').onclick = e => { e.stopPropagation(); togglePanel('clock', $('#clock')); };
   [['#peek', 'peek'], ['#kbd', 'kbd'], ['#quick', 'quick'], ['#lang', 'lang'], ['#clock', 'clock']].forEach(([s, k]) => {
     $(s).onmouseenter = e => tip(t(k), e.currentTarget); $(s).onmouseleave = () => $('#tip').style.opacity = 0;
   });
@@ -301,6 +304,111 @@ function hideThumbs(now) {
   const go = () => { const p = $('#thumbs'); if (!p) return; p.remove(); if (!$('#menu')) { syncRegion.last = ''; syncRegion(); } };
   if (now) go(); else hideThumbs.t = setTimeout(go, 350);
 }
+// ---------------------------------------------------------------- Glassy's own glass panels
+// Windows 11 keeps its Quick Settings and calendar in a shell layer no program can move, so they always open in the
+// corner. These panels open right next to the button that was clicked, on any edge, in any design.
+const PT = {
+  wifi: { en: 'Wi-Fi', fa: 'وای‌فای' }, sound: { en: 'Sound', fa: 'صدا' }, bright: { en: 'Brightness', fa: 'نور صفحه' },
+  none: { en: 'No networks found', fa: 'شبکه‌ای پیدا نشد' }, conn: { en: 'Connected', fa: 'وصل' }, joining: { en: 'Connecting…', fa: 'در حال وصل شدن…' },
+  bt: { en: 'Bluetooth', fa: 'بلوتوث' }, net: { en: 'Network', fa: 'شبکه' }, more: { en: 'Windows panel', fa: 'پنل ویندوز' },
+  notes: { en: 'Notifications', fa: 'اعلان‌ها' }, time: { en: 'Date & time', fa: 'تاریخ و ساعت' }, today: { en: 'Today', fa: 'امروز' },
+  load: { en: 'Looking for networks…', fa: 'در حال پیدا کردن شبکه‌ها…' },
+};
+const pt = k => (PT[k][cfg && cfg.lang] || PT[k].en);
+const esc = s => String(s).replace(/[<&"]/g, c => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' }[c]));
+function togglePanel(kind, btn) {
+  const p = $('#panel');
+  if (p && p.dataset.kind === kind) return closePanel();
+  closePanel(); closeMenu(); hideThumbs(true);
+  const el = document.createElement('div'); el.id = 'panel'; el.dataset.kind = kind; el.dir = cfg && /^(fa|ar)$/.test(cfg.lang) ? 'rtl' : 'ltr';
+  document.body.appendChild(el); el.onclick = e => e.stopPropagation();
+  $('#tip').style.opacity = 0;
+  syncRegion(true);
+  if (kind === 'clock') clockPanel(el); else quickPanel(el);
+  placePanel(el, btn); requestAnimationFrame(() => el.classList.add('show'));
+  el._btn = btn;
+}
+function closePanel() {
+  const p = $('#panel'); if (!p) return;
+  clearInterval(p._t); p.remove(); if (!$('#menu') && !$('#thumbs')) { syncRegion.last = ''; syncRegion(); }
+}
+function placePanel(p, btn) {
+  const r = btn.getBoundingClientRect(), d = $('#dock').getBoundingClientRect(), e = EDGE(), g = 12;
+  let x, y;
+  if (e === 'left' || e === 'right') {
+    x = e === 'left' ? d.right + g : d.left - p.offsetWidth - g;
+    y = r.top + r.height / 2 - p.offsetHeight / 2;
+  } else {
+    x = r.left + r.width / 2 - p.offsetWidth / 2;
+    y = e === 'top' ? d.bottom + g : d.top - p.offsetHeight - g;
+  }
+  p.style.left = Math.round(Math.max(6, Math.min(innerWidth - p.offsetWidth - 6, x))) + 'px';
+  p.style.top = Math.round(Math.max(6, Math.min(innerHeight - p.offsetHeight - 6, y))) + 'px';
+  p.classList.toggle('from-top', e === 'top');
+}
+const BARS = s => `<span class="bars">${[25, 50, 75].map(v => `<i class="${s >= v ? 'on' : ''}"></i>`).join('')}<i class="${s >= 90 ? 'on' : ''}"></i></span>`;
+function quickPanel(p) {
+  p.innerHTML = `<div class="ph"><b>${pt('wifi')}</b><span class="ssid"></span></div>
+    <div class="nets"><div class="muted">${pt('load')}</div></div>
+    <div class="row"><span class="ico">🔊</span><b>${pt('sound')}</b><input type="range" id="pVol" min="0" max="100"><em id="pVolN"></em></div>
+    <div class="row" id="pBrRow" hidden><span class="ico">☀</span><b>${pt('bright')}</b><input type="range" id="pBr" min="0" max="100"><em id="pBrN"></em></div>
+    <div class="acts"><button data-s="bluetooth">${pt('bt')}</button><button data-s="network">${pt('net')}</button><button data-s="windows-quick">${pt('more')}</button></div>`;
+  p.querySelectorAll('.acts button').forEach(b => b.onclick = () => { closePanel(); pywebview.api.open_settings(b.dataset.s); });
+  const vol = p.querySelector('#pVol'), volN = p.querySelector('#pVolN'), ico = p.querySelector('.row .ico');
+  let vt; vol.oninput = () => { volN.textContent = vol.value; clearTimeout(vt); vt = setTimeout(() => pywebview.api.set_volume(+vol.value, null), 60); };
+  ico.onclick = () => { ico.classList.toggle('muted'); pywebview.api.set_volume(null, ico.classList.contains('muted')); };
+  const br = p.querySelector('#pBr'), brN = p.querySelector('#pBrN');
+  let bt; br.oninput = () => { brN.textContent = br.value; clearTimeout(bt); bt = setTimeout(() => pywebview.api.set_brightness(+br.value), 250); };
+  vol.value = 50; volN.textContent = '';
+  pywebview.api.quick_state().then(s => {
+    if (!p.isConnected) return;
+    if (s.vol != null) { vol.value = s.vol; volN.textContent = s.vol; ico.classList.toggle('muted', !!s.mute); } else p.querySelector('.row').classList.add('off');
+    p.querySelector('.ssid').textContent = s.ssid || '';
+    const box = p.querySelector('.nets');
+    box.innerHTML = s.nets.length ? s.nets.map(n => `<div class="net${n.ssid === s.ssid ? ' cur' : ''}" data-s="${esc(n.ssid)}">${BARS(n.signal)}<span>${esc(n.ssid)}</span>${n.secure ? '<small>🔒</small>' : ''}<em>${n.ssid === s.ssid ? pt('conn') : ''}</em></div>`).join('')
+      : `<div class="muted">${pt('none')}</div>`;
+    box.querySelectorAll('.net:not(.cur)').forEach(el => el.onclick = () => {
+      el.querySelector('em').textContent = pt('joining');
+      pywebview.api.wifi_connect(el.dataset.s).then(r => { if (r === 'settings') closePanel(); else setTimeout(() => p.isConnected && quickPanelRefresh(p), 2500); });
+    });
+    placePanel(p, p._btn || $('#quick'));
+  }).catch(() => {});
+  pywebview.api.brightness().then(v => { if (v == null || !p.isConnected) return; p.querySelector('#pBrRow').hidden = false; br.value = v; brN.textContent = v; placePanel(p, p._btn || $('#quick')); }).catch(() => {});
+}
+function quickPanelRefresh(p) { const b = p._btn; p.remove(); togglePanel('quick', b || $('#quick')); }
+function clockPanel(p) {
+  const lang = cfg && cfg.lang === 'fa' ? 'fa-IR' : (cfg && cfg.lang) || 'en';
+  const now = new Date();
+  let view = new Date(now.getFullYear(), now.getMonth(), 1);
+  const draw = () => {
+    const t = new Date();
+    const time = t.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const day = t.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const pers = t.toLocaleDateString('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' });
+    p.querySelector('.big').textContent = time; p.querySelector('.day').textContent = day; p.querySelector('.alt').textContent = pers;
+  };
+  const cal = () => {
+    const y = view.getFullYear(), m = view.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    const wd = [...Array(7)].map((_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(lang, { weekday: 'narrow' }));
+    let h = wd.map(w => `<b>${w}</b>`).join('');
+    for (let i = 0; i < first; i++) h += '<span></span>';
+    for (let d = 1; d <= days; d++) {
+      const isT = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
+      h += `<span class="${isT ? 'today' : ''}">${new Date(y, m, d).toLocaleDateString(lang, { day: 'numeric' })}</span>`;
+    }
+    p.querySelector('.mon').textContent = view.toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+    p.querySelector('.grid').innerHTML = h;
+  };
+  p.innerHTML = `<div class="big"></div><div class="day"></div><div class="alt"></div>
+    <div class="cal"><div class="ch"><button class="prev">‹</button><span class="mon"></span><button class="next">›</button></div><div class="grid"></div></div>
+    <div class="acts"><button data-s="windows-notes">${pt('notes')}</button><button data-s="time">${pt('time')}</button><button class="tod">${pt('today')}</button></div>`;
+  p.querySelector('.prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); cal(); };
+  p.querySelector('.next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); cal(); };
+  p.querySelector('.tod').onclick = () => { view = new Date(now.getFullYear(), now.getMonth(), 1); cal(); };
+  p.querySelectorAll('.acts button[data-s]').forEach(b => b.onclick = () => { closePanel(); pywebview.api.open_settings(b.dataset.s); });
+  if (p.dir === 'rtl') { p.querySelector('.prev').textContent = '›'; p.querySelector('.next').textContent = '‹'; }
+  draw(); cal(); p._t = setInterval(draw, 1000);
+}
 function closeMenu() { const m = $('#menu'); if (m) { m.remove(); syncRegion.last = ''; syncRegion(); } }
 
 function tip(text, el) {
@@ -348,15 +456,21 @@ const CURVES = {
   wavy: x => (Math.sin(x * Math.PI * 2) + 1) / 2, vee: x => Math.abs(x), peak: x => 1 - Math.abs(x),
   stairs: x => (x + 1) / 2, zigzag: (x, i) => i % 2, ripple: x => (Math.cos(x * Math.PI * 3) + 1) / 2,
   hill: x => Math.exp(-x * x * 3), sway: x => (Math.sin(x * Math.PI) + 1) / 2,
+  // heartbeat: flat, then the spike of a heart line, again and again
+  heartbeat: (x, i) => [0.15, 0.1, 0.95, 0, 0.45, 0.12][i % 6],
+  helix: (x, i) => (Math.sin(i * 1.15) + 1) / 2, bounce: x => Math.abs(Math.sin(x * Math.PI * 2)),
+  tide: x => (Math.sin(x * Math.PI * 1.5 + 0.6) + 1) / 2,
 };
 function shape() {
   const its = [...document.querySelectorAll('#items .item')], n = its.length, st = cfg ? cfg.style : '';
-  const sz = cfg ? cfg.size : 40, f = EDGE() === 'bottom' ? CURVES[st] : null;   // curves only bend upward from the bottom
+  const sz = cfg ? cfg.size : 40, f = CURVES[st] || null, e = EDGE();   // on every edge the curve bends towards the middle of the screen
   const bend = Math.round(Math.min(sz * 0.75, 12 + n * 1.5));
   document.documentElement.style.setProperty('--bend', bend + 'px');
   its.forEach((el, i) => {
     const x = n > 1 ? (i / (n - 1)) * 2 - 1 : 0;
-    el.style.marginBottom = f ? (bend * f(x, i)).toFixed(1) + 'px' : '';
+    const d = f ? bend * f(x, i) : 0;
+    el.style.marginBottom = f && e === 'bottom' ? d.toFixed(1) + 'px' : '';
+    el.style.translate = !f || e === 'bottom' ? '' : e === 'top' ? `0 ${d.toFixed(1)}px` : e === 'left' ? `${d.toFixed(1)}px 0` : `${(-d).toFixed(1)}px 0`;
     el.style.setProperty('--ry', st === 'coverflow' ? (x * -50).toFixed(1) + 'deg' : '0deg');
     el.style.setProperty('--i', i);
   });
@@ -365,7 +479,7 @@ function shape() {
 // tell the window which part is the dock (plus head-room for magnified icons and the tooltip)
 function syncRegion(wide) {
   const k = window.devicePixelRatio || 1;
-  if (wide !== true && ($('#menu') || $('#thumbs'))) return;  // a menu or the previews are open: keep the wide area
+  if (wide !== true && ($('#menu') || $('#thumbs') || $('#panel'))) return;  // a menu or the previews are open: keep the wide area
   if (wide === true) { syncRegion.last = 'wide'; pywebview.api.set_region(0, 0, innerWidth * k, innerHeight * k, 0); return; }
   if (magnify.on) return;                                     // Mac style: the dock is growing under the mouse
   const r = $('#dock').getBoundingClientRect(), e = EDGE();
