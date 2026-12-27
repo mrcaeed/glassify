@@ -1,0 +1,4 @@
+{
+  "en": "Glassy 1.3.3: every release now says how to check the installer is genuine: a link to the exact source code it was built from, its SHA-256 shown on the page and in a .sha256 file, and a one-line PowerShell check.",
+  "fa": "Glassy 1.3.3: هر نسخه حالا میگه چطور مطمئن بشی فایل نصب سالمه: لینک به کد دقیقی که ازش ساخته شده، کد SHA-256 فایل روی صفحه و توی یه فایل جدا، و یه دستور یه‌خطی PowerShell برای چک کردنش."
+}

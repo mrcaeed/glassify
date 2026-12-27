@@ -70,6 +70,8 @@ jobs:
           $notes = Get-Content "docs\releases\$ver.json" -Raw | ConvertFrom-Json
           $manifest = [ordered]@{ version = $ver; url = "https://github.com/${{ github.repository }}/releases/download/v$ver/Glassify-Setup-$ver.exe"; sha256 = $sha; notes = $notes }
           [IO.File]::WriteAllText("$PWD\latest.json", ($manifest | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
-          $body = "## Glassy $ver`n`n- $($notes.en.Substring($notes.en.IndexOf(':') + 2))`n`nSHA-256: ``$sha``"
+          [IO.File]::WriteAllText("$PWD\Glassify-Setup-$ver.exe.sha256", "$sha  Glassify-Setup-$ver.exe`n", (New-Object Text.UTF8Encoding $false))
+          $tpl = Get-Content "docs\release-body.md" -Raw
+          $body = $tpl.Replace('{ver}', $ver).Replace('{sha}', $sha).Replace('{repo}', '${{ github.repository }}').Replace('{en}', $notes.en.Substring($notes.en.IndexOf(':') + 2)).Replace('{fa}', $notes.fa.Substring($notes.fa.IndexOf(':') + 2))
           [IO.File]::WriteAllText("$PWD\notes.md", $body, (New-Object Text.UTF8Encoding $false))
-          gh release create "v$ver" $setup --target "${{ github.sha }}" latest.json --title "Glassy $ver" --notes-file notes.md --latest
+          gh release create "v$ver" $setup "Glassify-Setup-$ver.exe.sha256" --target "${{ github.sha }}" latest.json --title "Glassy $ver" --notes-file notes.md --latest
