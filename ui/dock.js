@@ -143,6 +143,9 @@ function bind() {
   // tray corner
   $('#peek').onclick = () => pywebview.api.peek(rectOf($('#peek')));
   $('#quick').onclick = e => { e.stopPropagation(); togglePanel('quick', $('#quick')); };
+  // mouse wheel over the Wi-Fi/sound button: volume up or down, like the Windows taskbar
+  $('#quick').addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation();
+    pywebview.api.volume_step(e.deltaY < 0 ? 2 : -2).then(v => { const s = $('#pVol'); if (s && v != null) { s.value = v; $('#pVolN').textContent = v; } tip((cfg && cfg.lang === 'fa' ? 'صدا ' : 'Volume ') + (v ?? ''), $('#quick')); }); }, { passive: false });
   $('#lang').onclick = async () => {
     // the new language shows on the button as soon as Windows has switched (no waiting for the next check)
     let r = null; try { r = await pywebview.api.switch_lang(); } catch (e) { }
@@ -358,6 +361,9 @@ function quickPanel(p) {
   let vt; vol.oninput = () => { volN.textContent = vol.value; clearTimeout(vt); vt = setTimeout(() => pywebview.api.set_volume(+vol.value, null), 60); };
   ico.onclick = () => { ico.classList.toggle('muted'); pywebview.api.set_volume(null, ico.classList.contains('muted')); };
   const br = p.querySelector('#pBr'), brN = p.querySelector('#pBrN');
+  // the wheel moves any slider in the panel
+  p.querySelectorAll('input[type=range]').forEach(r => r.closest('.row').addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation();
+    r.value = Math.max(0, Math.min(100, +r.value + (e.deltaY < 0 ? 2 : -2))); r.dispatchEvent(new Event('input')); }, { passive: false }));
   let bt; br.oninput = () => { brN.textContent = br.value; clearTimeout(bt); bt = setTimeout(() => pywebview.api.set_brightness(+br.value), 250); };
   vol.value = 50; volN.textContent = '';
   pywebview.api.quick_state().then(s => {
