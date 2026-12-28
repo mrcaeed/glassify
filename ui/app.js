@@ -86,6 +86,14 @@ let S = null, state = null, appImgs = [], baseEn = {};
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+Object.assign(T.fa, { 'nav.widgets': 'ویجت‌ها', 'wg.title': 'ویجت‌ها', 'wg.lead': 'ویجت‌های شیشه‌ای برای دسکتاپ. روی هر کدوم بزنی روی دسکتاپ میاد، بعد هر جا خواستی بکشش. با کلیک راست روی ویجت، طرحش رو عوض کن یا حذفش کن.',
+  'wg.tb': 'روی تسک‌بار', 'wg.tbHint': 'ویجت‌های کوچیک درست روی تسک‌بار Glassy. انتخابشون کن، بعد بگو کجای نوار باشن.', 'wg.where': 'کجای تسک‌بار',
+  'wg.atStart': 'اول نوار', 'wg.atEnd': 'بعد از برنامه‌ها', 'wg.atTray': 'کنار ساعت', 'wg.tbOff': 'برای دیدنشون تسک‌بار Glassy رو از صفحه‌ی تسک‌بار روشن کن.', 'wg.news': 'اخبار از',
+  'wg.city': 'شهر آب‌وهوا', 'wg.mine': 'روی دسکتاپ:', 'wg.added': 'روی دسکتاپ اومد ✓', 'wg.none': 'هنوز ویجتی نذاشتی' });
+Object.assign(T.en, { 'nav.widgets': 'Widgets', 'wg.title': 'Widgets', 'wg.lead': 'Glass widgets for your desktop. Click one to put it on the desktop, then drag it wherever you like. Right-click a widget to change its look or remove it.',
+  'wg.tb': 'On the taskbar', 'wg.tbHint': "Small widgets right on Glassy's taskbar. Pick them, then choose where on the bar they sit.", 'wg.where': 'Where on the taskbar',
+  'wg.atStart': 'Start', 'wg.atEnd': 'After the apps', 'wg.atTray': 'By the clock', 'wg.tbOff': "Turn on Glassy's taskbar (Taskbar page) to see them.", 'wg.news': 'News from',
+  'wg.city': 'Weather city', 'wg.mine': 'On the desktop:', 'wg.added': 'Added to the desktop ✓', 'wg.none': 'No widgets yet' });
 const tr = k => (S.lang === 'fa' ? T.fa[k] : S.lang === 'en' ? T.en[k] : (I18N[S.lang] || {})[k]) || T.en[k] || baseEn[k] || k;
 let customIcons = {};
 const img = (theme, n) => theme.startsWith('custom-') ? (customIcons[n] || '') : `img/${S.material === 'frosted' ? 'themes-frosted' : 'themes'}/${theme}/${n}.png`;
@@ -813,8 +821,9 @@ async function init() {
     const opts = $('#tbOpts'); if (curPage === 'windows') $('aside.preview').appendChild(opts); else $('#dockDesigns').after(opts);
     if (curPage === 'apps') { if (!stylesLoaded) loadStyles(); if (!apps) loadApps(); }
     if (curPage === 'bg' && !bgLoaded) { bgLoaded = true; }
+    if (curPage === 'widgets') openWidgets();
     // pages whose choices take effect on click have no "Apply glass" button
-    const instant = ['bg', 'windows', 'settings', 'about', 'restore'].includes(curPage);
+    const instant = ['bg', 'windows', 'widgets', 'settings', 'about', 'restore'].includes(curPage);
     $('#applyBtn').hidden = instant;
     if (!$('#applyBtn').disabled) $('#statusText').textContent = instant ? tr('st.instant') : tr('st.ready');
     syncPageApply();
@@ -1007,3 +1016,52 @@ function fanWatch() {
     $('#fanSet').onclick = () => { bgSelect($('#fanSet'), 'animated', r.path, r.name); bgApply(); };
   }, 2000);
 }
+// ---------------------------------------------------------------- desktop widgets
+const WG_NAMES = { clock: ['ساعت', 'Clock'], analog: ['عقربه‌ای', 'Analog'], flip: ['ورقی', 'Flip'], date: ['تاریخ', 'Date'], calendar: ['تقویم', 'Calendar'],
+  weather: ['آب‌وهوا', 'Weather'], music: ['موزیک', 'Music'], system: ['سیستم', 'System'], battery: ['باتری', 'Battery'], notes: ['یادداشت', 'Notes'],
+  countdown: ['تا نوروز', 'Countdown'], world: ['ساعت دنیا', 'World'], quote: ['جمله', 'Quote'], orbit: ['مداری', 'Orbit'], binary: ['باینری', 'Binary'],
+  cpugraph: ['نمودار', 'CPU graph'], terminal: ['ترمینال', 'Terminal'], reactor: ['هسته', 'Core'], rates: ['ارز و سکه', 'Currency'], news: ['اخبار', 'News'] };
+const TB_MINIS = [['weather', '🌤️ آب‌وهوا', '🌤️ Weather'], ['usd', '💵 دلار', '💵 Dollar'], ['eur', '💶 یورو', '💶 Euro'], ['coin', '🪙 سکه', '🪙 Coin'],
+  ['cpu', '⚙️ پردازنده', '⚙️ CPU'], ['ram', '🧠 رم', '🧠 Memory'], ['battery', '🔋 باتری', '🔋 Battery'], ['date', '📅 تاریخ شمسی', '📅 Persian date']];
+async function renderTbMinis() {
+  const st = await pywebview.api.dock_widgets().catch(() => null); if (!st || !st.keys) return;
+  const fa = S.lang === 'fa', box = $('#wgTbKeys');
+  box.innerHTML = TB_MINIS.map(([k, f, e]) => `<button data-k="${k}" class="${st.keys.includes(k) ? 'on' : ''}">${fa ? f : e}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = async () => { b.classList.toggle('on');
+    await pywebview.api.dock_widgets([...box.querySelectorAll('button.on')].map(x => x.dataset.k), null); });
+  $$('#wgTbAt button').forEach(b => { b.classList.toggle('on', b.dataset.v === st.at);
+    b.onclick = async () => { $$('#wgTbAt button').forEach(x => x.classList.toggle('on', x === b)); await pywebview.api.dock_widgets(null, b.dataset.v); }; });
+  $('#wgTbOff').hidden = !!st.dock;
+}
+async function renderMyWidgets() {
+  const ws = await pywebview.api.widgets_list().catch(() => []), box = $('#wgMine');
+  box.innerHTML = `<b>${tr('wg.mine')}</b> ` + (ws.length ? ws.map(w => `<span class="wgchip">${(WG_NAMES[w.kind] || [w.kind, w.kind])[S.lang === 'fa' ? 0 : 1]}<i data-id="${w.id}" title="✕">✕</i></span>`).join('') : `<span class="muted">${tr('wg.none')}</span>`);
+  box.querySelectorAll('i[data-id]').forEach(i => i.onclick = async () => { await pywebview.api.widget_remove(i.dataset.id); renderMyWidgets(); });
+}
+// the looks, shown one at a time above the gallery (every widget comes in every look)
+const WG_SKINS = [['glass', 'شیشه‌ای', 'Glass', 'rgba(255,255,255,.55)'], ['smoke', 'دودی', 'Smoke', '#23252f'], ['neon', 'نئون', 'Neon', '#00f0ff'],
+  ['aurora', 'شفق', 'Aurora', 'linear-gradient(135deg,#12c2a0,#6a5cff,#ff5fa0)'], ['sunset', 'غروب', 'Sunset', 'linear-gradient(#ff7a45,#c2367a)'],
+  ['ocean', 'اقیانوس', 'Ocean', '#0e5aaa'], ['paper', 'کاغذی', 'Paper', '#f4efe6'], ['mono', 'خطی', 'Outline', 'transparent'],
+  ['hud', 'HUD', 'HUD', '#06283d'], ['holo', 'هولوگرام', 'Hologram', 'linear-gradient(135deg,#a8fff8,#ffb3f5,#b9a8ff)'], ['matrix', 'ماتریکس', 'Matrix', '#03300c'],
+  ['cyber', 'سایبرپانک', 'Cyberpunk', 'linear-gradient(135deg,#fcee0a,#ff2a6d)'], ['carbon', 'کربن', 'Carbon', 'repeating-linear-gradient(45deg,#1b1b1d 0 3px,#2a2a2e 3px 6px)'],
+  ['chrome', 'کروم', 'Chrome', 'linear-gradient(#fff,#8a929c)']];
+let wgSkin = 'glass';
+function wgGalleryLoad() { $('#wgGallery').src = `widgets.html?gallery=1&pick=1&skins=${wgSkin}&lang=` + (S.lang === 'fa' ? 'fa' : 'en'); }
+function openWidgets() {
+  const f = $('#wgGallery'), fa = S.lang === 'fa';
+  const sk = $('#wgSkins');
+  sk.innerHTML = WG_SKINS.map(([k, f1, e, c]) => `<button data-k="${k}" class="${k === wgSkin ? 'on' : ''}"><i style="background:${c}"></i>${fa ? f1 : e}</button>`).join('');
+  sk.querySelectorAll('button').forEach(b => b.onclick = () => { wgSkin = b.dataset.k; sk.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); wgGalleryLoad(); });
+  if (!f.src) wgGalleryLoad();
+  pywebview.api.widget_city().then(c => { $('#wgCity').value = typeof c === 'string' ? c : ''; });
+  $('#wgCity').onchange = () => pywebview.api.widget_city($('#wgCity').value.trim());
+  renderMyWidgets(); renderTbMinis();
+  pywebview.api.widget_news().then(n => { if (!n || !n.all) return; const sel = $('#wgNews');
+    sel.innerHTML = n.all.map(([k, t]) => `<option value="${k}"${k === n.key ? ' selected' : ''}>${t}</option>`).join('');
+    sel.onchange = () => pywebview.api.widget_news(sel.value); });
+}
+addEventListener('message', async e => {
+  const a = e.data && e.data.addWidget; if (!a) return;
+  await pywebview.api.widget_add(a[0], a[1]);
+  $('#statusText').textContent = tr('wg.added'); renderMyWidgets();
+});

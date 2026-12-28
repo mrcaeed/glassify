@@ -28,6 +28,7 @@
       <a data-page="icons"><i>&#xE8B9;</i><span data-i18n="nav.icons">Icons</span></a>
       <a data-page="apps"><i>&#xE71D;</i><span data-i18n="nav.apps">Apps</span></a>
       <a data-page="windows"><i>&#xE737;</i><span data-i18n="nav.windows">Taskbar</span></a>
+      <a data-page="widgets"><i>&#xF0E2;</i><span data-i18n="nav.widgets">Widgets</span></a>
       <a data-page="bg"><i>&#xE91B;</i><span data-i18n="nav.bg">Backgrounds</span></a>
         <a data-page="auto"><i>&#xE895;</i><span data-i18n="nav.auto">Automatic</span></a>
       <a data-page="restore"><i>&#xE777;</i><span data-i18n="nav.restore">Backup &amp; restore</span></a>
@@ -138,6 +139,17 @@
           <div class="sliderrow"><span data-i18n="tb.media">Music bar: what is playing, on glass, with play/pause</span><label class="toggle"><input type="checkbox" id="dockMedia"><span></span></label></div>
           </div>
         </div>
+      </section>
+      <section class="page" id="page-widgets">
+        <div class="pagehead"><h1 data-i18n="wg.title">Widgets</h1></div>
+        <p class="lead" data-i18n="wg.lead">Glass widgets for your desktop. Click one to put it on the desktop, then drag it wherever you like. Right-click a widget to change its look or remove it.</p>
+        <div class="card wgtb"><h3 data-i18n="wg.tb">On the taskbar</h3><p class="muted" data-i18n="wg.tbHint">Small widgets right on Glassy's taskbar. Pick them, then choose where on the bar they sit.</p>
+          <div class="seg wrap" id="wgTbKeys"></div>
+          <div class="sliderrow"><span data-i18n="wg.where">Where on the taskbar</span><div class="seg" id="wgTbAt"><button data-v="start" data-i18n="wg.atStart">Start</button><button data-v="end" data-i18n="wg.atEnd">After the apps</button><button data-v="tray" data-i18n="wg.atTray">By the clock</button></div></div>
+          <p class="muted" id="wgTbOff" hidden data-i18n="wg.tbOff">Turn on Glassy's taskbar (Taskbar page) to see them.</p></div>
+        <div class="wgbar"><label><span data-i18n="wg.city">Weather city</span> <input id="wgCity" placeholder="Tehran"></label><label><span data-i18n="wg.news">News from</span> <select id="wgNews"></select></label><span id="wgMine"></span></div>
+        <div class="seg wrap wgskins" id="wgSkins"></div>
+        <iframe id="wgGallery" title="widgets"></iframe>
       </section>
       <section class="page" id="page-bg">
         <div class="pagehead"><button class="btn ghost defbtn" data-def="bg" title="" data-i18n="def.btn">Default</button><h1 data-i18n="bg.title">Backgrounds</h1></div>

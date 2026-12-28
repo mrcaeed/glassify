@@ -379,5 +379,65 @@ StopAll
 Remove-Item "$data\state\registry.json" -ErrorAction SilentlyContinue
 if ($null -ne $had) { Set-ItemProperty $pers ColorPrevalence $had -Type DWord }
 
+# ---- W: desktop widgets: one window each, on the desktop (no taskbar button), follow the list, quit when none are left
+Add-Type @'
+using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text;
+public static class WgWin {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  public struct RECT { public int L, T, R, B; }
+  public static List<string> Find() {
+    var o = new List<string>();
+    EnumWindows((h, l) => { var s = new StringBuilder(256); GetWindowText(h, s, 256);
+      if (IsWindowVisible(h) && s.ToString() == "Glassy widget") { RECT r; GetWindowRect(h, out r);
+        o.Add(string.Format("{0}x{1} at {2},{3} tool={4}", r.R - r.L, r.B - r.T, r.L, r.T, (GetWindowLong(h, -20) & 0x80) != 0)); }
+      return true; }, IntPtr.Zero);
+    return o;
+  }
+}
+'@
+StopAll
+Remove-Item "$data\widgets.log", "$data\widget-notes.json" -ErrorAction SilentlyContinue
+$wl = @(@{ id = 'clock-1'; kind = 'clock'; skin = 'glass'; x = 900; y = 60 }, @{ id = 'system-1'; kind = 'system'; skin = 'hud'; x = 900; y = 260 }, @{ id = 'weather-1'; kind = 'weather'; skin = 'neon'; x = 900; y = 460 })
+[IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
+Start-Process $Exe -ArgumentList '--widgets'
+$found = @(); for ($i = 0; $i -lt 40 -and $found.Count -lt 3; $i++) { Start-Sleep 1; $found = [WgWin]::Find() }
+Start-Sleep 6
+$found = [WgWin]::Find(); $found | ForEach-Object { "W: $_" }
+Shot 'W-widgets'
+Check ($found.Count -eq 3) 'W: three widgets open on the desktop'
+Check (@($found | Where-Object { $_ -match 'tool=True' }).Count -eq 3) 'W: widgets have no taskbar button'
+Check (@($found | Where-Object { $_ -match 'at 900,' }).Count -eq 3) 'W: widgets open where the list says'
+Check (@($found | Where-Object { $_ -match '^(360x170|360x360|170x170) ' }).Count -eq 3) 'W: widgets have their full size'
+$drawn = @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ drawn ' -ErrorAction SilentlyContinue).Count
+Check ($drawn -ge 3) "W: each widget page loads and draws ($drawn)"
+# size: a widget made 1.5 times bigger opens 1.5 times bigger
+$wl[0].scale = 1.5; [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
+for ($i = 0; $i -lt 15 -and -not ([WgWin]::Find() -match '^540x255 '); $i++) { Start-Sleep 1 }
+Check ([bool]([WgWin]::Find() -match '^540x255 ')) 'W: a widget made bigger gets a bigger window'
+# currency and news widgets fetch their data (internet on the test machine)
+$wl += @{ id = 'rates-1'; kind = 'rates'; skin = 'smoke'; x = 300; y = 60 }, @{ id = 'news-1'; kind = 'news'; skin = 'glass'; x = 300; y = 260 }
+[IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
+for ($i = 0; $i -lt 30 -and [WgWin]::Find().Count -lt 5; $i++) { Start-Sleep 1 }
+Start-Sleep 12; Shot 'W-rates-news'
+Check ([WgWin]::Find().Count -eq 5) 'W: currency and news widgets open'
+Check ([bool](Select-String -Path "$data\widgets.log" -Pattern 'drawn rates-1' -Quiet)) 'W: the currency widget draws'
+$wlog = Get-Content "$data\widgets.log" -Raw -ErrorAction SilentlyContinue
+Check (-not ($wlog -match 'rates usd')) 'W: dollar price fetched'
+"W: news log: $(([regex]::Matches([string]$wlog, 'news [^\r\n]*') | ForEach-Object Value) -join ' | ')"
+$wl = @($wl[0], $wl[1])
+[IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json @($wl[0], $wl[1]) -Depth 3))
+for ($i = 0; $i -lt 20 -and [WgWin]::Find().Count -ne 2; $i++) { Start-Sleep 1 }
+Check ([WgWin]::Find().Count -eq 2) 'W: a removed widget closes'
+[IO.File]::WriteAllText("$data\widgets.json", '[]')
+for ($i = 0; $i -lt 15 -and (Get-Process Glassify -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+Check (-not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'W: the widgets process quits when no widgets are left'
+if (Test-Path "$data\widgets.log") { "== widgets.log"; Get-Content "$data\widgets.log" -Tail 15 }
+StopAll
+
 if ($fail.Count) { "FAILED: $($fail -join '; ')"; exit 1 }
 'all start-up tests passed'

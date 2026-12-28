@@ -1,0 +1,201 @@
+/* Glassy desktop widgets: one page draws any widget (?w=<kind>&s=<skin>), or all of them (?gallery=1) */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none;
+  font-family: "Segoe UI Variable Display", "Segoe UI", Tahoma, sans-serif; color: var(--ink); }
+html:has(body.gallery) { height: auto; min-height: 100%; background: linear-gradient(135deg, #1b2a4a, #3c1f52); }
+body.gallery { height: auto; min-height: 100%; overflow: auto; background: radial-gradient(circle at 20% 10%, #5b6cff, transparent 50%), radial-gradient(circle at 85% 80%, #ff6fb1, transparent 45%), linear-gradient(135deg, #1b2a4a, #3c1f52); }
+#root { height: 100%; }
+body.gallery #root { display: flex; flex-wrap: wrap; gap: 22px; padding: 26px; align-content: flex-start; height: auto; }
+body.gallery h2 { width: 100%; margin: 6px 0 -6px; color: #fff; font-weight: 600; font-size: 18px; letter-spacing: .3px; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+
+.wg { position: relative; box-sizing: border-box; width: 100%; height: 100%; border-radius: var(--r, 28px); overflow: hidden; padding: 18px;
+  color: var(--ink); background: var(--bg); border: 1px solid var(--bd); box-shadow: var(--sh); backdrop-filter: blur(26px) saturate(1.6); -webkit-app-region: drag; }
+body.gallery .wg { flex: none; }
+.wg.s { width: 170px; height: 170px; } .wg.m { width: 360px; height: 170px; } .wg.l { width: 360px; height: 360px; }
+body:not(.gallery) .wg { width: 100% !important; height: 100% !important; }
+.wg::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--shine, none); }
+.wg > * { position: relative; }
+.wg button, .wg textarea, .wg input { -webkit-app-region: no-drag; }
+
+/* ---------- skins ---------- */
+.k-glass  { --bg: linear-gradient(150deg, rgba(255,255,255,.34), rgba(255,255,255,.1)); --bd: rgba(255,255,255,.45); --ink: #fff; --sub: rgba(255,255,255,.75);
+  --acc: #fff; --sh: 0 18px 40px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.6); --shine: linear-gradient(160deg, rgba(255,255,255,.35), transparent 40%); --tr: rgba(255,255,255,.22); }
+.k-smoke  { --bg: linear-gradient(160deg, rgba(30,32,44,.72), rgba(12,13,20,.78)); --bd: rgba(255,255,255,.12); --ink: #f3f4f8; --sub: rgba(255,255,255,.55);
+  --acc: #7aa2ff; --sh: 0 20px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.1); --tr: rgba(255,255,255,.1); }
+.k-neon   { --bg: rgba(6,8,20,.82); --bd: rgba(0,240,255,.55); --ink: #d8fcff; --sub: rgba(160,240,255,.65); --acc: #00f0ff;
+  --sh: 0 0 22px rgba(0,240,255,.35), inset 0 0 24px rgba(0,240,255,.12); --tr: rgba(0,240,255,.15); }
+.k-neon .big, .k-neon .ring b { text-shadow: 0 0 10px #00f0ff, 0 0 24px rgba(0,240,255,.6); }
+.k-aurora { --bg: linear-gradient(135deg, rgba(18,194,160,.75), rgba(106,92,255,.75) 55%, rgba(255,95,160,.7)); --bd: rgba(255,255,255,.4); --ink: #fff; --sub: rgba(255,255,255,.8);
+  --acc: #fff; --sh: 0 18px 44px rgba(80,40,160,.45), inset 0 1px 0 rgba(255,255,255,.5); --shine: radial-gradient(circle at 20% 0%, rgba(255,255,255,.4), transparent 50%); --tr: rgba(255,255,255,.25); }
+.k-paper  { --bg: linear-gradient(#fffdf8, #f4efe6); --bd: rgba(0,0,0,.06); --ink: #2b2620; --sub: #8a8174; --acc: #ff7a45;
+  --sh: 0 14px 30px rgba(0,0,0,.22); --tr: rgba(0,0,0,.08); backdrop-filter: none; }
+.k-sunset { --bg: linear-gradient(160deg, rgba(255,122,69,.85), rgba(194,54,122,.85)); --bd: rgba(255,220,200,.5); --ink: #fff; --sub: rgba(255,255,255,.8);
+  --acc: #ffe08a; --sh: 0 18px 44px rgba(194,54,122,.45), inset 0 1px 0 rgba(255,255,255,.45); --tr: rgba(255,255,255,.25); }
+.k-mono   { --bg: rgba(255,255,255,.06); --bd: rgba(255,255,255,.7); --ink: #fff; --sub: rgba(255,255,255,.6); --acc: #fff; --sh: none; --tr: rgba(255,255,255,.18); --r: 22px; }
+.k-ocean  { --bg: linear-gradient(170deg, rgba(14,90,170,.8), rgba(6,30,70,.88)); --bd: rgba(120,200,255,.45); --ink: #e6f4ff; --sub: rgba(190,225,255,.7);
+  --acc: #5ac8fa; --sh: 0 18px 44px rgba(6,30,70,.5), inset 0 1px 0 rgba(255,255,255,.3); --tr: rgba(255,255,255,.15); }
+
+/* ---------- shared bits ---------- */
+.sub { color: var(--sub); font-size: 13px; }
+.big { font-weight: 250; letter-spacing: -1px; line-height: 1; }
+.row { display: flex; align-items: center; gap: 12px; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; min-width: 0; }
+.ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* digital clock */
+.w-clock .big { font-size: 64px; } .w-clock.s .big { font-size: 46px; }
+.w-clock { display: flex; flex-direction: column; justify-content: center; }
+.w-clock .sec { font-size: 20px; color: var(--sub); margin-left: 4px; }
+/* analog clock */
+.w-analog { display: grid; place-items: center; padding: 14px; }
+.w-analog svg { width: 100%; height: 100%; }
+/* flip clock */
+.w-flip { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.w-flip .card { position: relative; width: 120px; height: 120px; border-radius: 16px; background: var(--tr); display: grid; place-items: center; font-size: 72px; font-weight: 600;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); }
+.w-flip .card::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0,0,0,.25); }
+/* word clock / date */
+.w-date { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.w-date .dn { font-size: 74px; font-weight: 300; line-height: 1; color: var(--acc); }
+.w-date .wd { font-size: 15px; text-transform: uppercase; letter-spacing: 2px; color: var(--sub); }
+/* calendar */
+.w-calendar .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.w-calendar .head b { font-size: 20px; font-weight: 600; }
+.w-calendar .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 14px; }
+.w-calendar .grid i { font-style: normal; color: var(--sub); font-size: 12px; padding-bottom: 4px; }
+.w-calendar .grid span { padding: 6px 0; border-radius: 50%; }
+.w-calendar .grid span.t { background: var(--acc); color: var(--bgink, #222); font-weight: 700; box-shadow: 0 0 12px var(--acc); }
+.k-smoke .w-calendar .grid span.t, .k-neon .w-calendar .grid span.t, .k-ocean .w-calendar .grid span.t { color: #061020; }
+.w-calendar .pers { margin-top: 10px; text-align: center; }
+/* weather */
+.w-weather .big { font-size: 58px; }
+.w-weather .ico { font-size: 54px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+.w-weather .days { display: flex; justify-content: space-between; margin-top: 12px; }
+.w-weather .days div { text-align: center; font-size: 13px; }
+.w-weather .days em { display: block; font-style: normal; font-size: 22px; margin: 2px 0; }
+/* music */
+.w-music .art { width: 96px; height: 96px; border-radius: 18px; background: var(--tr) center / cover; flex: none; box-shadow: 0 8px 20px rgba(0,0,0,.3); display: grid; place-items: center; font-size: 36px; }
+.w-music .t { font-size: 18px; font-weight: 600; }
+.w-music .ctl { display: flex; gap: 10px; margin-top: 12px; }
+.w-music button { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--tr); color: var(--ink); font-size: 15px; cursor: pointer; }
+.w-music button.pp { width: 46px; height: 46px; background: var(--acc); color: #111; font-size: 17px; }
+.w-music .bar { height: 4px; border-radius: 4px; background: var(--tr); margin-top: 12px; overflow: hidden; }
+.w-music .bar i { display: block; height: 100%; width: 42%; background: var(--acc); }
+/* system: rings */
+.w-system { display: flex; justify-content: space-around; align-items: center; }
+.ring { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
+.w-system.s .ring { width: 62px; height: 62px; }
+.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring b { font-size: 20px; font-weight: 600; } .w-system.s .ring b { font-size: 14px; }
+.ring small { position: absolute; bottom: -20px; font-size: 12px; color: var(--sub); }
+.w-system.s { flex-wrap: wrap; align-content: space-around; padding: 14px 10px 24px; }
+/* battery */
+.w-battery { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }
+.w-battery .cell { width: 96px; height: 46px; border-radius: 12px; border: 3px solid var(--ink); position: relative; padding: 4px; box-sizing: border-box; }
+.w-battery .cell::after { content: ""; position: absolute; right: -9px; top: 12px; width: 5px; height: 16px; border-radius: 0 4px 4px 0; background: var(--ink); }
+.w-battery .cell i { display: block; height: 100%; border-radius: 6px; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+.w-battery b { font-size: 26px; }
+/* notes */
+.w-notes textarea { width: 100%; height: calc(100% - 26px); background: transparent; border: 0; outline: 0; resize: none; color: var(--ink);
+  font: 16px/1.5 "Segoe UI", Tahoma, sans-serif; }
+.w-notes .sub { margin-bottom: 4px; }
+/* countdown */
+.w-countdown { display: flex; flex-direction: column; justify-content: center; }
+.w-countdown .big { font-size: 56px; color: var(--acc); }
+/* world clocks */
+.w-world { display: flex; justify-content: space-between; align-items: center; }
+.w-world > div { text-align: center; flex: 1; }
+.w-world b { display: block; font-size: 30px; font-weight: 300; margin: 4px 0; }
+/* quote of the day */
+.w-quote { display: flex; flex-direction: column; justify-content: center; }
+.w-quote p { margin: 0; font-size: 18px; line-height: 1.45; font-weight: 500; }
+.w-quote .sub { margin-top: 8px; }
+/* the widget's own little menu (right click) */
+#wmenu { position: fixed; z-index: 9; right: 8px; top: 8px; padding: 6px; border-radius: 14px; background: rgba(20,22,32,.9); color: #fff; font-size: 12px; -webkit-app-region: no-drag;
+  display: grid; grid-template-columns: repeat(7, 22px); gap: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+#wmenu i { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 1px solid rgba(255,255,255,.5); }
+#wmenu button { grid-column: span 7; border: 0; border-radius: 8px; padding: 5px; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; font: inherit; }
+
+/* ===================== tech skins ===================== */
+/* HUD: a sci-fi head-up display: dark glass, cyan lines, corner brackets and scan lines */
+.k-hud { --bg: linear-gradient(180deg, rgba(4,26,44,.82), rgba(2,12,24,.9)); --bd: rgba(80,220,255,.35); --ink: #bff4ff; --sub: rgba(120,220,255,.6); --acc: #3ee0ff; --tr: rgba(62,224,255,.14);
+  --sh: 0 0 0 1px rgba(62,224,255,.1), 0 0 30px rgba(62,224,255,.18), inset 0 0 40px rgba(62,224,255,.08); --r: 6px;
+  --shine: repeating-linear-gradient(0deg, rgba(62,224,255,.05) 0 1px, transparent 1px 3px); font-family: "Cascadia Code", Consolas, "Segoe UI", monospace; }
+.k-hud::after { content: ""; position: absolute; inset: 6px; pointer-events: none;
+  background: linear-gradient(var(--acc), var(--acc)) 0 0 / 16px 2px, linear-gradient(var(--acc), var(--acc)) 0 0 / 2px 16px,
+              linear-gradient(var(--acc), var(--acc)) 100% 0 / 16px 2px, linear-gradient(var(--acc), var(--acc)) 100% 0 / 2px 16px,
+              linear-gradient(var(--acc), var(--acc)) 0 100% / 16px 2px, linear-gradient(var(--acc), var(--acc)) 0 100% / 2px 16px,
+              linear-gradient(var(--acc), var(--acc)) 100% 100% / 16px 2px, linear-gradient(var(--acc), var(--acc)) 100% 100% / 2px 16px;
+  background-repeat: no-repeat; filter: drop-shadow(0 0 4px var(--acc)); }
+.k-hud .big, .k-hud b, .k-hud .dn { text-shadow: 0 0 12px rgba(62,224,255,.7); }
+/* Holo: holographic foil that shifts colour */
+.k-holo { --bg: linear-gradient(125deg, rgba(168,255,248,.75), rgba(255,179,245,.7) 35%, rgba(185,168,255,.72) 65%, rgba(168,236,255,.75)); --bd: rgba(255,255,255,.8);
+  --ink: #2a1b4a; --sub: rgba(42,27,74,.65); --acc: #7b3dff; --tr: rgba(255,255,255,.4); --sh: 0 18px 44px rgba(123,61,255,.35), inset 0 1px 0 #fff;
+  --shine: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 45%, transparent 60%); background-size: 200% 200%; animation: holo 8s ease-in-out infinite alternate; }
+@keyframes holo { to { background-position: 100% 100%; } }
+/* Matrix: green terminal glow */
+.k-matrix { --bg: radial-gradient(circle at 50% 0%, rgba(0,60,20,.85), rgba(0,10,3,.92)); --bd: rgba(0,255,90,.35); --ink: #7dff9e; --sub: rgba(0,255,90,.55); --acc: #00ff5a;
+  --tr: rgba(0,255,90,.13); --sh: 0 0 26px rgba(0,255,90,.22), inset 0 0 30px rgba(0,255,90,.08); --r: 10px; font-family: "Cascadia Code", Consolas, monospace;
+  --shine: repeating-linear-gradient(0deg, rgba(0,255,90,.04) 0 1px, transparent 1px 3px); }
+.k-matrix .big, .k-matrix b, .k-matrix .dn { text-shadow: 0 0 10px #00ff5a; }
+/* Cyber: yellow and hot pink, cut corners */
+.k-cyber { --bg: linear-gradient(135deg, rgba(20,10,30,.92), rgba(40,6,40,.9)); --bd: #fcee0a; --ink: #fcee0a; --sub: rgba(255,42,109,.9); --acc: #ff2a6d; --tr: rgba(252,238,10,.15);
+  --sh: 6px 6px 0 #ff2a6d, 0 0 28px rgba(255,42,109,.35); --r: 0; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+.k-cyber .big, .k-cyber .dn { text-shadow: 3px 0 #ff2a6d, -2px 0 #05d9e8; }
+/* Carbon: carbon fibre with a racing-red accent */
+.k-carbon { --bg: repeating-linear-gradient(45deg, #1b1b1d 0 4px, #232326 4px 8px), #1b1b1d; --bd: rgba(255,255,255,.1); --ink: #f2f2f2; --sub: #8b8b90; --acc: #ff3b30;
+  --tr: rgba(255,255,255,.09); --sh: 0 16px 36px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12); --shine: linear-gradient(160deg, rgba(255,255,255,.12), transparent 35%); backdrop-filter: none; }
+/* Chrome: liquid metal */
+.k-chrome { --bg: linear-gradient(180deg, #fdfdfd, #c9cdd3 45%, #9aa1aa 50%, #d9dce0 75%, #f3f4f6); --bd: rgba(255,255,255,.9); --ink: #1e2228; --sub: #4c535c; --acc: #0a84ff;
+  --tr: rgba(0,0,0,.12); --sh: 0 16px 36px rgba(0,0,0,.4), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.25); backdrop-filter: none; }
+
+/* ===================== tech widgets ===================== */
+.w-orbit { padding: 8px; display: grid; place-items: center; } .w-orbit svg { width: 100%; height: 100%; }
+.w-binary { display: grid; place-items: center; }
+.bin { display: flex; align-items: flex-end; gap: 8px; }
+.bc { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.bc i { width: 18px; height: 18px; border-radius: 50%; background: var(--tr); transition: .3s; }
+.bc i.on { background: var(--acc); box-shadow: 0 0 10px var(--acc), 0 0 2px #fff inset; }
+.bc i.x { visibility: hidden; }
+.bc small { color: var(--sub); font-size: 11px; margin-top: 2px; font-family: Consolas, monospace; }
+.bin .gap { width: 6px; }
+.w-cpugraph { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
+.w-cpugraph .ttl { font-size: 14px; letter-spacing: 1px; } .w-cpugraph .val { font-size: 22px; color: var(--acc); }
+.w-cpugraph .graph { width: 100%; flex: 1; }
+.w-terminal pre { margin: 0; font: 13px/1.55 "Cascadia Code", Consolas, monospace; color: var(--ink); white-space: pre; }
+.w-terminal .cur { animation: blink 1s steps(1) infinite; color: var(--acc); }
+@keyframes blink { 50% { opacity: 0; } }
+.w-reactor { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.core { position: relative; width: 100px; height: 100px; display: grid; place-items: center; }
+.core > div { position: absolute; border-radius: 50%; }
+.core .r1 { inset: 0; background: conic-gradient(var(--acc) calc(var(--v) * 1%), var(--tr) 0); -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%); mask: radial-gradient(circle, transparent 60%, #000 61%); filter: drop-shadow(0 0 6px var(--acc)); }
+.core .r2 { inset: 14px; border: 2px dashed var(--acc); opacity: .6; animation: spin 12s linear infinite; }
+.core .r3 { inset: 26px; background: radial-gradient(circle, #fff, var(--acc) 45%, transparent 72%); opacity: .55; animation: pulse 2.4s ease-in-out infinite; }
+.core b { position: relative; font-size: 18px; text-shadow: 0 0 8px var(--acc); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { opacity: .9; transform: scale(1.08); } }
+/* inside Glassy's Widgets page: smaller, and each card is a button */
+body.pick { zoom: .52; }
+body.pick .wg { cursor: pointer; transition: transform .18s, box-shadow .18s; -webkit-app-region: no-drag; }
+body.pick .wg:hover { transform: translateY(-4px) scale(1.02); }
+body.pick .wg.added { transform: scale(.94); box-shadow: 0 0 0 4px #4cd964, var(--sh); }
+/* currency */
+.w-rates { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; }
+.rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.rt { display: flex; flex-direction: column; gap: 3px; padding: 8px 2px; border-radius: 14px; background: var(--tr); }
+.rt b { font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
+.rt em { font-style: normal; font-size: 11px; color: var(--sub); }
+.rt em.up { color: #34c759; } .rt em.dn { color: #ff453a; }
+.w-rates .foot { text-align: center; font-size: 11px; }
+/* news */
+.w-news .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.w-news .head b { font-size: 17px; }
+.w-news .items { display: flex; flex-direction: column; gap: 2px; }
+.w-news a { display: block; padding: 7px 8px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; cursor: pointer; color: var(--ink); text-decoration: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid var(--tr); -webkit-app-region: no-drag; }
+.w-news a:hover { background: var(--tr); }
+/* size buttons in the widget menu */
+#wmenu .sz { grid-column: span 7; display: flex; align-items: center; justify-content: space-between; }
+#wmenu .sz b { width: 26px; height: 22px; line-height: 22px; text-align: center; border-radius: 8px; background: rgba(255,255,255,.14); cursor: pointer; font-size: 15px; }
+/* monospace fonts have no Persian letters: Persian text in HUD and Matrix uses Segoe UI so the letters join */
+.k-hud[dir=rtl], .k-matrix[dir=rtl] { font-family: "Segoe UI Variable Display", "Segoe UI", Tahoma, sans-serif; }

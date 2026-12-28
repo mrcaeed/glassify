@@ -881,3 +881,15 @@ body.vertical.gduo .start { border-radius: 18px 18px 0 0; height: auto; width: c
 body.vertical.gduo .scroll { margin: 0 0 10px; border-radius: 0 0 18px 18px; padding: 6px 8px 12px; }
 body.vertical.gduo .tray { height: auto; width: calc(var(--size) + 16px); padding: 10px 0; }
 body.vertical.split .start { margin: 0 0 18px; }
+
+/* ===================== small widgets on the taskbar ===================== */
+.minis { display: flex; align-items: center; gap: 4px; flex: none; }
+.minis[hidden] { display: none; }
+.minis:not(.in-tray) { padding: 0 4px; }
+.tb.mini { gap: 5px; padding: 0 9px; cursor: default; font: 600 13px "Segoe UI Variable Text", "Segoe UI", Tahoma, sans-serif; color: var(--tb-ic, #fff);
+  text-shadow: 0 1px 3px rgba(0,0,0,.5); white-space: nowrap; }
+.minis:not(.in-tray) .tb.mini { background: rgba(255,255,255, calc(var(--a) * .35 + .08)); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; }
+.tb.mini i { font-style: normal; font-size: 14px; text-shadow: none; }
+body.vertical .minis { flex-direction: column; }
+body.vertical .tb.mini { flex-direction: column; gap: 0; height: auto; padding: 4px 0; font-size: 10px; width: calc(var(--size) * .9); }
+body.pills .minis:not(.in-tray) .tb.mini, body.gen .minis:not(.in-tray) .tb.mini { background: var(--pill, var(--gA, rgba(255,255,255,.15))); }

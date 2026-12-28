@@ -988,7 +988,23 @@ class DockApi:
                 "lang": s.get("lang", "en"), "accent": s.get("accent", "#6E73FF"), "blur": bool(s.get("dockBlur", False)),
                 "compact": bool(s.get("dockCompact", False)), "autohide": bool(s.get("dockAutoHide", False)),
                 "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart"),
-                "media": bool(s.get("dockMedia", True)), "edge": EDGE["now"], "tint": wallpaper_tint()}
+                "media": bool(s.get("dockMedia", True)), "edge": EDGE["now"], "tint": wallpaper_tint(),
+                "minis": [k for k in (s.get("dockWidgets") or []) if isinstance(k, str)][:8], "minisAt": s.get("dockWidgetsAt", "tray")}
+
+    def minis(self, keys):
+        """Data for the small widgets on the taskbar (weather, prices, CPU...), from the desktop widgets' own code."""
+        import widgets
+        keys, out = set(keys or []), {}
+        try:
+            if keys & {"cpu", "ram", "battery"}:
+                out["stats"] = widgets.stats()
+            if "weather" in keys:
+                out["weather"] = widgets.weather()
+            if keys & {"usd", "eur", "coin"}:
+                out["rates"] = widgets.rates()
+        except Exception as e:
+            dlog("minis: %s" % e)
+        return out
 
     def _anchor(self, rect):
         """A button on our page (client pixels) as a rectangle on the screen."""
@@ -1265,6 +1281,19 @@ class DockApi:
             self._keys(vk)
             return False
 
+    def volume_step(self, d):
+        """Mouse wheel over the sound button: volume up or down a little; returns the new volume."""
+        try:
+            ev = _endpoint_volume()
+            v = max(0.0, min(1.0, ev.GetMasterVolumeLevelScalar() + float(d) / 100))
+            ev.SetMasterVolumeLevelScalar(v, None)
+            if v > 0 and ev.GetMute():
+                ev.SetMute(0, None)
+            return round(v * 100)
+        except Exception:
+            self._keys(0xAF if d > 0 else 0xAE)
+            return None
+
     def brightness(self):
         """The built-in screen's brightness (laptops), or None for a desktop monitor."""
         try:
@@ -1419,6 +1448,7 @@ class DockApi:
         """Only the dock itself takes mouse clicks; the rest of the strip passes them to the windows behind.
         `dock` is the dock's own rectangle (without the room left for labels), for showing and hiding it."""
         self._rect = (x, y, w, h)
+        self._wide = not dock                          # a panel, menu or previews are open: keep the dock up
         if dock:
             self._dock = tuple(dock)
         try:
@@ -1681,7 +1711,7 @@ def main():
                 at_edge, R = pt.x >= sw - 2, sw
             on_dock = not hidden and L - 8 <= pt.x <= R + 8 and T - 8 <= pt.y <= B + 8
             covered = mode == "always" or dock_covered(h, L, R, T, B)
-            want = at_edge or on_dock or not covered
+            want = at_edge or on_dock or not covered or getattr(api, "_wide", False)
             if want and hidden:
                 on_top(h)
                 slide(h, False); hidden = False; api._away = 0; api._hidden = False; api._sync_blur()
