@@ -259,12 +259,14 @@ def football():
     day = time.strftime("%Y%m%d"); tom = time.strftime("%Y%m%d", time.localtime(time.time() + 86400))
     out, ok = [], False
     for code, fa, en in LEAGUES:
-        try:
-            r = fetch_json("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/scoreboard?dates=%s-%s" % (code, day, tom))
-            ok = True
-        except Exception as e:
-            log("football %s: %s" % (code, e)); continue
-        for ev in r.get("events") or []:
+        evs = []
+        for d in (day, tom):                      # one day per call (a range was refused)
+            try:
+                evs += fetch_json("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/scoreboard?dates=%s" % (code, d)).get("events") or []
+                ok = True
+            except Exception as e:
+                log("football %s %s: %s" % (code, d, e))
+        for ev in evs:
             try:
                 c = ev["competitions"][0]; st = ev.get("status", {}).get("type", {})
                 teams = {t.get("homeAway"): t for t in c.get("competitors", [])}
