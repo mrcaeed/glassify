@@ -86,6 +86,10 @@ let S = null, state = null, appImgs = [], baseEn = {};
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+Object.assign(T.fa, { 'nav.widgets': 'ویجت‌ها', 'wg.title': 'ویجت‌ها', 'wg.lead': 'ویجت‌های شیشه‌ای برای دسکتاپ. روی هر کدوم بزنی روی دسکتاپ میاد، بعد هر جا خواستی بکشش. با کلیک راست روی ویجت، طرحش رو عوض کن یا حذفش کن.',
+  'wg.city': 'شهر آب‌وهوا', 'wg.mine': 'روی دسکتاپ:', 'wg.added': 'روی دسکتاپ اومد ✓', 'wg.none': 'هنوز ویجتی نذاشتی' });
+Object.assign(T.en, { 'nav.widgets': 'Widgets', 'wg.title': 'Widgets', 'wg.lead': 'Glass widgets for your desktop. Click one to put it on the desktop, then drag it wherever you like. Right-click a widget to change its look or remove it.',
+  'wg.city': 'Weather city', 'wg.mine': 'On the desktop:', 'wg.added': 'Added to the desktop ✓', 'wg.none': 'No widgets yet' });
 const tr = k => (S.lang === 'fa' ? T.fa[k] : S.lang === 'en' ? T.en[k] : (I18N[S.lang] || {})[k]) || T.en[k] || baseEn[k] || k;
 let customIcons = {};
 const img = (theme, n) => theme.startsWith('custom-') ? (customIcons[n] || '') : `img/${S.material === 'frosted' ? 'themes-frosted' : 'themes'}/${theme}/${n}.png`;
@@ -813,8 +817,9 @@ async function init() {
     const opts = $('#tbOpts'); if (curPage === 'windows') $('aside.preview').appendChild(opts); else $('#dockDesigns').after(opts);
     if (curPage === 'apps') { if (!stylesLoaded) loadStyles(); if (!apps) loadApps(); }
     if (curPage === 'bg' && !bgLoaded) { bgLoaded = true; }
+    if (curPage === 'widgets') openWidgets();
     // pages whose choices take effect on click have no "Apply glass" button
-    const instant = ['bg', 'windows', 'settings', 'about', 'restore'].includes(curPage);
+    const instant = ['bg', 'windows', 'widgets', 'settings', 'about', 'restore'].includes(curPage);
     $('#applyBtn').hidden = instant;
     if (!$('#applyBtn').disabled) $('#statusText').textContent = instant ? tr('st.instant') : tr('st.ready');
     syncPageApply();
@@ -1007,3 +1012,25 @@ function fanWatch() {
     $('#fanSet').onclick = () => { bgSelect($('#fanSet'), 'animated', r.path, r.name); bgApply(); };
   }, 2000);
 }
+// ---------------------------------------------------------------- desktop widgets
+const WG_NAMES = { clock: ['ساعت', 'Clock'], analog: ['عقربه‌ای', 'Analog'], flip: ['ورقی', 'Flip'], date: ['تاریخ', 'Date'], calendar: ['تقویم', 'Calendar'],
+  weather: ['آب‌وهوا', 'Weather'], music: ['موزیک', 'Music'], system: ['سیستم', 'System'], battery: ['باتری', 'Battery'], notes: ['یادداشت', 'Notes'],
+  countdown: ['تا نوروز', 'Countdown'], world: ['ساعت دنیا', 'World'], quote: ['جمله', 'Quote'], orbit: ['مداری', 'Orbit'], binary: ['باینری', 'Binary'],
+  cpugraph: ['نمودار', 'CPU graph'], terminal: ['ترمینال', 'Terminal'], reactor: ['هسته', 'Core'] };
+async function renderMyWidgets() {
+  const ws = await pywebview.api.widgets_list().catch(() => []), box = $('#wgMine');
+  box.innerHTML = `<b>${tr('wg.mine')}</b> ` + (ws.length ? ws.map(w => `<span class="wgchip">${(WG_NAMES[w.kind] || [w.kind, w.kind])[S.lang === 'fa' ? 0 : 1]}<i data-id="${w.id}" title="✕">✕</i></span>`).join('') : `<span class="muted">${tr('wg.none')}</span>`);
+  box.querySelectorAll('i[data-id]').forEach(i => i.onclick = async () => { await pywebview.api.widget_remove(i.dataset.id); renderMyWidgets(); });
+}
+function openWidgets() {
+  const f = $('#wgGallery');
+  if (!f.src) f.src = 'widgets.html?gallery=1&pick=1&lang=' + (S.lang === 'fa' ? 'fa' : 'en');
+  pywebview.api.widget_city().then(c => { $('#wgCity').value = c || ''; });
+  $('#wgCity').onchange = () => pywebview.api.widget_city($('#wgCity').value.trim());
+  renderMyWidgets();
+}
+addEventListener('message', async e => {
+  const a = e.data && e.data.addWidget; if (!a) return;
+  await pywebview.api.widget_add(a[0], a[1]);
+  $('#statusText').textContent = tr('wg.added'); renderMyWidgets();
+});

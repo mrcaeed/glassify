@@ -1017,6 +1017,29 @@ class Api:
         write_settings(s)
         return {"restore": feats if journal_counts() and any(journal_counts().values()) else []}
 
+    # ---------------------------------------------------------------- desktop widgets
+    def widgets_list(self):
+        import widgets
+        return widgets.load_list()
+
+    def widget_add(self, kind, skin="glass"):
+        import widgets
+        wid = widgets.add_widget(kind, skin or "glass")
+        start_widgets()                      # a running widgets process picks the new one up by itself
+        return wid
+
+    def widget_remove(self, wid):
+        import widgets
+        widgets.remove_widget(wid)
+        return True
+
+    def widget_city(self, city=None):
+        s = load_settings()
+        if city is None:
+            return s.get("widgetCity", "")
+        s["widgetCity"] = str(city)[:80]; self.save_settings(s)
+        return True
+
     def set_dock(self, on):
         s = load_settings(); s["dock"] = bool(on); self.save_settings(s)
         if on and not self.dock_running():
@@ -1353,6 +1376,15 @@ def start_wall(api, name):
     api._wall_proc = subprocess.Popen(args, creationflags=CREATE_NO_WINDOW)
 
 
+def start_widgets():
+    """Glassy's desktop widgets run in their own process (Glassify.exe --widgets); it quits when none are left."""
+    import widgets
+    if widgets.is_running() or not widgets.load_list():
+        return
+    args = [sys.executable, "--widgets"] if FROZEN else [sys.executable, os.path.join(ROOT, "widgets.py")]
+    subprocess.Popen(args, creationflags=CREATE_NO_WINDOW)
+
+
 def start_dock(api):
     args = [sys.executable, "--dock"] if FROZEN else [sys.executable, os.path.join(ROOT, "dock.py")]
     api._dock_proc = subprocess.Popen(args, creationflags=CREATE_NO_WINDOW)
@@ -1441,6 +1473,10 @@ def main():
     if "--dock" in sys.argv:          # the same exe runs Glassify's own taskbar
         import dock
         dock.main()
+        return
+    if "--widgets" in sys.argv:       # ...and the desktop widgets
+        import widgets
+        widgets.main()
         return
     if "--wall" in sys.argv:          # ...and the animated wallpaper
         import wall
@@ -1556,6 +1592,10 @@ def main():
     dock.restore_taskbar_if_needed()      # in case a dock was killed without cleaning up
     if load_settings().get("dock"):
         start_dock(api)
+    try:
+        start_widgets()
+    except Exception as e:
+        api.log("widgets: %s" % e)
     def _catalog():                         # new designs / categories / news, checked once a day in the background
         try:
             import catalog

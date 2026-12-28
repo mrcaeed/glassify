@@ -1,0 +1,326 @@
+"""Glassy desktop widgets: small glass windows (clock, calendar, weather, music, system...) that sit on the desktop.
+
+Runs as its own process (Glassify.exe --widgets). The list of widgets lives in %LOCALAPPDATA%\\Glassify\\widgets.json:
+[{"id", "kind", "skin", "x", "y", "w", "h"}]. The Glassy window adds widgets to that file; this process watches it,
+opens and closes widget windows to match, keeps them on the desktop (behind other windows) and remembers where they
+were dragged to. The page that draws a widget is ui/widgets.html.
+"""
+import ctypes
+import ctypes.wintypes as wt
+import json
+import os
+import shutil
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+import webview
+
+FROZEN = getattr(sys, "frozen", False)
+ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
+RES = getattr(sys, "_MEIPASS", ROOT)
+DATA = os.path.join(os.environ["LOCALAPPDATA"], "Glassify")
+LIST = os.path.join(DATA, "widgets.json")
+NOTES = os.path.join(DATA, "widget-notes.json")
+SETTINGS = os.path.join(DATA, "settings.json")
+MUTEX = "GlassifyWidgetsMutex"
+os.makedirs(DATA, exist_ok=True)
+
+u32 = ctypes.windll.user32
+k32 = ctypes.windll.kernel32
+
+# size of each kind of widget (logical pixels), as drawn by widgets.css
+SIZES = {"s": (170, 170), "m": (360, 170), "l": (360, 360)}
+KIND_SIZE = {"clock": "m", "analog": "s", "flip": "m", "date": "s", "calendar": "l", "weather": "m", "music": "m",
+             "system": "m", "battery": "s", "notes": "m", "countdown": "m", "world": "m", "quote": "m",
+             "orbit": "s", "binary": "m", "cpugraph": "m", "terminal": "m", "reactor": "s"}
+SKINS = ("glass", "smoke", "neon", "aurora", "sunset", "ocean", "paper", "mono", "hud", "holo", "matrix", "cyber", "carbon", "chrome")
+
+
+def log(msg):
+    try:
+        with open(os.path.join(DATA, "widgets.log"), "a", encoding="utf-8") as f:
+            f.write(time.strftime("%H:%M:%S ") + str(msg) + "\n")
+    except OSError:
+        pass
+
+
+def read_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, data):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def load_list():
+    out = []
+    for w in read_json(LIST, []):
+        if isinstance(w, dict) and w.get("kind") in KIND_SIZE and w.get("id"):
+            out.append(w)
+    return out
+
+
+# ------------------------------------------------------------------ list changes (also used by the Glassy window)
+def add_widget(kind, skin="glass"):
+    """Put a new widget on the desktop; returns its id. New widgets line up along the right side of the screen."""
+    ws = load_list()
+    sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+    w, h = SIZES[KIND_SIZE.get(kind, "m")]
+    y = 40 + sum(SIZES[KIND_SIZE[x["kind"]]][1] + 16 for x in ws if x.get("x", 0) > sw - 420) if ws else 40
+    if y + h > sh - 80:
+        y = 40 + (len(ws) * 30) % 300
+    wid = "%s-%d" % (kind, int(time.time() * 1000) % 10 ** 9)
+    ws.append({"id": wid, "kind": kind, "skin": skin if skin in SKINS else "glass", "x": sw - w - 40, "y": y})
+    write_json(LIST, ws)
+    return wid
+
+
+def remove_widget(wid):
+    write_json(LIST, [w for w in load_list() if w["id"] != wid])
+
+
+def is_running():
+    h = k32.OpenMutexW(0x00100000, False, MUTEX)
+    if h:
+        k32.CloseHandle(h)
+        return True
+    return False
+
+
+# ------------------------------------------------------------------ data for the widgets
+class FILETIME(ctypes.Structure):
+    _fields_ = [("lo", wt.DWORD), ("hi", wt.DWORD)]
+
+
+class MEMSTAT(ctypes.Structure):
+    _fields_ = [("dwLength", wt.DWORD), ("dwMemoryLoad", wt.DWORD), ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong), ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong), ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong), ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+
+class POWER(ctypes.Structure):
+    _fields_ = [("ACLineStatus", ctypes.c_ubyte), ("BatteryFlag", ctypes.c_ubyte), ("BatteryLifePercent", ctypes.c_ubyte),
+                ("SystemStatusFlag", ctypes.c_ubyte), ("BatteryLifeTime", wt.DWORD), ("BatteryFullLifeTime", wt.DWORD)]
+
+
+_cpu_last = [None]
+
+
+def cpu_percent():
+    idle, kern, user = FILETIME(), FILETIME(), FILETIME()
+    k32.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kern), ctypes.byref(user))
+    v = lambda f: (f.hi << 32) | f.lo
+    now = (v(idle), v(kern) + v(user))
+    last, _cpu_last[0] = _cpu_last[0], now
+    if not last or now[1] == last[1]:
+        return 0
+    return max(0, min(100, round(100 * (1 - (now[0] - last[0]) / (now[1] - last[1])))))
+
+
+def stats():
+    m = MEMSTAT(); m.dwLength = ctypes.sizeof(MEMSTAT)
+    k32.GlobalMemoryStatusEx(ctypes.byref(m))
+    try:
+        du = shutil.disk_usage(os.environ.get("SystemDrive", "C:") + "\\")
+        disk = round(100 * du.used / du.total)
+    except OSError:
+        disk = 0
+    p = POWER(); k32.GetSystemPowerStatus(ctypes.byref(p))
+    has_battery = p.BatteryFlag != 128 and p.BatteryLifePercent != 255
+    return {"cpu": cpu_percent(), "ram": m.dwMemoryLoad, "disk": disk,
+            "battery": p.BatteryLifePercent if has_battery else None, "charging": p.ACLineStatus == 1}
+
+
+_weather = {"at": 0, "data": None}
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Glassy-widgets"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def weather():
+    """Today and the next days from Open-Meteo (free, no account). The city comes from Glassy's settings (Tehran)."""
+    if _weather["data"] and time.time() - _weather["at"] < 20 * 60:
+        return _weather["data"]
+    s = read_json(SETTINGS, {})
+    city = (s.get("widgetCity") or "Tehran").strip()
+    lang = "fa" if s.get("lang", "fa") == "fa" else "en"
+    try:
+        g = fetch_json("https://geocoding-api.open-meteo.com/v1/search?count=1&language=%s&name=%s" % (lang, urllib.parse.quote(city)))
+        place = (g.get("results") or [None])[0]
+        if not place:
+            return {"error": "city"}
+        f = fetch_json("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=temperature_2m,weather_code"
+                       "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5"
+                       % (place["latitude"], place["longitude"]))
+        d = f["daily"]
+        data = {"city": place.get("name", city), "t": f["current"]["temperature_2m"], "code": f["current"]["weather_code"],
+                "hi": round(d["temperature_2m_max"][0]), "lo": round(d["temperature_2m_min"][0]),
+                "days": [[d["weather_code"][i], round(d["temperature_2m_max"][i]), round(d["temperature_2m_min"][i])] for i in range(1, 5)]}
+        _weather.update(at=time.time(), data=data)
+        return data
+    except Exception as e:
+        log("weather: %s" % e)
+        return _weather["data"]
+
+
+# ------------------------------------------------------------------ the page's API
+class Api:
+    def __init__(self, wid):
+        self._id = wid
+
+    def stats(self):
+        return stats()
+
+    def weather(self):
+        return weather()
+
+    def media(self):
+        try:
+            import media
+            media.start(log)
+            return media.now()
+        except Exception as e:
+            log("media: %s" % e)
+            return None
+
+    def media_cmd(self, cmd):
+        try:
+            import media
+            media.start(log)
+            return media.command(cmd)
+        except Exception as e:
+            log("media cmd: %s" % e)
+            return False
+
+    def note(self, wid):
+        return read_json(NOTES, {}).get(wid or self._id, None)
+
+    def save_note(self, wid, text):
+        n = read_json(NOTES, {}); n[wid or self._id] = str(text)[:20000]
+        write_json(NOTES, n)
+        return True
+
+    def set_skin(self, wid, skin):
+        ws = load_list()
+        for w in ws:
+            if w["id"] == (wid or self._id) and skin in SKINS:
+                w["skin"] = skin
+        write_json(LIST, ws)
+        return True
+
+    def remove(self, wid):
+        remove_widget(wid or self._id)
+        return True
+
+
+# ------------------------------------------------------------------ the windows
+GWL_EXSTYLE, WS_EX_TOOLWINDOW, WS_EX_APPWINDOW, WS_EX_NOACTIVATE = -20, 0x80, 0x40000, 0x08000000
+HWND_BOTTOM = ctypes.c_void_p(1)
+SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 0x1, 0x2, 0x10
+
+
+def hwnd_of(win):
+    try:
+        return win.native.Handle.ToInt32()
+    except Exception:
+        return 0
+
+
+def to_desktop(h):
+    """No taskbar button, and behind every other window: on the desktop, above the wallpaper."""
+    ex = u32.GetWindowLongW(h, GWL_EXSTYLE)
+    want = (ex | WS_EX_TOOLWINDOW) & ~WS_EX_APPWINDOW
+    if want != ex:
+        u32.SetWindowLongW(h, GWL_EXSTYLE, want)
+    u32.SetWindowPos(h, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE)
+
+
+def page_url(w):
+    lang = read_json(SETTINGS, {}).get("lang", "fa")
+    q = urllib.parse.urlencode({"w": w["kind"], "s": w.get("skin", "glass"), "id": w["id"], "lang": lang})
+    return "file:///" + os.path.join(RES, "ui", "widgets.html").replace("\\", "/") + "?" + q
+
+
+def make_window(w):
+    sw, sh = SIZES[KIND_SIZE[w["kind"]]]
+    x = min(max(0, int(w.get("x", 40))), u32.GetSystemMetrics(0) - 60)
+    y = min(max(0, int(w.get("y", 40))), u32.GetSystemMetrics(1) - 60)
+    return webview.create_window("Glassy widget", page_url(w), js_api=Api(w["id"]), width=sw, height=sh, x=x, y=y,
+                                 frameless=True, transparent=True, easy_drag=True, resizable=False, focus=False,
+                                 background_color="#000000", on_top=False)
+
+
+def main():
+    global _mutex
+    _mutex = k32.CreateMutexW(None, False, MUTEX)
+    if k32.GetLastError() == 183:                     # one widgets process is enough
+        return
+    ws = load_list()
+    if not ws:
+        return
+    wins = {w["id"]: (make_window(w), dict(w)) for w in ws}
+
+    def keeper():
+        last_mtime, last_rect = 0, {}
+        while True:
+            time.sleep(1)
+            try:
+                mt = os.path.getmtime(LIST) if os.path.exists(LIST) else 0
+                if mt != last_mtime:                  # the list changed: open new widgets, close removed ones, new looks
+                    last_mtime = mt
+                    want = {w["id"]: w for w in load_list()}
+                    for wid in list(wins):
+                        if wid not in want:
+                            wins.pop(wid)[0].destroy()
+                    for wid, w in want.items():
+                        if wid not in wins:
+                            wins[wid] = (make_window(w), dict(w))
+                        elif w.get("skin") != wins[wid][1].get("skin"):
+                            wins[wid][0].load_url(page_url(w)); wins[wid][1]["skin"] = w.get("skin")
+                    if not wins:
+                        os._exit(0)
+                fg = u32.GetForegroundWindow()
+                moved = False
+                for wid, (win, w) in wins.items():
+                    h = hwnd_of(win)
+                    if not h:
+                        continue
+                    if h != fg:                       # the one being dragged stays up until it is let go
+                        to_desktop(h)
+                    r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
+                    if (r.left, r.top) != last_rect.get(wid) and r.right > r.left:
+                        if wid in last_rect:
+                            moved = True
+                        last_rect[wid] = (r.left, r.top)
+                if moved:                             # remember where widgets were dragged to
+                    cur = load_list()
+                    for w in cur:
+                        if w["id"] in last_rect:
+                            w["x"], w["y"] = last_rect[w["id"]]
+                    write_json(LIST, cur)
+                    last_mtime = os.path.getmtime(LIST)
+            except Exception as e:
+                log("keeper: %s" % e)
+
+    webview.start(lambda: threading.Thread(target=keeper, daemon=True).start(), gui="edgechromium",
+                  storage_path=os.path.join(DATA, "webview-widgets"))
+
+
+_mutex = None
+
+if __name__ == "__main__":
+    main()
