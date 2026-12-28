@@ -260,7 +260,7 @@ class Api:
         """Which widget this window shows: kind, look, size and language."""
         w = next((x for x in load_list() if x["id"] == self._id), None) or {"kind": "clock"}
         return {"w": w["kind"], "s": w.get("skin", "glass"), "id": self._id, "z": w.get("scale", 1), "sh": w.get("shape", "round"),
-                "lang": read_json(SETTINGS, {}).get("lang", "fa")}
+                "lang": read_json(SETTINGS, {}).get("lang", "fa"), "g": int(read_json(SETTINGS, {}).get("widgetGlass", 100))}
 
     def loaded(self, kind):
         log("drawn %s %s" % (self._id, kind))
@@ -475,6 +475,7 @@ def main():
 
     def keeper():
         last_mtime, last_rect, sized = 0, {}, {}
+        glass = [None, None]                          # settings.json time, widget glass value
         while True:
             time.sleep(1)
             try:
@@ -495,6 +496,14 @@ def main():
                             wins[wid][1]["scale"] = float(w.get("scale", 1) or 1)
                     if not wins:
                         os._exit(0)
+                st = os.path.getmtime(SETTINGS) if os.path.exists(SETTINGS) else 0
+                if st != glass[0]:                    # the glass slider in Glassy moved: every widget follows
+                    glass[0] = st
+                    g = int(read_json(SETTINGS, {}).get("widgetGlass", 100))
+                    if glass[1] is not None and g != glass[1]:
+                        for win, _w in wins.values():
+                            win.evaluate_js("window.setGlass && setGlass(%d)" % g)
+                    glass[1] = g
                 fg = u32.GetForegroundWindow()
                 moved, moved_ids = False, set()
                 for wid, (win, w) in wins.items():

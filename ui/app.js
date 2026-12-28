@@ -89,11 +89,11 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 Object.assign(T.fa, { 'nav.widgets': 'ویجت‌ها', 'wg.title': 'ویجت‌ها', 'wg.lead': 'ویجت‌های شیشه‌ای برای دسکتاپ. روی هر کدوم بزنی روی دسکتاپ میاد، بعد هر جا خواستی بکشش. با کلیک راست روی ویجت، طرحش رو عوض کن یا حذفش کن.',
   'wg.tb': 'روی تسک‌بار', 'wg.tbHint': 'ویجت‌های کوچیک درست روی تسک‌بار Glassy. انتخابشون کن، بعد بگو کجای نوار باشن.', 'wg.where': 'کجای تسک‌بار',
   'wg.atStart': 'اول نوار', 'wg.atEnd': 'بعد از برنامه‌ها', 'wg.atTray': 'کنار ساعت', 'wg.tbOff': 'برای دیدنشون تسک‌بار Glassy رو از صفحه‌ی تسک‌بار روشن کن.', 'wg.news': 'اخبار از',
-  'wg.city': 'شهر آب‌وهوا', 'wg.mine': 'روی دسکتاپ:', 'wg.added': 'روی دسکتاپ اومد ✓', 'wg.none': 'هنوز ویجتی نذاشتی' });
+  'wg.city': 'شهر آب‌وهوا', 'wg.mine': 'روی دسکتاپ:', 'wg.added': 'روی دسکتاپ اومد ✓', 'wg.none': 'هنوز ویجتی نذاشتی', 'wg.glass': 'شیشه‌ای بودن', 'wg.clear': 'شفاف', 'wg.full': 'پررنگ' });
 Object.assign(T.en, { 'nav.widgets': 'Widgets', 'wg.title': 'Widgets', 'wg.lead': 'Glass widgets for your desktop. Click one to put it on the desktop, then drag it wherever you like. Right-click a widget to change its look or remove it.',
   'wg.tb': 'On the taskbar', 'wg.tbHint': "Small widgets right on Glassy's taskbar. Pick them, then choose where on the bar they sit.", 'wg.where': 'Where on the taskbar',
   'wg.atStart': 'Start', 'wg.atEnd': 'After the apps', 'wg.atTray': 'By the clock', 'wg.tbOff': "Turn on Glassy's taskbar (Taskbar page) to see them.", 'wg.news': 'News from',
-  'wg.city': 'Weather city', 'wg.mine': 'On the desktop:', 'wg.added': 'Added to the desktop ✓', 'wg.none': 'No widgets yet' });
+  'wg.city': 'Weather city', 'wg.mine': 'On the desktop:', 'wg.added': 'Added to the desktop ✓', 'wg.none': 'No widgets yet' , 'wg.glass': 'Glass', 'wg.clear': 'clear', 'wg.full': 'colour' });
 const tr = k => (S.lang === 'fa' ? T.fa[k] : S.lang === 'en' ? T.en[k] : (I18N[S.lang] || {})[k]) || T.en[k] || baseEn[k] || k;
 let customIcons = {};
 const img = (theme, n) => theme.startsWith('custom-') ? (customIcons[n] || '') : `img/${S.material === 'frosted' ? 'themes-frosted' : 'themes'}/${theme}/${n}.png`;
@@ -1045,9 +1045,9 @@ const WG_SKINS = [['glass', 'شیشه‌ای', 'Glass', 'rgba(255,255,255,.55)']
   ['hud', 'HUD', 'HUD', '#06283d'], ['holo', 'هولوگرام', 'Hologram', 'linear-gradient(135deg,#a8fff8,#ffb3f5,#b9a8ff)'], ['matrix', 'ماتریکس', 'Matrix', '#03300c'],
   ['cyber', 'سایبرپانک', 'Cyberpunk', 'linear-gradient(135deg,#fcee0a,#ff2a6d)'], ['carbon', 'کربن', 'Carbon', 'repeating-linear-gradient(45deg,#1b1b1d 0 3px,#2a2a2e 3px 6px)'],
   ['chrome', 'کروم', 'Chrome', 'linear-gradient(#fff,#8a929c)']];
-let wgSkin = 'glass', wgShape = 'round';
+let wgSkin = 'glass', wgShape = 'round', wgGlassV = 100;
 const WG_SHAPES = [['round', 'گرد', 'Rounded'], ['square', 'مربعی', 'Square'], ['circle', 'دایره', 'Circle'], ['squircle', 'نرم', 'Squircle'], ['leaf', 'برگی', 'Leaf'], ['hexagon', 'شش‌ضلعی', 'Hexagon'], ['diamond', 'لوزی', 'Diamond'], ['triangle', 'مثلث', 'Triangle']];
-function wgGalleryLoad() { $('#wgGallery').src = `widgets.html?gallery=1&pick=1&skins=${wgSkin}&shape=${wgShape}&lang=` + (S.lang === 'fa' ? 'fa' : 'en'); }
+function wgGalleryLoad() { $('#wgGallery').src = `widgets.html?gallery=1&pick=1&skins=${wgSkin}&shape=${wgShape}&glass=${wgGlassV}&lang=` + (S.lang === 'fa' ? 'fa' : 'en'); }
 let wgWall = null;   // the preview shows the widgets on your own desktop picture, as they will look there
 function wgSendWall() { const f = $('#wgGallery'); if (wgWall && f.contentWindow) f.contentWindow.postMessage({ wall: wgWall }, '*'); }
 function openWidgets() {
@@ -1058,6 +1058,10 @@ function openWidgets() {
   const sp = $('#wgShapes');
   sp.innerHTML = WG_SHAPES.map(([k, f1, e]) => `<button data-k="${k}" class="${k === wgShape ? 'on' : ''}"><i class="wsh wsh-${k}"></i>${fa ? f1 : e}</button>`).join('');
   sp.querySelectorAll('button').forEach(b => b.onclick = () => { wgShape = b.dataset.k; sp.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); wgGalleryLoad(); });
+  const gl = $('#wgGlass'), glv = $('#wgGlassVal'); let glT;
+  pywebview.api.widget_glass().then(v => { if (typeof v === 'number') { wgGlassV = v; gl.value = v; glv.textContent = v + '%'; } });
+  gl.oninput = () => { wgGlassV = +gl.value; glv.textContent = gl.value + '%'; f.contentWindow && f.contentWindow.postMessage({ glass: wgGlassV }, '*');
+    clearTimeout(glT); glT = setTimeout(() => pywebview.api.widget_glass(wgGlassV), 250); };
   f.onload = wgSendWall;
   if (wgWall === null) { wgWall = ''; pywebview.api.get_wallpaper().then(u => { wgWall = u || ''; wgSendWall(); }); }
   if (!f.src) wgGalleryLoad();

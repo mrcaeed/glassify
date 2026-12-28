@@ -3,6 +3,9 @@
 const Q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
 let FA = (Q.get('lang') || 'fa') === 'fa';
+// glass slider: 0 = almost clear, 100 = the look's full colour
+window.setGlass = v => document.documentElement.style.setProperty('--tint', (.12 + .88 * Math.max(0, Math.min(100, +v)) / 100).toFixed(2));
+if (Q.get('glass')) setGlass(Q.get('glass'));
 let LOC = FA ? 'fa-IR' : 'en-US';
 const API = () => (window.pywebview && pywebview.api) || null;
 const esc = s => String(s ?? '').replace(/[<&"]/g, c => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -202,7 +205,7 @@ if (Q.get('gallery')) {
     if (!Q.get('pick')) { const h = document.createElement('h2'); h.textContent = skin; root.appendChild(h); }
     for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(frame(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats, rates: DEMO.rates, news: DEMO.news }), GSHAPE));
   }
-  addEventListener('message', e => { const u = e.data && e.data.wall; if (!u) return;
+  addEventListener('message', e => { if (e.data && e.data.glass != null) setGlass(e.data.glass); const u = e.data && e.data.wall; if (!u) return;
     document.documentElement.style.background = document.body.style.background = `url(${u}) center / cover fixed`; });
   if (Q.get('pick')) {           // inside Glassy: a click puts that widget, in that look, on the desktop
     document.body.classList.add('pick');
@@ -216,6 +219,7 @@ if (Q.get('gallery')) {
   // which some Windows paths break); a page opened with ?w=... in a browser works too
   const single = () => {
   const kind = KINDS[Q.get('w')] ? Q.get('w') : 'clock', skin = SKINS.includes(Q.get('s')) ? Q.get('s') : 'glass';
+  if (Q.get('g')) setGlass(Q.get('g'));
   const shape = SHAPES.includes(Q.get('sh')) ? Q.get('sh') : 'round';
   const el = draw(kind, skin), cell = frame(el, shape); $('#root').appendChild(cell);
   API() && API().loaded && API().loaded(kind);

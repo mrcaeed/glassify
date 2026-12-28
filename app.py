@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.3.8"
+APP_VERSION = "1.3.9"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -1050,6 +1050,14 @@ class Api:
         if key in widgets.NEWS_FEEDS:
             s["widgetNews"] = key; self.save_settings(s)
         return {"key": s.get("widgetNews") or "zoomit", "all": [[k, v[0]] for k, v in widgets.NEWS_FEEDS.items()]}
+
+    def widget_glass(self, v=None):
+        """How see-through the widgets are: 0 = almost clear glass, 100 = the look's full colour."""
+        s = load_settings()
+        if v is None:
+            return int(s.get("widgetGlass", 100))
+        s["widgetGlass"] = max(0, min(100, int(v))); self.save_settings(s)
+        return True
 
     def widget_city(self, city=None):
         s = load_settings()
