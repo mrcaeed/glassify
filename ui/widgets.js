@@ -8,7 +8,10 @@ window.setGlass = v => { v = Math.max(0, Math.min(100, +v)); const r = document.
   r.setProperty('--tint', (.08 + .92 * v / 100).toFixed(2)); r.setProperty('--blur', (1 + 25 * v / 100).toFixed(1) + 'px'); };
 if (Q.get('glass')) setGlass(Q.get('glass'));
 let LOC = FA ? 'fa-IR' : 'en-US';
-const API = () => (window.pywebview && pywebview.api) || null;
+// in the shared widgets window each widget is an iframe: its API comes from the page around it, with its id filled in
+const HOSTED = !!new URLSearchParams(location.search).get('host');
+const API = () => HOSTED ? ((parent.pywebview && parent.pywebview.api && parent.hostApi) ? parent.hostApi(new URLSearchParams(location.search).get('id')) : null)
+  : (window.pywebview && pywebview.api) || null;
 const esc = s => String(s ?? '').replace(/[<&"]/g, c => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' }[c]));
 
 const SHAPES = ['round', 'square', 'circle', 'squircle', 'leaf', 'hexagon', 'diamond', 'triangle'];
@@ -340,6 +343,18 @@ if (Q.get('gallery')) {
     Object.assign(bimg.style, { backgroundImage: `url(${r.u})`, left: -r.l / k + 'px', top: -r.t / k + 'px', right: -r.r / k + 'px', bottom: -r.b / k + 'px' });
     bd.classList.add('img'); };
   addEventListener('pywebviewready', () => setTimeout(bdRefresh, 600)); setTimeout(bdRefresh, 900); setInterval(bdRefresh, 20000);   // a moving background changes
+  if (HOSTED) {                 // drag the widget around the desktop (the page around it moves it)
+    document.body.classList.add('hosted');
+    let drag = null;
+    addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('button, a, textarea, input, select, #wmenu')) return;
+      drag = { x: e.screenX, y: e.screenY, moved: false, pid: e.pointerId }; });
+    addEventListener('pointermove', e => { if (!drag) return; const dx = e.screenX - drag.x, dy = e.screenY - drag.y;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      if (!drag.moved) { drag.moved = true; try { document.documentElement.setPointerCapture(drag.pid); } catch (er) {} }
+      drag.x = e.screenX; drag.y = e.screenY; parent.hostDrag(Q.get('id'), dx, dy); });
+    const end = () => { if (drag && drag.moved) parent.hostDrop(Q.get('id')); drag = null; };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  }
   // a close button that shows when the mouse is over the widget
   const x = document.createElement('button'); x.className = 'wx'; x.textContent = '×'; x.title = FA ? 'برداشتن ویجت' : 'Remove widget';
   x.onclick = e => { e.stopPropagation(); API() && API().remove(Q.get('id') || ''); };

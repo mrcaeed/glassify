@@ -358,8 +358,48 @@ class Api:
         return {"w": w["kind"], "s": w.get("skin", "glass"), "id": self._id, "z": w.get("scale", 1), "sh": w.get("shape", "round"),
                 "lang": read_json(SETTINGS, {}).get("lang", "fa"), "g": int(read_json(SETTINGS, {}).get("widgetGlass", 100))}
 
-    def loaded(self, kind):
-        log("drawn %s %s" % (self._id, kind))
+    def loaded(self, kind, wid=None):
+        log("drawn %s %s" % (wid or self._id, kind))
+        return True
+
+    # ---- the shared window (all widgets in one page, one web engine): see ui/widgets-host.js
+    def host_state(self):
+        """The widgets to show, the glass slider, the language and the screen's scale."""
+        s = read_json(SETTINGS, {})
+        try:
+            dpi = u32.GetDpiForWindow(HOST["h"]) / 96.0 if HOST["h"] else 1.0
+        except Exception:
+            dpi = 1.0
+        return {"widgets": load_list(), "g": int(s.get("widgetGlass", 100)), "lang": s.get("lang", "fa"), "dpi": dpi,
+                "sizes": {k: SIZES[v] for k, v in KIND_SIZE.items()}}
+
+    def host_move(self, wid, x, y):
+        ws = load_list()
+        for w in ws:
+            if w["id"] == wid:
+                w["x"], w["y"] = int(x), int(y)
+        write_json(LIST, ws)
+        return True
+
+    def host_region(self, rects):
+        """Only the widgets take the mouse; clicks anywhere else on the desktop go to the icons behind."""
+        h = HOST["h"]
+        if not h:
+            return False
+        gdi = ctypes.windll.gdi32
+        rgn = gdi.CreateRectRgn(0, 0, 0, 0)
+        for x, y, w, hh, r in rects:
+            part = gdi.CreateRoundRectRgn(int(x), int(y), int(x + w) + 1, int(y + hh) + 1, int(r), int(r))
+            gdi.CombineRgn(rgn, rgn, part, 2)                            # RGN_OR
+            gdi.DeleteObject(part)
+        u32.SetWindowRgn(h, rgn, True)
+        return True
+
+    def host_backdrop(self, x, y, w, h):
+        return wall_piece(int(x), int(y), int(w), int(h))
+
+    def host_log(self, msg):
+        log(str(msg)[:200])
         return True
 
     def stats(self):
@@ -445,7 +485,7 @@ class Api:
         remove_widget(wid or self._id)
         return True
 
-    def backdrop(self):
+    def backdrop(self):              # (one window per widget, before the shared window)
         """The piece of the desktop picture behind this widget, blurred: real frosted glass on the desktop
         (a see-through window can't blur what is behind it by itself)."""
         h = HWNDS.get(self._id)
@@ -616,114 +656,45 @@ def to_desktop(h):
     u32.SetWindowPos(h, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE)
 
 
-def fix_size(h, kind, scale=1.0):
-    """Windows takes a frame's worth off a frameless window: give it exactly the widget's size (at the screen's scale)."""
-    try:
-        k = u32.GetDpiForWindow(h) / 96.0
-    except Exception:
-        k = 1.0
-    w, hh = SIZES[KIND_SIZE[kind]]
-    k *= scale
-    r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
-    W, H = round(w * k), round(hh * k)
-    if (r.right - r.left, r.bottom - r.top) != (W, H):
-        u32.SetWindowPos(h, None, 0, 0, W, H, SWP_NOMOVE | SWP_NOACTIVATE | 0x4)      # SWP_NOZORDER
-
-
-def page_url(w):
-    """The plain page, served like the dock's; it asks config() which widget it is."""
-    return os.path.join(RES, "ui", "widgets.html")
-
-
-def make_window(w):
-    sw, sh = SIZES[KIND_SIZE[w["kind"]]]
-    sc = float(w.get("scale", 1) or 1)
-    sw, sh = round(sw * sc), round(sh * sc)
-    x = min(max(0, int(w.get("x", 40))), u32.GetSystemMetrics(0) - 60)
-    y = min(max(0, int(w.get("y", 40))), u32.GetSystemMetrics(1) - 60)
-    return webview.create_window("Glassy widget", page_url(w), js_api=Api(w["id"]), width=sw, height=sh, x=x, y=y,
-                                 frameless=True, transparent=True, easy_drag=True, resizable=False, focus=False,
-                                 background_color="#000000", on_top=False)
+HOST = {"h": 0}
 
 
 def main():
+    """All widgets live in ONE see-through window over the desktop (one web engine for all of them, instead of one
+    per widget: far less memory). The window only takes the mouse where a widget is (its region)."""
     global _mutex
     _mutex = k32.CreateMutexW(None, False, MUTEX)
     if k32.GetLastError() == 183:                     # one widgets process is enough
         return
-    ws = load_list()
-    if not ws:
+    if not load_list():
         return
-    wins = {w["id"]: (make_window(w), dict(w)) for w in ws}
+    sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+    win = webview.create_window("Glassy widgets", os.path.join(RES, "ui", "widgets-host.html"), js_api=Api(None),
+                                width=sw, height=sh, x=0, y=0, frameless=True, transparent=True, easy_drag=False,
+                                resizable=False, focus=False, background_color="#000000", on_top=False)
 
     def keeper():
-        last_mtime, last_rect, sized = 0, {}, {}
-        glass = [None, None]                          # settings.json time, widget glass value
+        empty = 0
         while True:
             time.sleep(1)
             try:
-                mt = os.path.getmtime(LIST) if os.path.exists(LIST) else 0
-                if mt != last_mtime:                  # the list changed: open new widgets, close removed ones, new looks
-                    last_mtime = mt
-                    want = {w["id"]: w for w in load_list()}
-                    for wid in list(wins):
-                        if wid not in want:
-                            wins.pop(wid)[0].destroy(); HWNDS.pop(wid, None); sized.pop(wid, None)
-                    for wid, w in want.items():
-                        if wid not in wins:
-                            wins[wid] = (make_window(w), dict(w))
-                        elif (w.get("skin"), w.get("shape")) != (wins[wid][1].get("skin"), wins[wid][1].get("shape")):
-                            wins[wid][0].evaluate_js("location.reload()")
-                            wins[wid][1].update(skin=w.get("skin"), shape=w.get("shape"))
-                        if wid in wins:
-                            wins[wid][1]["scale"] = float(w.get("scale", 1) or 1)
-                    if not wins:
-                        os._exit(0)
-                st = os.path.getmtime(SETTINGS) if os.path.exists(SETTINGS) else 0
-                if st != glass[0]:                    # the glass slider in Glassy moved: every widget follows
-                    glass[0] = st
-                    g = int(read_json(SETTINGS, {}).get("widgetGlass", 100))
-                    if glass[1] is not None and g != glass[1]:
-                        for win, _w in wins.values():
-                            win.evaluate_js("window.setGlass && setGlass(%d)" % g)
-                    glass[1] = g
-                fg = u32.GetForegroundWindow()
-                moved, moved_ids = False, set()
-                for wid, (win, w) in wins.items():
-                    h = hwnd_of(win)
-                    if not h:
-                        continue
-                    sc = float(w.get("scale", 1) or 1)
-                    if wid not in sized:              # new: invisible window, only the widget shows
-                        HWNDS[wid] = h; see_through(win, h)
-                    if sized.get(wid) != sc:          # new, or made bigger / smaller
-                        if wid in sized:
-                            moved_ids.add(wid)
-                        fix_size(h, w["kind"], sc); sized[wid] = sc
-                    if h != fg:                       # the one being dragged stays up until it is let go
-                        to_desktop(h)
-                    r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
-                    if (r.left, r.top) != last_rect.get(wid) and r.right > r.left:
-                        if wid in last_rect:
-                            moved = True; moved_ids.add(wid)
-                        last_rect[wid] = (r.left, r.top)
-                for wid in moved_ids:                 # new place or size: the glass shows what is behind it now
-                    if wid in wins:
-                        wins[wid][0].evaluate_js("window.bdRefresh && bdRefresh()")
-                if moved:                             # remember where widgets were dragged to
-                    cur = load_list()
-                    for w in cur:
-                        if w["id"] in last_rect:
-                            w["x"], w["y"] = last_rect[w["id"]]
-                    write_json(LIST, cur)
-                    last_mtime = os.path.getmtime(LIST)
+                h = hwnd_of(win)
+                if h and not HOST["h"]:
+                    HOST["h"] = h; see_through(win, h)
+                    u32.SetWindowRgn(h, ctypes.windll.gdi32.CreateRectRgn(0, 0, 0, 0), True)   # nothing until drawn
+                    u32.SetWindowPos(h, None, 0, 0, sw, sh, SWP_NOACTIVATE | 0x4)
+                if h and h != u32.GetForegroundWindow():
+                    to_desktop(h)
+                empty = empty + 1 if not load_list() else 0
+                if empty >= 2:                        # every widget removed: nothing left to show
+                    log("no widgets left"); os._exit(0)
             except Exception as e:
                 log("keeper: %s" % e)
 
-    # less memory: all widget pages share one page process, and no background downloads by the web engine
-    os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = ("--renderer-process-limit=1 --disable-background-networking "
-                                                           "--disable-component-update --disable-features=msSmartScreenProtection,msEdgeShoppingAssistant,msWebOOUI,msPdfOOUI")
-    webview.start(lambda: threading.Thread(target=keeper, daemon=True).start(), gui="edgechromium",
+    # less memory: no background downloads by the web engine
+    os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = ("--disable-background-networking --disable-component-update "
+                                                           "--disable-features=msSmartScreenProtection,msEdgeShoppingAssistant,msWebOOUI,msPdfOOUI")
+    webview.start(lambda: threading.Thread(target=keeper, daemon=True).start(), gui="edgechromium", http_server=True,
                   storage_path=os.path.join(DATA, "webview-widgets"))
 
 

@@ -379,7 +379,7 @@ StopAll
 Remove-Item "$data\state\registry.json" -ErrorAction SilentlyContinue
 if ($null -ne $had) { Set-ItemProperty $pers ColorPrevalence $had -Type DWord }
 
-# ---- W: desktop widgets: one window each, on the desktop (no taskbar button), follow the list, quit when none are left
+# ---- W: desktop widgets: all in one shared window (less memory), on the desktop (no taskbar button), follow the list, quit when none are left
 Add-Type @'
 using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text;
 public static class WgWin {
@@ -393,7 +393,7 @@ public static class WgWin {
   public static List<string> Find() {
     var o = new List<string>();
     EnumWindows((h, l) => { var s = new StringBuilder(256); GetWindowText(h, s, 256);
-      if (IsWindowVisible(h) && s.ToString() == "Glassy widget") { RECT r; GetWindowRect(h, out r);
+      if (IsWindowVisible(h) && s.ToString() == "Glassy widgets") { RECT r; GetWindowRect(h, out r);
         o.Add(string.Format("{0}x{1} at {2},{3} tool={4}", r.R - r.L, r.B - r.T, r.L, r.T, (GetWindowLong(h, -20) & 0x80) != 0)); }
       return true; }, IntPtr.Zero);
     return o;
@@ -405,33 +405,41 @@ Remove-Item "$data\widgets.log", "$data\widget-notes.json" -ErrorAction Silently
 $wl = @(@{ id = 'clock-1'; kind = 'clock'; skin = 'glass'; x = 900; y = 60 }, @{ id = 'system-1'; kind = 'system'; skin = 'hud'; x = 900; y = 260 }, @{ id = 'weather-1'; kind = 'weather'; skin = 'neon'; x = 900; y = 460 })
 [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
 Start-Process $Exe -ArgumentList '--widgets'
-$found = @(); for ($i = 0; $i -lt 40 -and $found.Count -lt 3; $i++) { Start-Sleep 1; $found = [WgWin]::Find() }
-Start-Sleep 6
+function WLog($pat) { @(Select-String -Path "$data\widgets.log" -Pattern $pat -ErrorAction SilentlyContinue) }
+$found = @(); for ($i = 0; $i -lt 40 -and $found.Count -lt 1; $i++) { Start-Sleep 1; $found = [WgWin]::Find() }
+for ($i = 0; $i -lt 30 -and (WLog '^\S+ drawn ').Count -lt 3; $i++) { Start-Sleep 1 }
+Start-Sleep 3
 $found = [WgWin]::Find(); $found | ForEach-Object { "W: $_" }
 Shot 'W-widgets'
-Check ($found.Count -eq 3) 'W: three widgets open on the desktop'
-Check (@($found | Where-Object { $_ -match 'tool=True' }).Count -eq 3) 'W: widgets have no taskbar button'
-Check (@($found | Where-Object { $_ -match 'at 900,' }).Count -eq 3) 'W: widgets open where the list says'
-Check (@($found | Where-Object { $_ -match '^(360x170|360x360|170x170) ' }).Count -eq 3) 'W: widgets have their full size'
-for ($i = 0; $i -lt 20 -and @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ drawn ' -ErrorAction SilentlyContinue).Count -lt 3; $i++) { Start-Sleep 1 }
-$drawn = @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ drawn ' -ErrorAction SilentlyContinue).Count
+Check ($found.Count -eq 1) 'W: one shared window holds the widgets'
+Check (@($found | Where-Object { $_ -match 'tool=True' }).Count -eq 1) 'W: widgets have no taskbar button'
+$open = WLog '^\S+ open '; $open | ForEach-Object { "W: $($_.Line)" }
+Check ($open.Count -eq 3) 'W: three widgets open'
+Check (@($open | Where-Object { $_.Line -match ' (360x170|360x360|170x170)$' }).Count -eq 3) 'W: widgets have their full size'
+$drawn = (WLog '^\S+ drawn ').Count
 Check ($drawn -ge 3) "W: each widget page loads and draws ($drawn)"
-$clear = @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ see-through \d' -ErrorAction SilentlyContinue).Count
-Check ($clear -ge 3) "W: widget windows are see-through, no grey box ($clear)"
-$bdErr = Select-String -Path "$data\widgets.log" -Pattern 'see-through:|backdrop:' -ErrorAction SilentlyContinue | Select-Object -First 2
+$clear = (WLog '^\S+ see-through \d').Count
+Check ($clear -ge 1) "W: the widgets window is see-through, no grey box ($clear)"
+$bdErr = WLog 'see-through:|backdrop:|keeper:' | Select-Object -First 2
 Check (-not $bdErr) "W: glass backdrop has no errors $bdErr"
-# size: a widget made 1.5 times bigger opens 1.5 times bigger
+# clicks outside the widgets reach the desktop: the window takes the mouse only where widgets are
+Add-Type 'using System; using System.Runtime.InteropServices; public static class WgHit { [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(System.Drawing.Point p); [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n); public static string At(int x, int y) { var s = new System.Text.StringBuilder(256); var h = WindowFromPoint(new System.Drawing.Point(x, y)); while (h != IntPtr.Zero) { GetWindowText(h, s, 256); if (s.Length > 0) break; h = GetParent(h); } return s.ToString(); } [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr h); }' -ReferencedAssemblies System.Drawing
+$onW = [WgHit]::At(1000, 120); $offW = [WgHit]::At(400, 700)
+"W: window under a widget: '$onW', under empty desktop: '$offW'"
+Check ($onW -eq 'Glassy widgets') 'W: a widget takes the mouse'
+Check ($offW -ne 'Glassy widgets') 'W: empty desktop around widgets still takes clicks'
+# size: a widget made 1.5 times bigger gets 1.5 times bigger
 $wl[0].scale = 1.5; [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
-for ($i = 0; $i -lt 15 -and -not ([WgWin]::Find() -match '^540x255 '); $i++) { Start-Sleep 1 }
-Check ([bool]([WgWin]::Find() -match '^540x255 ')) 'W: a widget made bigger gets a bigger window'
+for ($i = 0; $i -lt 15 -and -not (WLog 'size clock-1 540x255').Count; $i++) { Start-Sleep 1 }
+Check ((WLog 'size clock-1 540x255').Count -ge 1) 'W: a widget made bigger gets bigger'
 # currency and news widgets fetch their data (internet on the test machine)
 $wl += @{ id = 'rates-1'; kind = 'rates'; skin = 'smoke'; x = 300; y = 60 }, @{ id = 'news-1'; kind = 'news'; skin = 'glass'; x = 300; y = 260 }
 [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
-for ($i = 0; $i -lt 30 -and [WgWin]::Find().Count -lt 5; $i++) { Start-Sleep 1 }
+for ($i = 0; $i -lt 30 -and (WLog '^\S+ drawn ').Count -lt 5; $i++) { Start-Sleep 1 }
 Start-Sleep 12; Shot 'W-rates-news'
-Check ([WgWin]::Find().Count -eq 5) 'W: currency and news widgets open'
+Check ((WLog '^\S+ open ').Count -eq 5) 'W: currency and news widgets open'
 $mem = Get-Process msedgewebview2, Glassify -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum
-"W: memory with the app, taskbar off, 5 widgets: {0:N0} MB in {1} processes" -f ($mem.Sum / 1MB), $mem.Count
+"W: memory with the app, taskbar off, 5 widgets: {0:N0} MB in {1} processes (was 692 MB in 11 with one window each)" -f ($mem.Sum / 1MB), $mem.Count
 Check ([bool](Select-String -Path "$data\widgets.log" -Pattern 'drawn rates-1' -Quiet)) 'W: the currency widget draws'
 $wlog = Get-Content "$data\widgets.log" -Raw -ErrorAction SilentlyContinue
 Check (-not ($wlog -match 'rates usd')) 'W: dollar price fetched'
@@ -443,11 +451,11 @@ for ($i = 0; $i -lt 25 -and -not (Select-String -Path "$data\widgets.log" -Patte
 Start-Sleep 8
 "W: fal and football: $((Select-String -Path "$data\widgets.log" -Pattern '(hafez|football|prayer)' -ErrorAction SilentlyContinue | ForEach-Object Line) -join ' | ')"
 $mem = Get-Process msedgewebview2, Glassify -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum
-"W: memory with 7 widgets: {0:N0} MB in {1} processes" -f ($mem.Sum / 1MB), $mem.Count
-$wl = @($wl[0], $wl[1])
+"W: memory with 7 widgets: {0:N0} MB in {1} processes (was 857 MB in 13)" -f ($mem.Sum / 1MB), $mem.Count
+Shot 'W-seven'
 [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json @($wl[0], $wl[1]) -Depth 3))
-for ($i = 0; $i -lt 20 -and [WgWin]::Find().Count -ne 2; $i++) { Start-Sleep 1 }
-Check ([WgWin]::Find().Count -eq 2) 'W: a removed widget closes'
+for ($i = 0; $i -lt 20 -and -not (WLog 'closed rates-1').Count; $i++) { Start-Sleep 1 }
+Check ((WLog 'closed rates-1').Count -ge 1) 'W: a removed widget closes'
 [IO.File]::WriteAllText("$data\widgets.json", '[]')
 for ($i = 0; $i -lt 15 -and (Get-Process Glassify -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
 Check (-not (Get-Process Glassify -ErrorAction SilentlyContinue)) 'W: the widgets process quits when no widgets are left'
