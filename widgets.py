@@ -35,8 +35,9 @@ k32 = ctypes.windll.kernel32
 SIZES = {"s": (170, 170), "m": (360, 170), "l": (360, 360)}
 KIND_SIZE = {"clock": "m", "analog": "s", "flip": "m", "date": "s", "calendar": "l", "weather": "m", "music": "m",
              "system": "m", "battery": "s", "notes": "m", "countdown": "m", "world": "m", "quote": "m",
-             "orbit": "s", "binary": "m", "cpugraph": "m", "terminal": "m", "reactor": "s", "rates": "m", "news": "l"}
-SKINS = ("glass", "smoke", "neon", "aurora", "sunset", "ocean", "paper", "mono", "hud", "holo", "matrix", "cyber", "carbon", "chrome")
+             "orbit": "s", "binary": "m", "cpugraph": "m", "terminal": "m", "reactor": "s", "rates": "m", "news": "l",
+             "radar": "s", "speedo": "m", "pulse": "m", "hexstats": "m", "spectrum": "m", "globe": "s"}
+SKINS = ("glass", "smoke", "neon", "aurora", "sunset", "ocean", "paper", "mono", "hud", "holo", "matrix", "cyber", "carbon", "chrome", "circuit", "plasma", "stealth")
 
 
 def log(msg):

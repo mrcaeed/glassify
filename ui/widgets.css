@@ -250,3 +250,55 @@ body.gallery .cell .bd { box-shadow: var(--sh), inset 0 0 0 1px var(--bd); }
 body:hover .wx { opacity: 1; transform: none; }
 .wx:hover { background: #e5484d; border-color: #e5484d; }
 body.gallery .wx { display: none; }
+
+/* ---------- new tech skins ---------- */
+.k-circuit { --bg: linear-gradient(160deg, rgba(4,40,40,.86), rgba(2,18,22,.92)); --bd: rgba(40,255,200,.4); --ink: #c8fff0; --sub: rgba(120,255,210,.6); --acc: #29ffc6;
+  --tr: rgba(41,255,198,.14); --sh: 0 0 20px rgba(41,255,198,.2);
+  --shine: linear-gradient(90deg, transparent 49.5%, rgba(41,255,198,.10) 50%, transparent 50.5%) 0 0 / 46px 46px, linear-gradient(0deg, transparent 49.5%, rgba(41,255,198,.10) 50%, transparent 50.5%) 0 0 / 46px 46px, radial-gradient(circle, rgba(41,255,198,.35) 1.5px, transparent 2px) 0 0 / 46px 46px; }
+.k-circuit .big, .k-circuit b { text-shadow: 0 0 10px rgba(41,255,198,.7); }
+.k-plasma { --bg: linear-gradient(120deg, rgba(255,60,172,.75), rgba(120,75,160,.78), rgba(43,134,197,.78), rgba(255,60,172,.75)); --bd: rgba(255,255,255,.5); --ink: #fff;
+  --sub: rgba(255,255,255,.78); --acc: #fff; --tr: rgba(255,255,255,.22); --sh: 0 0 26px rgba(255,60,172,.35); }
+.bd.k-plasma::after { background-size: 300% 300%; animation: plasma 9s ease-in-out infinite; }
+@keyframes plasma { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.k-stealth { --bg: linear-gradient(170deg, rgba(14,14,16,.9), rgba(4,4,6,.94)); --bd: rgba(255,122,0,.45); --ink: #f2f2f2; --sub: rgba(255,255,255,.5); --acc: #ff7a00;
+  --tr: rgba(255,122,0,.15); --shine: repeating-linear-gradient(-45deg, transparent 0 14px, rgba(255,122,0,.05) 14px 15px); }
+.k-stealth .big, .k-stealth b { letter-spacing: .5px; }
+
+/* ---------- new tech widgets ---------- */
+.w-radar, .w-globe { display: grid; place-items: center; padding: 12px; }
+.radar { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle, transparent 0 22%, var(--tr) 22.5% 23%, transparent 23.5% 46%, var(--tr) 46.5% 47%, transparent 47.5%),
+    linear-gradient(var(--tr), var(--tr)) center / 1px 100% no-repeat, linear-gradient(var(--tr), var(--tr)) center / 100% 1px no-repeat;
+  box-shadow: inset 0 0 0 1.5px var(--acc), inset 0 0 24px var(--tr); }
+.radar .sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 300deg, color-mix(in srgb, var(--acc) 55%, transparent) 360deg); animation: spin 3.6s linear infinite; }
+.radar .blip { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc); animation: blip 3.6s linear infinite; opacity: 0; }
+.radar b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; font-weight: 600; text-shadow: 0 0 10px var(--acc); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blip { 0% { opacity: 0; } 8% { opacity: 1; } 60% { opacity: .15; } 100% { opacity: 0; } }
+.dials { display: flex; justify-content: space-around; align-items: center; height: 100%; }
+.dial { position: relative; width: 46%; text-align: center; }
+.dial svg { width: 100%; display: block; }
+.dial b { display: block; margin-top: -26px; font-size: 22px; font-weight: 700; } .dial b small { font-size: 12px; opacity: .7; }
+.dial .sub { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.w-pulse { display: flex; flex-direction: column; justify-content: space-between; }
+.w-pulse b { font-size: 26px; font-weight: 700; } .w-pulse b small { font-size: 12px; color: var(--sub); }
+.ecg { width: 100%; height: 70px; filter: drop-shadow(0 0 6px var(--acc)); -webkit-mask: linear-gradient(90deg, transparent, #000 15% 85%, transparent);
+  animation: ecg 1.4s linear infinite; }
+.ecg path { stroke-dasharray: 300; animation: inherit; animation-name: ecgdraw; }
+@keyframes ecgdraw { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
+.hexes { display: flex; justify-content: center; align-items: center; gap: 4px; height: 100%; }
+.hx { width: 78px; height: 88px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: grid; place-content: center; text-align: center;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--acc) 45%, transparent) calc(var(--v) * 1%), var(--tr) 0); }
+.hx.lo { margin-top: 44px; } .hx:not(.lo) { margin-bottom: 44px; }
+.hx b { font-size: 17px; font-weight: 700; } .hx small { font-size: 10px; color: var(--sub); }
+.w-spectrum { display: flex; flex-direction: column; justify-content: center; }
+.w-spectrum .big { font-size: 56px; font-weight: 600; position: relative; text-shadow: 0 0 16px var(--acc); }
+.w-spectrum .sub { position: relative; }
+.bars { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 62%; display: flex; align-items: flex-end; gap: 3px; opacity: .5; }
+.bars i { flex: 1; height: 30%; border-radius: 3px 3px 0 0; background: linear-gradient(0deg, var(--acc), transparent); animation: eq 1s ease-in-out infinite alternate; }
+@keyframes eq { from { height: 12%; } to { height: 95%; } }
+.globe { position: relative; width: 100%; aspect-ratio: 1; }
+.globe svg { width: 100%; height: 100%; filter: drop-shadow(0 0 6px var(--acc)); }
+.globe .spin { transform-origin: 50px 50px; animation: globe 8s linear infinite; }
+@keyframes globe { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+.globe b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; font-weight: 700; text-shadow: 0 0 12px var(--acc), 0 0 2px #000; }

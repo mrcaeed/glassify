@@ -686,3 +686,5 @@ input[type=range].gauged { position: absolute; opacity: 0; pointer-events: none;
 .wgskins button i.wsh-square { border-radius: 1px; } .wgskins button i.wsh-circle { border-radius: 50%; } .wgskins button i.wsh-squircle { border-radius: 38%; }
 .wgskins button i.wsh-leaf { border-radius: 7px 1px 7px 1px; } .wgskins button i.wsh-hexagon { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); border-radius: 0; }
 .wgskins button i.wsh-diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; } .wgskins button i.wsh-triangle { clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+/* rows of buttons that wrap onto several lines: a rounded box, not a pill (a pill cut the corner buttons off) */
+.seg.wrap { border-radius: 20px; flex-wrap: wrap; padding: 6px 8px; row-gap: 4px; }
