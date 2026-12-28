@@ -7,6 +7,7 @@ let LOC = FA ? 'fa-IR' : 'en-US';
 const API = () => (window.pywebview && pywebview.api) || null;
 const esc = s => String(s ?? '').replace(/[<&"]/g, c => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' }[c]));
 
+const SHAPES = ['round', 'square', 'circle', 'squircle', 'leaf', 'hexagon', 'diamond', 'triangle'];
 const SKINS = ['glass', 'smoke', 'neon', 'aurora', 'sunset', 'ocean', 'paper', 'mono', 'hud', 'holo', 'matrix', 'cyber', 'carbon', 'chrome'];
 // kind: [size, Persian name, English name]
 const KINDS = {
@@ -185,17 +186,28 @@ async function refresh(el, kind) {
   fill(el, kind, d);
 }
 
+// a widget sits in a frame: the frame is the glass and its shape; the widget is drawn on it (smaller in shapes
+// that have less room, like a circle or a diamond)
+function frame(el, shape) {
+  const cell = document.createElement('div'); cell.className = 'cell sh-' + shape + ' ' + (el.className.match(/\b[sml]\b/) || ['m'])[0];
+  const bd = document.createElement('div'); bd.className = 'bd ' + (el.className.match(/k-\w+/) || [''])[0];
+  el.classList.add('has-bd'); if (!/^(round|square)$/.test(shape)) el.classList.add('shaped');
+  cell.append(bd, el); return cell;
+}
+const GSHAPE = SHAPES.includes(Q.get('shape')) ? Q.get('shape') : 'round';
 if (Q.get('gallery')) {
   document.body.classList.add('gallery');
   const root = $('#root'), only = (Q.get('skins') || '').split(',').filter(Boolean), kinds = (Q.get('kinds') || '').split(',').filter(Boolean);
   for (const skin of only.length ? only : SKINS) {
     if (!Q.get('pick')) { const h = document.createElement('h2'); h.textContent = skin; root.appendChild(h); }
-    for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats, rates: DEMO.rates, news: DEMO.news }));
+    for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(frame(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats, rates: DEMO.rates, news: DEMO.news }), GSHAPE));
   }
+  addEventListener('message', e => { const u = e.data && e.data.wall; if (!u) return;
+    document.documentElement.style.background = document.body.style.background = `url(${u}) center / cover fixed`; });
   if (Q.get('pick')) {           // inside Glassy: a click puts that widget, in that look, on the desktop
     document.body.classList.add('pick');
     root.querySelectorAll('.wg').forEach(w => { w.title = FA ? 'بزن تا روی دسکتاپ بیاد' : 'Click to add to the desktop';
-      w.addEventListener('click', e => { if (e.target.closest('textarea, button')) return; parent.postMessage({ addWidget: [w.dataset.kind, (w.className.match(/k-(\w+)/) || [])[1]] }, '*');
+      w.addEventListener('click', e => { if (e.target.closest('textarea, button')) return; parent.postMessage({ addWidget: [w.dataset.kind, (w.className.match(/k-(\w+)/) || [])[1], GSHAPE] }, '*');
         w.classList.add('added'); setTimeout(() => w.classList.remove('added'), 900); }); });
     setInterval(() => root.querySelectorAll('.wg').forEach(w => { if (LIVE.includes(w.dataset.kind)) fill(w, w.dataset.kind, {}); }), 1000);
   }
@@ -204,8 +216,19 @@ if (Q.get('gallery')) {
   // which some Windows paths break); a page opened with ?w=... in a browser works too
   const single = () => {
   const kind = KINDS[Q.get('w')] ? Q.get('w') : 'clock', skin = SKINS.includes(Q.get('s')) ? Q.get('s') : 'glass';
-  const el = draw(kind, skin); $('#root').appendChild(el);
+  const shape = SHAPES.includes(Q.get('sh')) ? Q.get('sh') : 'round';
+  const el = draw(kind, skin), cell = frame(el, shape); $('#root').appendChild(cell);
   API() && API().loaded && API().loaded(kind);
+  // real glass: the blurred bit of the desktop picture right behind this widget, under the look's tint
+  const bd = cell.querySelector('.bd');   // beside the widget: its own drawing replaces what is inside it
+  let lastBd = '';
+  window.bdRefresh = async () => { bd.className = 'bd ' + (el.className.match(/k-\w+/) || [''])[0] + (lastBd ? ' img' : ''); if (!API() || !API().backdrop) return; const u = await API().backdrop();
+    if (u && u !== lastBd) { lastBd = u; bd.style.backgroundImage = `url(${u})`; bd.classList.add('img'); } };
+  addEventListener('pywebviewready', () => setTimeout(bdRefresh, 600)); setTimeout(bdRefresh, 900); setInterval(bdRefresh, 60000);
+  // a close button that shows when the mouse is over the widget
+  const x = document.createElement('button'); x.className = 'wx'; x.textContent = '×'; x.title = FA ? 'برداشتن ویجت' : 'Remove widget';
+  x.onclick = e => { e.stopPropagation(); API() && API().remove(Q.get('id') || ''); };
+  document.body.appendChild(x);
   const go = () => refresh(el, kind);
   addEventListener('pywebviewready', go); go();
   setInterval(() => (LIVE.includes(kind) ? fill(el, kind, {}) : null), 1000);
@@ -225,9 +248,10 @@ if (Q.get('gallery')) {
     m = document.createElement('div'); m.id = 'wmenu';
     const sw = { glass: 'rgba(255,255,255,.5)', smoke: '#222', neon: '#00f0ff', aurora: 'linear-gradient(135deg,#12c2a0,#6a5cff)', sunset: 'linear-gradient(#ff7a45,#c2367a)', ocean: '#0e5aaa', paper: '#f4efe6', mono: 'transparent' };
     Object.assign(sw, { hud: '#06283d', holo: 'linear-gradient(135deg,#a8fff8,#ffb3f5,#b9a8ff)', matrix: '#031a06', cyber: 'linear-gradient(135deg,#fcee0a,#ff2a6d)', carbon: '#1a1a1a', chrome: 'linear-gradient(#fff,#8a929c)' });
-    m.innerHTML = SKINS.map(s => `<i data-s="${s}" title="${s}" style="background:${sw[s]}"></i>`).join('') + `<div class="sz"><b data-z="-">−</b><span>${FA ? 'اندازه' : 'Size'}</span><b data-z="+">+</b></div><button data-x>${FA ? 'حذف ویجت' : 'Remove widget'}</button>`;
+    m.innerHTML = SKINS.map(s => `<i data-s="${s}" title="${s}" style="background:${sw[s]}"></i>`).join('') + `<div class="shp">${SHAPES.map(h => `<u data-h="${h}" class="sh-${h}" title="${h}"><em></em></u>`).join('')}</div><div class="sz"><b data-z="-">−</b><span>${FA ? 'اندازه' : 'Size'}</span><b data-z="+">+</b></div><button data-x>${FA ? 'حذف ویجت' : 'Remove widget'}</button>`;
     document.body.appendChild(m);
-    m.querySelectorAll('i').forEach(i => i.onclick = () => { el.className = el.className.replace(/k-\w+/, 'k-' + i.dataset.s); API() && API().set_skin(Q.get('id') || '', i.dataset.s); m.remove(); });
+    m.querySelectorAll('i').forEach(i => i.onclick = () => { el.className = el.className.replace(/k-\w+/, 'k-' + i.dataset.s); bdRefresh(); API() && API().set_skin(Q.get('id') || '', i.dataset.s); m.remove(); });
+    m.querySelectorAll('[data-h]').forEach(u => u.onclick = e => { e.stopPropagation(); API() && API().set_shape(Q.get('id') || '', u.dataset.h); });
     m.querySelectorAll('[data-z]').forEach(b => b.onclick = e => { e.stopPropagation(); setZoom(zoom + (b.dataset.z === '+' ? .15 : -.15)); });
     m.querySelector('[data-x]').onclick = () => API() && API().remove(Q.get('id') || '');
   });

@@ -682,3 +682,7 @@ input[type=range].gauged { position: absolute; opacity: 0; pointer-events: none;
 .wgskins { margin: 2px 0 10px; }
 .wgskins button { display: inline-flex; align-items: center; gap: 6px; }
 .wgskins button i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); flex: none; }
+.wgskins button i.wsh { border-radius: 4px; background: rgba(255,255,255,.75); border: 0; }
+.wgskins button i.wsh-square { border-radius: 1px; } .wgskins button i.wsh-circle { border-radius: 50%; } .wgskins button i.wsh-squircle { border-radius: 38%; }
+.wgskins button i.wsh-leaf { border-radius: 7px 1px 7px 1px; } .wgskins button i.wsh-hexagon { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); border-radius: 0; }
+.wgskins button i.wsh-diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; } .wgskins button i.wsh-triangle { clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
