@@ -412,6 +412,7 @@ Shot 'W-widgets'
 Check ($found.Count -eq 3) 'W: three widgets open on the desktop'
 Check (@($found | Where-Object { $_ -match 'tool=True' }).Count -eq 3) 'W: widgets have no taskbar button'
 Check (@($found | Where-Object { $_ -match 'at 900,' }).Count -eq 3) 'W: widgets open where the list says'
+Check (@($found | Where-Object { $_ -match '^(360x170|360x360|170x170) ' }).Count -eq 3) 'W: widgets have their full size'
 [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json @($wl[0], $wl[1]) -Depth 3))
 for ($i = 0; $i -lt 15 -and [WgWin]::Find().Count -ne 2; $i++) { Start-Sleep 1 }
 Check ([WgWin]::Find().Count -eq 2) 'W: a removed widget closes'

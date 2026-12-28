@@ -249,6 +249,19 @@ def to_desktop(h):
     u32.SetWindowPos(h, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE)
 
 
+def fix_size(h, kind):
+    """Windows takes a frame's worth off a frameless window: give it exactly the widget's size (at the screen's scale)."""
+    try:
+        k = u32.GetDpiForWindow(h) / 96.0
+    except Exception:
+        k = 1.0
+    w, hh = SIZES[KIND_SIZE[kind]]
+    r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
+    W, H = round(w * k), round(hh * k)
+    if (r.right - r.left, r.bottom - r.top) != (W, H):
+        u32.SetWindowPos(h, None, 0, 0, W, H, SWP_NOMOVE | SWP_NOACTIVATE | 0x4)      # SWP_NOZORDER
+
+
 def page_url(w):
     lang = read_json(SETTINGS, {}).get("lang", "fa")
     q = urllib.parse.urlencode({"w": w["kind"], "s": w.get("skin", "glass"), "id": w["id"], "lang": lang})
@@ -275,7 +288,7 @@ def main():
     wins = {w["id"]: (make_window(w), dict(w)) for w in ws}
 
     def keeper():
-        last_mtime, last_rect = 0, {}
+        last_mtime, last_rect, sized = 0, {}, set()
         while True:
             time.sleep(1)
             try:
@@ -299,6 +312,8 @@ def main():
                     h = hwnd_of(win)
                     if not h:
                         continue
+                    if wid not in sized:
+                        fix_size(h, w["kind"]); sized.add(wid)
                     if h != fg:                       # the one being dragged stays up until it is let go
                         to_desktop(h)
                     r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))

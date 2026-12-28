@@ -175,7 +175,7 @@ body:not(.gallery) .wg { width: 100% !important; height: 100% !important; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { opacity: .9; transform: scale(1.08); } }
 /* inside Glassy's Widgets page: smaller, and each card is a button */
-body.pick { zoom: .62; }
+body.pick { zoom: .52; }
 body.pick .wg { cursor: pointer; transition: transform .18s, box-shadow .18s; -webkit-app-region: no-drag; }
 body.pick .wg:hover { transform: translateY(-4px) scale(1.02); }
 body.pick .wg.added { transform: scale(.94); box-shadow: 0 0 0 4px #4cd964, var(--sh); }

@@ -1025,7 +1025,7 @@ async function renderMyWidgets() {
 function openWidgets() {
   const f = $('#wgGallery');
   if (!f.src) f.src = 'widgets.html?gallery=1&pick=1&lang=' + (S.lang === 'fa' ? 'fa' : 'en');
-  pywebview.api.widget_city().then(c => { $('#wgCity').value = c || ''; });
+  pywebview.api.widget_city().then(c => { $('#wgCity').value = typeof c === 'string' ? c : ''; });
   $('#wgCity').onchange = () => pywebview.api.widget_city($('#wgCity').value.trim());
   renderMyWidgets();
 }
