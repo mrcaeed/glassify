@@ -36,7 +36,8 @@ SIZES = {"s": (170, 170), "m": (360, 170), "l": (360, 360)}
 KIND_SIZE = {"clock": "m", "analog": "s", "flip": "m", "date": "s", "calendar": "l", "weather": "m", "music": "m",
              "system": "m", "battery": "s", "notes": "m", "countdown": "m", "world": "m", "quote": "m",
              "orbit": "s", "binary": "m", "cpugraph": "m", "terminal": "m", "reactor": "s", "rates": "m", "news": "l",
-             "radar": "s", "speedo": "m", "pulse": "m", "hexstats": "m", "spectrum": "m", "globe": "s"}
+             "radar": "s", "speedo": "m", "pulse": "m", "hexstats": "m", "spectrum": "m", "globe": "s",
+             "hafez": "l", "football": "l", "prayer": "m", "moon": "s", "timer": "m", "uptime": "s", "year": "s"}
 SKINS = ("glass", "smoke", "neon", "aurora", "sunset", "ocean", "paper", "mono", "hud", "holo", "matrix", "cyber", "carbon", "chrome", "circuit", "plasma", "stealth")
 
 
@@ -219,6 +220,96 @@ NEWS_FEEDS = {
 _news = {"at": 0, "key": "", "data": None}
 
 
+_hafez = {"at": 0, "data": None}
+
+
+def hafez(new=False):
+    """A Hafez ghazal at random (a fal), from Ganjoor, the Persian poetry library: verses and a link to the poem's page
+    with its explanation. A fal stays for the day unless you ask for a new one."""
+    if _hafez["data"] and not new and time.strftime("%Y%m%d") == _hafez.get("day"):
+        return _hafez["data"]
+    try:
+        r = fetch_json("https://api.ganjoor.net/api/ganjoor/hafez/faal")
+        verses = [v.get("text", "") for v in (r.get("verses") or []) if v.get("text")]
+        if not verses and r.get("plainText"):
+            verses = [x for x in r["plainText"].splitlines() if x.strip()]
+        url = r.get("fullUrl") or r.get("urlSlug") or ""
+        if url and not url.startswith("http"):
+            url = "https://ganjoor.net" + url
+        data = {"title": r.get("title") or r.get("fullTitle") or "", "verses": verses[:40], "url": url or "https://ganjoor.net/hafez/ghazal"}
+        _hafez.update(at=time.time(), data=data, day=time.strftime("%Y%m%d"))
+        log("hafez %s (%d)" % (data["title"], len(verses)))
+        return data
+    except Exception as e:
+        log("hafez: %s" % e)
+        return _hafez["data"]
+
+
+# football: ESPN's public scoreboards (no key), today and tomorrow, for the big leagues and Iran's league
+LEAGUES = [("irn.1", "لیگ برتر ایران", "Iran Pro League"), ("uefa.champions", "لیگ قهرمانان", "Champions League"),
+           ("eng.1", "لیگ برتر انگلیس", "Premier League"), ("esp.1", "لالیگا", "LaLiga"), ("ita.1", "سری آ", "Serie A"),
+           ("ger.1", "بوندسلیگا", "Bundesliga"), ("fra.1", "لوشامپیونه", "Ligue 1"), ("afc.champions", "لیگ نخبگان آسیا", "AFC Champions League")]
+_foot = {"at": 0, "data": None}
+
+
+def football():
+    live = any(m["state"] == "in" for m in (_foot["data"] or []))
+    if _foot["data"] is not None and time.time() - _foot["at"] < (90 if live else 15 * 60):
+        return _foot["data"]
+    day = time.strftime("%Y%m%d"); tom = time.strftime("%Y%m%d", time.localtime(time.time() + 86400))
+    out, ok = [], False
+    for code, fa, en in LEAGUES:
+        evs = []
+        for d in (day, tom):                      # one day per call (a range was refused)
+            try:
+                evs += fetch_json("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/scoreboard?dates=%s" % (code, d)).get("events") or []
+                ok = True
+            except Exception as e:
+                log("football %s %s: %s" % (code, d, e))
+        for ev in evs:
+            try:
+                c = ev["competitions"][0]; st = ev.get("status", {}).get("type", {})
+                teams = {t.get("homeAway"): t for t in c.get("competitors", [])}
+                h, a = teams.get("home", {}), teams.get("away", {})
+                out.append({"league": fa, "leagueEn": en, "date": ev.get("date", ""), "state": st.get("state", "pre"),
+                            "clock": ev.get("status", {}).get("displayClock", ""), "detail": st.get("shortDetail", ""),
+                            "home": h.get("team", {}).get("shortDisplayName", ""), "away": a.get("team", {}).get("shortDisplayName", ""),
+                            "hs": h.get("score", ""), "as": a.get("score", ""),
+                            "hl": h.get("team", {}).get("logo", ""), "al": a.get("team", {}).get("logo", "")})
+            except Exception:
+                pass
+    order = {"in": 0, "pre": 1, "post": 2}
+    out.sort(key=lambda m: (order.get(m["state"], 3), m["date"]))
+    if ok:
+        _foot.update(at=time.time(), data=out[:30])
+        log("football %d matches" % len(out))
+    return _foot["data"] or []
+
+
+_prayer = {"at": 0, "key": None, "data": None}
+
+
+def prayer():
+    """Today's prayer times (azan) for the weather city, from AlAdhan (free), Tehran's Geophysics method."""
+    city = (read_json(SETTINGS, {}).get("widgetCity") or "Tehran").strip()
+    if _prayer["data"] and _prayer["key"] == (city, time.strftime("%Y%m%d")):
+        return _prayer["data"]
+    try:
+        r = fetch_json("https://api.aladhan.com/v1/timingsByAddress?method=7&address=" + urllib.parse.quote(city))
+        t = r["data"]["timings"]
+        data = {"city": city, "times": {k: t[k][:5] for k in ("Fajr", "Sunrise", "Dhuhr", "Sunset", "Maghrib", "Isha") if k in t}}
+        _prayer.update(at=time.time(), key=(city, time.strftime("%Y%m%d")), data=data)
+        return data
+    except Exception as e:
+        log("prayer: %s" % e)
+        return _prayer["data"]
+
+
+def uptime_s():
+    k32.GetTickCount64.restype = ctypes.c_ulonglong
+    return int(k32.GetTickCount64() // 1000)
+
+
 def news():
     """The latest headlines of the chosen source (RSS or Atom)."""
     import xml.etree.ElementTree as ET
@@ -301,6 +392,18 @@ class Api:
     def news(self):
         return news()
 
+    def hafez(self, new=False):
+        return hafez(bool(new))
+
+    def football(self):
+        return football()
+
+    def prayer(self):
+        return prayer()
+
+    def uptime(self):
+        return uptime_s()
+
     def open_link(self, url):
         if isinstance(url, str) and url.startswith(("http://", "https://")):
             os.startfile(url)
@@ -353,7 +456,7 @@ class Api:
 
 
 HWNDS = {}
-_WALL = {"key": None, "im": None}
+_WALL = {"key": None, "im": None, "live": 0, "at": 0}
 
 
 def wall_path():
@@ -365,25 +468,100 @@ def wall_path():
     return p
 
 
-def wall_piece(x, y, w, h):
-    """Blurred crop of the wallpaper (as Windows fills the screen with it) under the rectangle x, y, w, h."""
+def live_wall():
+    """Glassy's own moving background (a window behind the desktop icons), if one is playing: its window."""
+    found = []
+    title = "Glassify Wallpaper"
+
+    @ctypes.WINFUNCTYPE(ctypes.c_bool, wt.HWND, wt.LPARAM)
+    def each(h, _):
+        b = ctypes.create_unicode_buffer(64)
+        u32.GetWindowTextW(h, b, 64)
+        if b.value == title:
+            found.append(h); return False
+        return True
+    top = u32.FindWindowW(None, title)
+    if top:
+        return top
+    for cls in ("WorkerW", "Progman"):
+        h = 0
+        while True:
+            h = u32.FindWindowExW(None, h, cls, None)
+            if not h:
+                break
+            u32.EnumChildWindows(h, each, 0)
+            if found:
+                return found[0]
+    return 0
+
+
+def grab(hwnd, sw, sh):
+    """A picture of a window's current frame (works for the moving background's web page), or None."""
+    from PIL import Image
+    gdi = ctypes.windll.gdi32
+    sdc = u32.GetDC(0); mdc = gdi.CreateCompatibleDC(sdc); bmp = gdi.CreateCompatibleBitmap(sdc, sw, sh)
+    old = gdi.SelectObject(mdc, bmp)
+    try:
+        if not u32.PrintWindow(hwnd, mdc, 2):                          # PW_RENDERFULLCONTENT
+            return None
+
+        class BIH(ctypes.Structure):
+            _fields_ = [("biSize", ctypes.c_uint32), ("biWidth", ctypes.c_int32), ("biHeight", ctypes.c_int32), ("biPlanes", ctypes.c_uint16),
+                        ("biBitCount", ctypes.c_uint16), ("biCompression", ctypes.c_uint32), ("biSizeImage", ctypes.c_uint32),
+                        ("x", ctypes.c_int32), ("y", ctypes.c_int32), ("u", ctypes.c_uint32), ("i", ctypes.c_uint32)]
+        bi = BIH(ctypes.sizeof(BIH), sw, -sh, 1, 32, 0, 0, 0, 0, 0, 0)
+        buf = ctypes.create_string_buffer(sw * sh * 4)
+        gdi.SelectObject(mdc, old)
+        if not gdi.GetDIBits(mdc, bmp, 0, sh, buf, ctypes.byref(bi), 0):
+            return None
+        im = Image.frombuffer("RGBA", (sw, sh), buf, "raw", "BGRA", 0, 1).convert("RGB")
+        lo, hi = zip(*im.resize((32, 18)).getextrema())
+        return im if max(hi) > 12 else None                            # all black: not drawn (yet)
+    except Exception as e:
+        log("grab: %s" % e)
+        return None
+    finally:
+        gdi.SelectObject(mdc, old); gdi.DeleteObject(bmp); gdi.DeleteDC(mdc); u32.ReleaseDC(0, sdc)
+
+
+def desktop_picture(sw, sh):
+    """What is on the desktop behind the widgets, at half size: the moving background's current frame when one
+    plays (refreshed every 15 s), otherwise the Windows wallpaper as Windows fills the screen with it."""
+    from PIL import Image
+    lw = live_wall()
+    if lw:
+        if _WALL.get("live") == lw and time.time() - _WALL.get("at", 0) < 15 and _WALL["im"] is not None:
+            return _WALL["im"]
+        im = grab(lw, sw, sh)
+        if im is not None:
+            im = im.resize((max(1, sw // 2), max(1, sh // 2)))
+            _WALL.update(key=None, im=im, live=lw, at=time.time())
+            return im
+    p = wall_path()
+    key = (p, os.path.getmtime(p), sw, sh)
+    if key != _WALL["key"]:
+        im = Image.open(p).convert("RGB")
+        k = max(sw / im.width, sh / im.height)                          # "Fill": cover the screen, centred
+        im = im.resize((max(1, round(im.width * k / 2)), max(1, round(im.height * k / 2))))
+        ox, oy = (im.width - sw / 2) / 2, (im.height - sh / 2) / 2
+        im = im.crop((round(ox), round(oy), round(ox + sw / 2), round(oy + sh / 2)))
+        _WALL.update(key=key, im=im, live=0)
+    return _WALL["im"]
+
+
+def wall_piece(x, y, w, h, pad=40):
+    """The desktop picture under the rectangle x, y, w, h (with `pad` pixels more on every side, so the page's
+    blur has something to blur at the edges). The page blurs it as much as the Glass slider says."""
     try:
         import base64, io
-        from PIL import Image, ImageFilter
-        p = wall_path()
         sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
-        key = (p, os.path.getmtime(p), sw, sh)
-        if key != _WALL["key"]:
-            im = Image.open(p).convert("RGB")
-            k = max(sw / im.width, sh / im.height)                      # "Fill": cover the screen, centred
-            im = im.resize((max(1, round(im.width * k / 4)), max(1, round(im.height * k / 4))))
-            ox, oy = (im.width - sw / 4) / 2, (im.height - sh / 4) / 2
-            im = im.crop((round(ox), round(oy), round(ox + sw / 4), round(oy + sh / 4)))
-            _WALL.update(key=key, im=im.filter(ImageFilter.GaussianBlur(7)))
-        im = _WALL["im"]
-        piece = im.crop((round(x / 4), round(y / 4), round((x + w) / 4), round((y + h) / 4)))
-        buf = io.BytesIO(); piece.save(buf, "JPEG", quality=85)
-        return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+        im = desktop_picture(sw, sh)
+        l, t = max(0, x - pad), max(0, y - pad)                          # not past the screen's edges
+        r, b = min(sw, x + w + pad), min(sh, y + h + pad)
+        piece = im.crop((round(l / 2), round(t / 2), round(r / 2), round(b / 2)))
+        buf = io.BytesIO(); piece.save(buf, "JPEG", quality=82)
+        return {"u": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode(),
+                "l": x - l, "t": y - t, "r": r - x - w, "b": b - y - h}
     except Exception as e:
         log("backdrop: %s" % e)
         return ""
@@ -542,6 +720,9 @@ def main():
             except Exception as e:
                 log("keeper: %s" % e)
 
+    # less memory: all widget pages share one page process, and no background downloads by the web engine
+    os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = ("--renderer-process-limit=1 --disable-background-networking "
+                                                           "--disable-component-update --disable-features=msSmartScreenProtection,msEdgeShoppingAssistant,msWebOOUI,msPdfOOUI")
     webview.start(lambda: threading.Thread(target=keeper, daemon=True).start(), gui="edgechromium",
                   storage_path=os.path.join(DATA, "webview-widgets"))
 

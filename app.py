@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.3.10"
+APP_VERSION = "1.3.11"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -664,15 +664,33 @@ class Api:
         import urllib.request, urllib.parse, hashlib, time as _t
         url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q)
         cdir = os.path.join(DATA, "cache", "commons"); os.makedirs(cdir, exist_ok=True)
-        cf = os.path.join(cdir, hashlib.sha1(url.encode()).hexdigest()[:20] + ".json")
+        name = hashlib.sha1(url.encode()).hexdigest()[:20] + ".json"
+        cf = os.path.join(cdir, name)
         try:
             if _t.time() - os.path.getmtime(cf) < 12 * 3600:
                 with open(cf, encoding="utf-8") as f:
                     return json.load(f)
-        except OSError:
-            pass
         except Exception:
             pass
+        # every category's first pages come with Glassy (fetched when it was built): show those at once and get
+        # fresh ones in the background for next time, so a slow or blocked connection never leaves the page empty
+        built = os.path.join(RES, "ui", "data", "commons", name)
+        if os.path.exists(built) and not os.environ.get("GLASSY_BUNDLE_CACHE") and not getattr(self, "_bg_refresh", False):
+            def later():
+                self._bg_refresh = True
+                try:
+                    self._commons(q)
+                except Exception:
+                    pass
+                finally:
+                    self._bg_refresh = False
+            if not os.path.exists(cf):
+                threading.Thread(target=later, daemon=True).start()
+            try:
+                with open(built, encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                pass
         err = "no answer"
         for i, wait in enumerate((0, 1.5, 3, 5)):
             _t.sleep(wait)
@@ -683,6 +701,10 @@ class Api:
                 if "error" in data or not ("query" in data or "batchcomplete" in data):
                     err = str(data.get("error", {}).get("code", "bad answer")); continue      # busy server: try again
                 if (data.get("query") or {}).get("pages"):
+                    if os.environ.get("GLASSY_BUNDLE_CACHE"):            # the build: keep it inside the app
+                        os.makedirs(os.environ["GLASSY_BUNDLE_CACHE"], exist_ok=True)
+                        with open(os.path.join(os.environ["GLASSY_BUNDLE_CACHE"], name), "w", encoding="utf-8") as f:
+                            json.dump(data, f, ensure_ascii=False)
                     try:
                         with open(cf + ".tmp", "w", encoding="utf-8") as f:
                             json.dump(data, f)
