@@ -28,6 +28,11 @@ jobs:
           python -m pip freeze
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
 
+      - name: Background lists to ship with the app (Commons is slow or blocked for some users)
+        shell: pwsh
+        continue-on-error: true
+        run: python scripts/bg_catalog.py
+
       - name: Build app and installer
         shell: pwsh
         run: ./build.ps1

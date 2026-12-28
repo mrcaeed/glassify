@@ -430,10 +430,20 @@ $wl += @{ id = 'rates-1'; kind = 'rates'; skin = 'smoke'; x = 300; y = 60 }, @{ 
 for ($i = 0; $i -lt 30 -and [WgWin]::Find().Count -lt 5; $i++) { Start-Sleep 1 }
 Start-Sleep 12; Shot 'W-rates-news'
 Check ([WgWin]::Find().Count -eq 5) 'W: currency and news widgets open'
+$mem = Get-Process msedgewebview2, Glassify -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum
+"W: memory with the app, taskbar off, 5 widgets: {0:N0} MB in {1} processes" -f ($mem.Sum / 1MB), $mem.Count
 Check ([bool](Select-String -Path "$data\widgets.log" -Pattern 'drawn rates-1' -Quiet)) 'W: the currency widget draws'
 $wlog = Get-Content "$data\widgets.log" -Raw -ErrorAction SilentlyContinue
 Check (-not ($wlog -match 'rates usd')) 'W: dollar price fetched'
 "W: news log: $(([regex]::Matches([string]$wlog, 'news [^\r\n]*') | ForEach-Object Value) -join ' | ')"
+# Hafez and football fetch their data too (printed, not checked: the sites may be down)
+$wl2 = @($wl) + @(@{ id = 'hafez-1'; kind = 'hafez'; skin = 'glass'; x = 60; y = 60 }, @{ id = 'football-1'; kind = 'football'; skin = 'smoke'; x = 60; y = 460 })
+[IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl2 -Depth 3))
+for ($i = 0; $i -lt 25 -and -not (Select-String -Path "$data\widgets.log" -Pattern '(hafez|football) ' -Quiet -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+Start-Sleep 8
+"W: fal and football: $((Select-String -Path "$data\widgets.log" -Pattern '(hafez|football|prayer)' -ErrorAction SilentlyContinue | ForEach-Object Line) -join ' | ')"
+$mem = Get-Process msedgewebview2, Glassify -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum
+"W: memory with 7 widgets: {0:N0} MB in {1} processes" -f ($mem.Sum / 1MB), $mem.Count
 $wl = @($wl[0], $wl[1])
 [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json @($wl[0], $wl[1]) -Depth 3))
 for ($i = 0; $i -lt 20 -and [WgWin]::Find().Count -ne 2; $i++) { Start-Sleep 1 }

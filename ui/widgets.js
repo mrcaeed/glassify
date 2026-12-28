@@ -4,7 +4,8 @@ const Q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
 let FA = (Q.get('lang') || 'fa') === 'fa';
 // glass slider: 0 = almost clear, 100 = the look's full colour
-window.setGlass = v => document.documentElement.style.setProperty('--tint', (.12 + .88 * Math.max(0, Math.min(100, +v)) / 100).toFixed(2));
+window.setGlass = v => { v = Math.max(0, Math.min(100, +v)); const r = document.documentElement.style;
+  r.setProperty('--tint', (.08 + .92 * v / 100).toFixed(2)); r.setProperty('--blur', (1 + 25 * v / 100).toFixed(1) + 'px'); };
 if (Q.get('glass')) setGlass(Q.get('glass'));
 let LOC = FA ? 'fa-IR' : 'en-US';
 const API = () => (window.pywebview && pywebview.api) || null;
@@ -23,6 +24,8 @@ const KINDS = {
   terminal: ['m', 'ترمینال سیستم', 'System terminal'], reactor: ['s', 'هسته‌ی انرژی', 'Power core'],
   rates: ['m', 'قیمت ارز و سکه', 'Currency'], news: ['l', 'اخبار', 'News'],
   radar: ['s', 'رادار', 'Radar'], speedo: ['m', 'کیلومترشمار سیستم', 'Speedometer'], pulse: ['m', 'نبض سیستم', 'System pulse'],
+  hafez: ['l', 'فال حافظ', 'Hafez fortune'], football: ['l', 'فوتبال امروز', 'Football today'], prayer: ['m', 'اوقات شرعی', 'Prayer times'],
+  moon: ['s', 'ماه امشب', 'Moon tonight'], timer: ['m', 'زمان‌سنج', 'Timer'], uptime: ['s', 'روشن بودن سیستم', 'Uptime'], year: ['s', 'پیشرفت سال', 'Year progress'],
   hexstats: ['m', 'کندوی سیستم', 'Hex stats'], spectrum: ['m', 'ساعت طیفی', 'Spectrum clock'], globe: ['s', 'کره‌ی زمین', 'Globe'],
 };
 
@@ -47,6 +50,13 @@ const QUOTES = [
 ];
 
 // demo data for the gallery; the real widget asks Glassy
+const DEMO2 = {
+  hafez: { title: 'غزل شمارهٔ ۱', url: 'https://ganjoor.net/hafez/ghazal/sh1', verses: ['اَلا یا اَیُّهَا السّاقی اَدِرْ کَأسَاً وَ ناوِلْها', 'که عشق آسان نمود اول ولی افتاد مشکل‌ها', 'به بوی نافه‌ای کآخر صبا زان طره بگشاید', 'ز تاب جعد مشکینش چه خون افتاد در دل‌ها'] },
+  football: [{ league: 'لیگ برتر ایران', leagueEn: 'Iran Pro League', state: 'in', clock: "67'", home: 'Persepolis', away: 'Esteghlal', hs: '1', as: '1', date: '' },
+    { league: 'لیگ برتر انگلیس', leagueEn: 'Premier League', state: 'pre', home: 'Arsenal', away: 'Liverpool', hs: '', as: '', date: new Date(Date.now() + 5 * 36e5).toISOString() },
+    { league: 'لالیگا', leagueEn: 'LaLiga', state: 'post', home: 'Barcelona', away: 'Real Madrid', hs: '3', as: '2', date: '' }],
+  prayer: { city: 'Tehran', times: { Fajr: '05:41', Sunrise: '07:10', Dhuhr: '12:08', Sunset: '17:06', Maghrib: '17:25', Isha: '18:14' } },
+};
 const DEMO = {
   weather: { city: FA ? 'تهران' : 'Tehran', t: 14, code: 1, hi: 17, lo: 6, days: [[1, 17, 6], [2, 15, 5], [61, 11, 4], [3, 13, 5]] },
   media: { title: 'Night drive', artist: 'Glassy radio', playing: true, thumb: '' },
@@ -206,13 +216,71 @@ function fill(el, kind, d) {
     el.innerHTML = `<div class="head"><b>📰 ${FA ? 'اخبار' : 'News'}</b><span class="sub">${esc(n.source)}</span></div>
       <div class="items">${n.items.length ? n.items.slice(0, 7).map(i => `<a data-l="${esc(i.link)}">${esc(i.title)}</a>`).join('') : `<div class="sub">${FA ? 'خبری نرسید. اینترنت یا منبع خبر رو چک کن.' : 'No news came in.'}</div>`}</div>`;
     el.querySelectorAll('a[data-l]').forEach(a => a.onclick = () => a.dataset.l && API() && API().open_link(a.dataset.l));
+  } else if (kind === 'hafez') {           // a fal: the ghazal, a new one on demand, its page (with the meaning) on Ganjoor
+    const h = d.hafez || fill.lastHafez; if (d.hafez) fill.lastHafez = d.hafez;
+    if (!h || !h.verses || !h.verses.length) { el.innerHTML = `<div class="hz-empty"><b>📜 ${FA ? 'فال حافظ' : 'Hafez'}</b><div class="sub">${h === null ? (FA ? 'به گنجور وصل نشد. اینترنت رو چک کن.' : 'Could not reach Ganjoor.') : (FA ? 'نیت کن…' : 'Make a wish…')}</div><button class="hz-new">${FA ? 'فال بگیر' : 'Take a fal'}</button></div>`; }
+    else {
+      const beyts = []; for (let i = 0; i < h.verses.length; i += 2) beyts.push([h.verses[i], h.verses[i + 1] || '']);
+      el.innerHTML = `<div class="head"><b>📜 ${FA ? 'فال حافظ' : 'Hafez'}</b><span class="sub">${esc(h.title)}</span></div>
+        <div class="hz" dir="rtl">${beyts.map(([a, b]) => `<p><span>${esc(a)}</span><span>${esc(b)}</span></p>`).join('')}</div>
+        <div class="hz-foot"><button class="hz-new">${FA ? 'فال تازه' : 'New fal'}</button><button class="hz-mean">${FA ? 'معنی و شرح غزل' : 'Meaning'}</button></div>`;
+      el.querySelector('.hz-mean').onclick = e => { e.stopPropagation(); API() && API().open_link(h.url); };
+    }
+    el.querySelector('.hz-new').onclick = async e => { e.stopPropagation(); el.querySelector('.hz-new').textContent = '…';
+      fill(el, 'hafez', { hafez: API() ? await API().hafez(true).catch(() => null) : DEMO2.hafez }); };
+  } else if (kind === 'football') {
+    const ms = d.football || fill.lastFoot; if (d.football) fill.lastFoot = d.football;
+    if (!ms) { el.innerHTML = `<div class="sub">${FA ? 'در حال گرفتن بازی‌ها…' : 'Getting the matches…'}</div>`; return; }
+    const t = iso => new Date(iso).toLocaleString(LOC, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+    el.innerHTML = `<div class="head"><b>⚽ ${FA ? 'فوتبال' : 'Football'}</b><span class="sub">${FA ? 'امروز و فردا' : 'Today & tomorrow'}</span></div>
+      <div class="fb">${ms.length ? ms.slice(0, 8).map(m => `<div class="fm ${m.state}"><small>${esc(FA ? m.league : m.leagueEn)}</small>
+        <span class="tm">${m.hl ? `<img src="${esc(m.hl)}">` : ''}${esc(m.home)}</span>
+        <b dir="ltr">${m.state === 'pre' ? t(m.date) : `${esc(m.hs)} - ${esc(m.as)}`}${m.state === 'in' ? `<i>● ${esc(m.clock)}</i>` : ''}</b>
+        <span class="tm aw">${esc(m.away)}${m.al ? `<img src="${esc(m.al)}">` : ''}</span></div>`).join('') : `<div class="sub">${FA ? 'امروز و فردا بازی مهمی نیست.' : 'No big matches today or tomorrow.'}</div>`}</div>`;
+  } else if (kind === 'prayer') {
+    const p = d.prayer || fill.lastPrayer; if (d.prayer) fill.lastPrayer = d.prayer;
+    if (!p) { el.innerHTML = `<div class="sub">${FA ? 'در حال گرفتن اوقات شرعی…' : 'Getting prayer times…'}</div>`; return; }
+    const names = { Fajr: ['اذان صبح', 'Fajr'], Sunrise: ['طلوع', 'Sunrise'], Dhuhr: ['اذان ظهر', 'Dhuhr'], Sunset: ['غروب', 'Sunset'], Maghrib: ['اذان مغرب', 'Maghrib'], Isha: ['عشا', 'Isha'] };
+    const hm = now.getHours() * 60 + now.getMinutes(), next = Object.keys(p.times).find(k => { const [a, b] = p.times[k].split(':'); return +a * 60 + +b > hm; });
+    el.innerHTML = `<div class="head"><b>🕌 ${FA ? 'اوقات شرعی' : 'Prayer times'}</b><span class="sub">${esc(p.city)}</span></div>
+      <div class="pt">${Object.entries(p.times).map(([k, v]) => `<div class="${k === next ? 'nx' : ''}"><small>${names[k] ? names[k][FA ? 0 : 1] : k}</small><b dir="ltr">${num(+v.split(':')[0]).padStart(2, FA ? '۰' : '0')}:${num(+v.split(':')[1]).padStart(2, FA ? '۰' : '0')}</b></div>`).join('')}</div>`;
+  } else if (kind === 'moon') {           // worked out here: no internet needed
+    const days = ((now - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530588853, f = (days + 29.53) % 29.53 / 29.53;
+    const lit = Math.round((1 - Math.cos(f * 2 * Math.PI)) / 2 * 100);
+    const name = FA ? (f < .03 || f > .97 ? 'ماه نو' : f < .22 ? 'هلال' : f < .28 ? 'تربیع اول' : f < .47 ? 'رو به بدر' : f < .53 ? 'ماه کامل' : f < .72 ? 'رو به کاستی' : f < .78 ? 'تربیع آخر' : 'هلال آخر')
+      : (f < .03 || f > .97 ? 'New moon' : f < .22 ? 'Crescent' : f < .28 ? 'First quarter' : f < .47 ? 'Waxing' : f < .53 ? 'Full moon' : f < .72 ? 'Waning' : f < .78 ? 'Last quarter' : 'Old crescent');
+    const rx = Math.abs(Math.cos(f * 2 * Math.PI)) * 40, wax = f < .5, gib = lit > 50, L = '#f4efd8', D = 'rgba(10,14,30,.85)';
+    el.innerHTML = `<div class="moon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="${D}"/>
+      <path d="M50 10 A40 40 0 0 ${wax ? 1 : 0} 50 90 Z" fill="${L}"/><ellipse cx="50" cy="50" rx="${rx.toFixed(1)}" ry="40" fill="${gib ? L : D}"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/></svg></div>
+      <b>${name}</b><div class="sub">${num(lit)}% ${FA ? 'روشن' : 'lit'}</div>`;
+  } else if (kind === 'timer') {          // stopwatch: start, pause, reset (kept while the widget is open)
+    const T = fill.timer || (fill.timer = { run: false, acc: 0, at: 0 });
+    const ms = T.acc + (T.run ? Date.now() - T.at : 0), s = Math.floor(ms / 1000);
+    if (!el.querySelector('.tbig')) {
+      el.innerHTML = `<div class="tbig big" dir="ltr"></div><div class="tbtn"><button data-t="go"></button><button data-t="reset">${FA ? 'صفر' : 'Reset'}</button></div>`;
+      el.querySelector('[data-t=go]').onclick = e => { e.stopPropagation(); if (T.run) { T.acc += Date.now() - T.at; T.run = false; } else { T.at = Date.now(); T.run = true; } fill(el, 'timer', {}); };
+      el.querySelector('[data-t=reset]').onclick = e => { e.stopPropagation(); T.run = false; T.acc = 0; fill(el, 'timer', {}); };
+    }
+    const p2 = n => String(n).padStart(2, '0');
+    el.querySelector('.tbig').innerHTML = `${p2(Math.floor(s / 3600))}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}<span class="sec">.${Math.floor(ms / 100) % 10}</span>`;
+    el.querySelector('[data-t=go]').textContent = T.run ? (FA ? 'مکث' : 'Pause') : (FA ? 'شروع' : 'Start');
+  } else if (kind === 'uptime') {
+    const u = d.uptime ?? fill.lastUp; if (d.uptime != null) { fill.lastUp = d.uptime; fill.upAt = Date.now(); }
+    const s = (u || 0) + Math.floor((Date.now() - (fill.upAt || Date.now())) / 1000);
+    const dd = Math.floor(s / 86400), hh = Math.floor(s / 3600) % 24, mm = Math.floor(s / 60) % 60;
+    el.innerHTML = `<div class="up"><small class="sub">${FA ? 'روشن از' : 'Up for'}</small><b>${dd ? `${num(dd)}<i>${FA ? 'روز' : 'd'}</i> ` : ''}${num(hh)}<i>${FA ? 'ساعت' : 'h'}</i> ${num(mm)}<i>${FA ? 'دقیقه' : 'm'}</i></b></div>`;
+  } else if (kind === 'year') {           // how much of the Persian year has gone
+    const j = JP(now); let start = new Date(now); for (let i = 0; i < 370 && !(JP(start).month === 1 && JP(start).day === 1); i++) start = addDays(start, -1);
+    const next = new Date(start.getFullYear() + 1, start.getMonth(), start.getDate()), f = (now - start) / (next - start);
+    el.innerHTML = `${ring(f * 100, '')}<b class="yr">${FA ? `سال ${num(j.year)}` : `Year ${j.year}`}</b><div class="sub">${num(Math.ceil((next - now) / 864e5))} ${FA ? 'روز تا نوروز' : 'days to Nowruz'}</div>`;
   } else if (kind === 'quote') {
     const q = QUOTES[Math.floor(now / 864e5) % QUOTES.length];
     el.innerHTML = `<p>«${q[0]}»</p><div class="sub">— ${q[1]}</div>`;
   }
 }
 
-const LIVE = ['clock', 'analog', 'flip', 'world', 'date', 'calendar', 'countdown', 'orbit', 'binary', 'terminal', 'radar', 'spectrum', 'globe'];
+const LIVE = ['clock', 'analog', 'flip', 'world', 'date', 'calendar', 'countdown', 'orbit', 'binary', 'terminal', 'radar', 'spectrum', 'globe', 'timer', 'uptime'];
 async function refresh(el, kind) {
   const api = API(), d = {};
   if (kind === 'weather') d.weather = api ? await api.weather().catch(() => null) : DEMO.weather;
@@ -220,6 +288,10 @@ async function refresh(el, kind) {
   if (/^(system|battery|cpugraph|terminal|reactor|speedo|pulse|hexstats)$/.test(kind)) { d.stats = api ? await api.stats().catch(() => ({})) : { ...DEMO.stats, cpu: Math.round(15 + Math.random() * 50) }; d.fresh = true; }
   if (kind === 'rates') d.rates = api ? await api.rates().catch(() => null) : DEMO.rates;
   if (kind === 'news') d.news = api ? await api.news().catch(() => null) : DEMO.news;
+  if (kind === 'hafez') d.hafez = api ? await api.hafez(false).catch(() => null) : DEMO2.hafez;
+  if (kind === 'football') d.football = api ? await api.football().catch(() => null) : DEMO2.football;
+  if (kind === 'prayer') d.prayer = api ? await api.prayer().catch(() => null) : DEMO2.prayer;
+  if (kind === 'uptime') d.uptime = api ? await api.uptime().catch(() => 0) : 93784;
   if (kind === 'notes' && api) d.note = await api.note(Q.get('id') || '').catch(() => '');
   fill(el, kind, d);
 }
@@ -238,7 +310,7 @@ if (Q.get('gallery')) {
   const root = $('#root'), only = (Q.get('skins') || '').split(',').filter(Boolean), kinds = (Q.get('kinds') || '').split(',').filter(Boolean);
   for (const skin of only.length ? only : SKINS) {
     if (!Q.get('pick')) { const h = document.createElement('h2'); h.textContent = skin; root.appendChild(h); }
-    for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(frame(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats, rates: DEMO.rates, news: DEMO.news }), GSHAPE));
+    for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(frame(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats, rates: DEMO.rates, news: DEMO.news, hafez: DEMO2.hafez, football: DEMO2.football, prayer: DEMO2.prayer, uptime: 93784 }), GSHAPE));
   }
   addEventListener('message', e => { if (e.data && e.data.glass != null) setGlass(e.data.glass); const u = e.data && e.data.wall; if (!u) return;
     document.documentElement.style.background = document.body.style.background = `url(${u}) center / cover fixed`; });
@@ -261,9 +333,13 @@ if (Q.get('gallery')) {
   // real glass: the blurred bit of the desktop picture right behind this widget, under the look's tint
   const bd = cell.querySelector('.bd');   // beside the widget: its own drawing replaces what is inside it
   let lastBd = '';
-  window.bdRefresh = async () => { bd.className = 'bd ' + (el.className.match(/k-\w+/) || [''])[0] + (lastBd ? ' img' : ''); if (!API() || !API().backdrop) return; const u = await API().backdrop();
-    if (u && u !== lastBd) { lastBd = u; bd.style.backgroundImage = `url(${u})`; bd.classList.add('img'); } };
-  addEventListener('pywebviewready', () => setTimeout(bdRefresh, 600)); setTimeout(bdRefresh, 900); setInterval(bdRefresh, 60000);
+  const bimg = document.createElement('i'); bimg.className = 'bimg'; bd.prepend(bimg);
+  window.bdRefresh = async () => { bd.className = 'bd ' + (el.className.match(/k-\w+/) || [''])[0] + (lastBd ? ' img' : ''); if (!API() || !API().backdrop) return;
+    const r = await API().backdrop(); if (!r || !r.u || r.u === lastBd) return;
+    lastBd = r.u; const k = devicePixelRatio * (+document.body.style.zoom || 1);       // window pixels -> page pixels
+    Object.assign(bimg.style, { backgroundImage: `url(${r.u})`, left: -r.l / k + 'px', top: -r.t / k + 'px', right: -r.r / k + 'px', bottom: -r.b / k + 'px' });
+    bd.classList.add('img'); };
+  addEventListener('pywebviewready', () => setTimeout(bdRefresh, 600)); setTimeout(bdRefresh, 900); setInterval(bdRefresh, 20000);   // a moving background changes
   // a close button that shows when the mouse is over the widget
   const x = document.createElement('button'); x.className = 'wx'; x.textContent = '×'; x.title = FA ? 'برداشتن ویجت' : 'Remove widget';
   x.onclick = e => { e.stopPropagation(); API() && API().remove(Q.get('id') || ''); };
@@ -276,6 +352,9 @@ if (Q.get('gallery')) {
   if (kind === 'music') setInterval(go, 2000);
   if (kind === 'weather') setInterval(go, 30 * 60 * 1000);
   if (kind === 'rates' || kind === 'news') setInterval(go, 10 * 60 * 1000);
+  if (kind === 'football') setInterval(go, 90 * 1000);
+  if (kind === 'prayer' || kind === 'hafez') setInterval(go, 60 * 60 * 1000);
+  if (kind === 'moon' || kind === 'year') setInterval(go, 60 * 60 * 1000);
   // size: the window grows with it (Glassy resizes it); Ctrl + mouse wheel, or the menu's − and +
   let zoom = Math.max(.6, Math.min(2.2, +Q.get('z') || 1));
   document.body.style.zoom = zoom;
