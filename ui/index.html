@@ -143,7 +143,11 @@
       <section class="page" id="page-widgets">
         <div class="pagehead"><h1 data-i18n="wg.title">Widgets</h1></div>
         <p class="lead" data-i18n="wg.lead">Glass widgets for your desktop. Click one to put it on the desktop, then drag it wherever you like. Right-click a widget to change its look or remove it.</p>
-        <div class="wgbar"><label><span data-i18n="wg.city">Weather city</span> <input id="wgCity" placeholder="Tehran"></label><span id="wgMine"></span></div>
+        <div class="card wgtb"><h3 data-i18n="wg.tb">On the taskbar</h3><p class="muted" data-i18n="wg.tbHint">Small widgets right on Glassy's taskbar. Pick them, then choose where on the bar they sit.</p>
+          <div class="seg wrap" id="wgTbKeys"></div>
+          <div class="sliderrow"><span data-i18n="wg.where">Where on the taskbar</span><div class="seg" id="wgTbAt"><button data-v="start" data-i18n="wg.atStart">Start</button><button data-v="end" data-i18n="wg.atEnd">After the apps</button><button data-v="tray" data-i18n="wg.atTray">By the clock</button></div></div>
+          <p class="muted" id="wgTbOff" hidden data-i18n="wg.tbOff">Turn on Glassy's taskbar (Taskbar page) to see them.</p></div>
+        <div class="wgbar"><label><span data-i18n="wg.city">Weather city</span> <input id="wgCity" placeholder="Tehran"></label><label><span data-i18n="wg.news">News from</span> <select id="wgNews"></select></label><span id="wgMine"></span></div>
         <iframe id="wgGallery" title="widgets"></iframe>
       </section>
       <section class="page" id="page-bg">

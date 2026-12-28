@@ -1033,6 +1033,24 @@ class Api:
         widgets.remove_widget(wid)
         return True
 
+    def dock_widgets(self, keys=None, at=None):
+        """The small widgets on Glassy's taskbar, and where on the bar they sit (start, end or tray)."""
+        s = load_settings()
+        if keys is not None:
+            s["dockWidgets"] = [k for k in keys if k in ("weather", "usd", "eur", "coin", "cpu", "ram", "battery", "date")][:8]
+        if at in ("start", "end", "tray"):
+            s["dockWidgetsAt"] = at
+        if keys is not None or at is not None:
+            self.save_settings(s)
+        return {"keys": s.get("dockWidgets") or [], "at": s.get("dockWidgetsAt", "tray"), "dock": bool(s.get("dock"))}
+
+    def widget_news(self, key=None):
+        import widgets
+        s = load_settings()
+        if key in widgets.NEWS_FEEDS:
+            s["widgetNews"] = key; self.save_settings(s)
+        return {"key": s.get("widgetNews") or "zoomit", "all": [[k, v[0]] for k, v in widgets.NEWS_FEEDS.items()]}
+
     def widget_city(self, city=None):
         s = load_settings()
         if city is None:

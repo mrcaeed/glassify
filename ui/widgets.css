@@ -179,3 +179,23 @@ body.pick { zoom: .52; }
 body.pick .wg { cursor: pointer; transition: transform .18s, box-shadow .18s; -webkit-app-region: no-drag; }
 body.pick .wg:hover { transform: translateY(-4px) scale(1.02); }
 body.pick .wg.added { transform: scale(.94); box-shadow: 0 0 0 4px #4cd964, var(--sh); }
+/* currency */
+.w-rates { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; }
+.rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.rt { display: flex; flex-direction: column; gap: 3px; padding: 8px 2px; border-radius: 14px; background: var(--tr); }
+.rt b { font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
+.rt em { font-style: normal; font-size: 11px; color: var(--sub); }
+.rt em.up { color: #34c759; } .rt em.dn { color: #ff453a; }
+.w-rates .foot { text-align: center; font-size: 11px; }
+/* news */
+.w-news .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.w-news .head b { font-size: 17px; }
+.w-news .items { display: flex; flex-direction: column; gap: 2px; }
+.w-news a { display: block; padding: 7px 8px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; cursor: pointer; color: var(--ink); text-decoration: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid var(--tr); -webkit-app-region: no-drag; }
+.w-news a:hover { background: var(--tr); }
+/* size buttons in the widget menu */
+#wmenu .sz { grid-column: span 7; display: flex; align-items: center; justify-content: space-between; }
+#wmenu .sz b { width: 26px; height: 22px; line-height: 22px; text-align: center; border-radius: 8px; background: rgba(255,255,255,.14); cursor: pointer; font-size: 15px; }
+/* monospace fonts have no Persian letters: Persian text in HUD and Matrix uses Segoe UI so the letters join */
+.k-hud[dir=rtl], .k-matrix[dir=rtl] { font-family: "Segoe UI Variable Display", "Segoe UI", Tahoma, sans-serif; }

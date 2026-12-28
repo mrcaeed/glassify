@@ -307,6 +307,38 @@ function hideThumbs(now) {
   const go = () => { const p = $('#thumbs'); if (!p) return; p.remove(); if (!$('#menu')) { syncRegion.last = ''; syncRegion(); } };
   if (now) go(); else hideThumbs.t = setTimeout(go, 350);
 }
+// ---------------------------------------------------------------- small widgets on the taskbar
+// chosen on Glassy's Widgets page; they sit at the start of the bar, after the apps, or in the tray, as the user likes
+const MINI_ICON = { weather: '', usd: '💵', eur: '💶', coin: '🪙', cpu: '⚙️', ram: '🧠', battery: '🔋', date: '📅' };
+const WX_ICON = { 0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️', 45: '🌫️', 48: '🌫️', 61: '🌧️', 63: '🌧️', 65: '🌧️', 71: '🌨️', 73: '🌨️', 75: '❄️', 80: '🌦️', 95: '⛈️' };
+const wxIcon = c => WX_ICON[Object.keys(WX_ICON).map(Number).filter(x => x <= c).pop() ?? 0];
+function placeMinis() {
+  const m = $('#minis'), at = cfg && cfg.minisAt;
+  if (at === 'start') $('#start').after(m); else if (at === 'end') $('#right').after(m); else $('#clock').before(m);
+  m.classList.toggle('in-tray', at !== 'start' && at !== 'end');
+  m.hidden = !(cfg && cfg.minis && cfg.minis.length);
+}
+async function minis(data) {
+  const m = $('#minis'), keys = (cfg && cfg.minis) || []; placeMinis();
+  if (!keys.length) { m.innerHTML = ''; return; }
+  const d = data || await pywebview.api.minis(keys).catch(() => ({})) || {};
+  const fa = cfg.lang === 'fa', n = v => Number(v).toLocaleString(fa ? 'fa-IR' : 'en-US');
+  const rate = sym => (d.rates || []).find(r => r.sym === sym);
+  const val = k => {
+    const s = d.stats || {};
+    if (k === 'weather') return d.weather && d.weather.t != null ? [wxIcon(d.weather.code), n(Math.round(d.weather.t)) + '°', d.weather.city] : null;
+    if (k === 'usd' || k === 'eur' || k === 'coin') { const r = rate(k === 'coin' ? 'coin-emami' : k); return r ? [MINI_ICON[k], n(r.price), (fa ? r.fa : r.en) + (r.change != null ? ` ${r.change > 0 ? '▲' : r.change < 0 ? '▼' : ''}${Math.abs(r.change).toFixed(1)}%` : '')] : null; }
+    if (k === 'cpu') return s.cpu != null ? [MINI_ICON.cpu, n(s.cpu) + '%', fa ? 'پردازنده' : 'CPU'] : null;
+    if (k === 'ram') return s.ram != null ? [MINI_ICON.ram, n(s.ram) + '%', fa ? 'رم' : 'Memory'] : null;
+    if (k === 'battery') return s.battery != null ? [s.charging ? '⚡' : MINI_ICON.battery, n(s.battery) + '%', fa ? 'باتری' : 'Battery'] : null;
+    if (k === 'date') { const t = new Date(); return [MINI_ICON.date, t.toLocaleDateString('fa-IR-u-ca-persian', { day: 'numeric', month: 'short' }), t.toLocaleDateString('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })]; }
+    return null;
+  };
+  m.innerHTML = keys.map(k => { const v = val(k); return v ? `<div class="tb mini" data-k="${k}" data-tip="${esc(v[2] || '')}"><i>${v[0]}</i><b>${v[1]}</b></div>` : ''; }).join('');
+  m.querySelectorAll('.mini').forEach(x => { x.onmouseenter = () => tip(x.dataset.tip, x); x.onmouseleave = () => { $('#tip').style.opacity = 0; }; });
+  fit(); syncRegion();
+}
+
 // ---------------------------------------------------------------- Glassy's own glass panels
 // Windows 11 keeps its Quick Settings and calendar in a shell layer no program can move, so they always open in the
 // corner. These panels open right next to the button that was clicked, on any edge, in any design.
@@ -594,6 +626,7 @@ async function start() {
   $('#dock').addEventListener('mouseleave', () => { if (cfg.style === 'drawer') setTimeout(() => syncRegion(), 500); });
   addEventListener('resize', () => { fit(); syncRegion(); });
   setInterval(tick, 10000); setInterval(refresh, 1200); setInterval(tray, 3000); media(); setInterval(media, 1000);
+  minis(); setInterval(() => { const k = (cfg && cfg.minis) || []; if (k.length) minis(); }, 5000);
   // a new design shows up within a moment: the window stays wide open while the design changes, so nothing gets cut off
   setInterval(async () => {
     const c = await pywebview.api.settings();
@@ -602,7 +635,8 @@ async function start() {
     if (c.media === false) showMedia(null);
     const restyle = c.style !== cfg.style || c.size !== cfg.size || c.compact !== cfg.compact || c.edge !== cfg.edge;
     if (restyle) syncRegion(true);
-    cfg = c; applyCfg(); shape();
+    const reMini = JSON.stringify(c.minis) !== JSON.stringify(cfg.minis) || c.minisAt !== cfg.minisAt;
+    cfg = c; applyCfg(); shape(); if (reMini) minis();
     if (!isMac(c.style)) { magnify.on = false; document.body.classList.remove('magnify'); document.querySelectorAll('.item').forEach(x => x.style.removeProperty('--m')); }
     if (restyle) setTimeout(() => syncRegion(), 450);
   }, 600);
@@ -620,6 +654,8 @@ if (demo) {
   apps = names.map((n, i) => ({ id: n + i, name: n, icon: isMac(demo) && demo !== 'mac' ? 'img/demo-apps/' + DEMO_APPS[i % 8] + '.svg' : 'img/themes/aurora/' + n + '.png', windows: i < 3 ? (i === 0 ? [{ title: n, hwnd: 1 }, { title: n + ' 2', hwnd: 2 }] : [{ title: n, hwnd: 10 + i }]) : [], active: i === 1 }));
   window.pywebview = { api: { click() {}, start() {}, open_glassify() {}, set_region() {}, peek() {}, keyboard() {}, quick_settings() {}, notifications() {}, switch_lang() {}, save_order() {}, media_cmd() {}, focus_window() {}, close_window() {}, thumbs: async () => ({}), native_menu: async () => false } };
   applyCfg(); render(); bind(); tick();
+  if (q.get('minis')) { cfg.minis = q.get('minis').split(','); cfg.minisAt = q.get('at') || 'tray';
+    minis({ weather: { t: 14, code: 1, city: 'Tehran' }, stats: { cpu: 23, ram: 61, battery: 76 }, rates: [{ sym: 'usd', fa: 'دلار', en: 'Dollar', price: 0, change: .8 }] }); }
   if (/pills|gen-/.test(demo)) showMedia({ title: 'Night drive', artist: 'Glassy radio', playing: true, key: 'demo' });
   if (demo === 'drawer') document.body.classList.add('open');
   addEventListener('resize', fit); addEventListener('load', fit);

@@ -17,6 +17,7 @@ const KINDS = {
   quote: ['m', 'جمله‌ی روز', 'Quote of the day'],
   orbit: ['s', 'ساعت مداری', 'Orbit clock'], binary: ['m', 'ساعت باینری', 'Binary clock'], cpugraph: ['m', 'نمودار پردازنده', 'CPU graph'],
   terminal: ['m', 'ترمینال سیستم', 'System terminal'], reactor: ['s', 'هسته‌ی انرژی', 'Power core'],
+  rates: ['m', 'قیمت ارز و سکه', 'Currency'], news: ['l', 'اخبار', 'News'],
 };
 
 const ring = (v, label, col) => { const r = 40, c = 2 * Math.PI * r;
@@ -44,6 +45,10 @@ const DEMO = {
   weather: { city: FA ? 'تهران' : 'Tehran', t: 14, code: 1, hi: 17, lo: 6, days: [[1, 17, 6], [2, 15, 5], [61, 11, 4], [3, 13, 5]] },
   media: { title: 'Night drive', artist: 'Glassy radio', playing: true, thumb: '' },
   stats: { cpu: 23, ram: 61, disk: 48, battery: 76, charging: false },
+  rates: [{ sym: 'usd', fa: 'دلار', en: 'Dollar', price: 0, change: 0.8 }, { sym: 'eur', fa: 'یورو', en: 'Euro', price: 0, change: -0.3 },
+    { sym: 'gbp', fa: 'پوند', en: 'Pound', price: 0, change: 0.2 }, { sym: 'coin-emami', fa: 'سکه امامی', en: 'Emami coin', price: 0, change: 1.4 }],
+  news: { source: FA ? 'زومیت (تکنولوژی)' : 'Tech news', items: (FA ? ['نسل جدید پردازنده‌ها با مصرف کمتر معرفی شد', 'ویندوز ۱۱ قابلیت تازه‌ای برای شخصی‌سازی گرفت', 'باتری‌های جامد یک قدم به بازار نزدیک‌تر شدند', 'بهترین گوشی‌های میان‌رده‌ی امسال', 'هوش مصنوعی در عکاسی موبایل چه می‌کند؟']
+    : ['New chips arrive with lower power use', 'Windows 11 gets a new personalisation feature', 'Solid-state batteries move closer to market', 'The best mid-range phones this year', 'What AI does for phone cameras']).map(t => ({ title: t, link: '' })) },
 };
 
 function draw(kind, skin, data) {
@@ -149,6 +154,19 @@ function fill(el, kind, d) {
   } else if (kind === 'reactor') {
     const s = d.stats || fill.lastStats || {}, v = s.battery ?? s.cpu ?? 0; if (d.stats) fill.lastStats = d.stats;
     el.innerHTML = `<div class="core" style="--v:${v}"><div class="r1"></div><div class="r2"></div><div class="r3"></div><b>${num(v)}%</b></div><div class="sub">${s.battery == null ? (FA ? 'پردازنده' : 'CPU') : (FA ? 'انرژی' : 'Power')}</div>`;
+  } else if (kind === 'rates') {
+    const rs = d.rates || fill.lastRates; if (d.rates) fill.lastRates = d.rates;
+    if (!rs || !rs.length) { el.innerHTML = `<div class="sub">${FA ? 'در حال گرفتن قیمت‌ها…' : 'Getting prices…'}</div>`; return; }
+    const demo = !API();
+    el.innerHTML = `<div class="rates">${rs.slice(0, 4).map(r => { const c = r.change || 0;
+      return `<div class="rt"><span class="sub">${FA ? r.fa : r.en}</span><b>${demo ? '—' : num(r.price)}</b><em class="${c > 0 ? 'up' : c < 0 ? 'dn' : ''}" dir="ltr">${c > 0 ? '▲' : c < 0 ? '▼' : '•'} ${Math.abs(c).toLocaleString(LOC, { maximumFractionDigits: 1 })}%</em></div>`; }).join('')}</div>
+      <div class="sub foot">${FA ? 'تومان · بازار آزاد' : 'Toman · free market'}</div>`;
+  } else if (kind === 'news') {
+    const n = d.news || fill.lastNews; if (d.news) fill.lastNews = d.news;
+    if (!n) { el.innerHTML = `<div class="sub">${FA ? 'در حال گرفتن اخبار…' : 'Getting the news…'}</div>`; return; }
+    el.innerHTML = `<div class="head"><b>📰 ${FA ? 'اخبار' : 'News'}</b><span class="sub">${esc(n.source)}</span></div>
+      <div class="items">${n.items.length ? n.items.slice(0, 7).map(i => `<a data-l="${esc(i.link)}">${esc(i.title)}</a>`).join('') : `<div class="sub">${FA ? 'خبری نرسید. اینترنت یا منبع خبر رو چک کن.' : 'No news came in.'}</div>`}</div>`;
+    el.querySelectorAll('a[data-l]').forEach(a => a.onclick = () => a.dataset.l && API() && API().open_link(a.dataset.l));
   } else if (kind === 'quote') {
     const q = QUOTES[Math.floor(now / 864e5) % QUOTES.length];
     el.innerHTML = `<p>«${q[0]}»</p><div class="sub">— ${q[1]}</div>`;
@@ -161,6 +179,8 @@ async function refresh(el, kind) {
   if (kind === 'weather') d.weather = api ? await api.weather().catch(() => null) : DEMO.weather;
   if (kind === 'music') d.media = api ? await api.media().catch(() => null) : DEMO.media;
   if (/^(system|battery|cpugraph|terminal|reactor)$/.test(kind)) { d.stats = api ? await api.stats().catch(() => ({})) : { ...DEMO.stats, cpu: Math.round(15 + Math.random() * 50) }; d.fresh = true; }
+  if (kind === 'rates') d.rates = api ? await api.rates().catch(() => null) : DEMO.rates;
+  if (kind === 'news') d.news = api ? await api.news().catch(() => null) : DEMO.news;
   if (kind === 'notes' && api) d.note = await api.note(Q.get('id') || '').catch(() => '');
   fill(el, kind, d);
 }
@@ -170,7 +190,7 @@ if (Q.get('gallery')) {
   const root = $('#root'), only = (Q.get('skins') || '').split(',').filter(Boolean), kinds = (Q.get('kinds') || '').split(',').filter(Boolean);
   for (const skin of only.length ? only : SKINS) {
     const h = document.createElement('h2'); h.textContent = skin; root.appendChild(h);
-    for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats }));
+    for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats, rates: DEMO.rates, news: DEMO.news }));
   }
   if (Q.get('pick')) {           // inside Glassy: a click puts that widget, in that look, on the desktop
     document.body.classList.add('pick');
@@ -189,15 +209,22 @@ if (Q.get('gallery')) {
   if (kind === 'cpugraph') setInterval(go, 1500);
   if (kind === 'music') setInterval(go, 2000);
   if (kind === 'weather') setInterval(go, 30 * 60 * 1000);
+  if (kind === 'rates' || kind === 'news') setInterval(go, 10 * 60 * 1000);
+  // size: the window grows with it (Glassy resizes it); Ctrl + mouse wheel, or the menu's − and +
+  let zoom = Math.max(.6, Math.min(2.2, +Q.get('z') || 1));
+  document.body.style.zoom = zoom;
+  const setZoom = z => { zoom = Math.max(.6, Math.min(2.2, Math.round(z * 100) / 100)); document.body.style.zoom = zoom; API() && API().set_scale(Q.get('id') || '', zoom); };
+  addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(zoom + (e.deltaY < 0 ? .1 : -.1)); }, { passive: false });
   // right click: change the look or remove the widget
   addEventListener('contextmenu', e => {
     e.preventDefault(); let m = $('#wmenu'); if (m) return m.remove();
     m = document.createElement('div'); m.id = 'wmenu';
     const sw = { glass: 'rgba(255,255,255,.5)', smoke: '#222', neon: '#00f0ff', aurora: 'linear-gradient(135deg,#12c2a0,#6a5cff)', sunset: 'linear-gradient(#ff7a45,#c2367a)', ocean: '#0e5aaa', paper: '#f4efe6', mono: 'transparent' };
     Object.assign(sw, { hud: '#06283d', holo: 'linear-gradient(135deg,#a8fff8,#ffb3f5,#b9a8ff)', matrix: '#031a06', cyber: 'linear-gradient(135deg,#fcee0a,#ff2a6d)', carbon: '#1a1a1a', chrome: 'linear-gradient(#fff,#8a929c)' });
-    m.innerHTML = SKINS.map(s => `<i data-s="${s}" title="${s}" style="background:${sw[s]}"></i>`).join('') + `<button data-x>${FA ? 'حذف ویجت' : 'Remove widget'}</button>`;
+    m.innerHTML = SKINS.map(s => `<i data-s="${s}" title="${s}" style="background:${sw[s]}"></i>`).join('') + `<div class="sz"><b data-z="-">−</b><span>${FA ? 'اندازه' : 'Size'}</span><b data-z="+">+</b></div><button data-x>${FA ? 'حذف ویجت' : 'Remove widget'}</button>`;
     document.body.appendChild(m);
     m.querySelectorAll('i').forEach(i => i.onclick = () => { el.className = el.className.replace(/k-\w+/, 'k-' + i.dataset.s); API() && API().set_skin(Q.get('id') || '', i.dataset.s); m.remove(); });
+    m.querySelectorAll('[data-z]').forEach(b => b.onclick = e => { e.stopPropagation(); setZoom(zoom + (b.dataset.z === '+' ? .15 : -.15)); });
     m.querySelector('[data-x]').onclick = () => API() && API().remove(Q.get('id') || '');
   });
   addEventListener('click', e => { if (!e.target.closest('#wmenu')) { const m = $('#wmenu'); if (m) m.remove(); } });

@@ -87,8 +87,12 @@ let S = null, state = null, appImgs = [], baseEn = {};
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 Object.assign(T.fa, { 'nav.widgets': 'ویجت‌ها', 'wg.title': 'ویجت‌ها', 'wg.lead': 'ویجت‌های شیشه‌ای برای دسکتاپ. روی هر کدوم بزنی روی دسکتاپ میاد، بعد هر جا خواستی بکشش. با کلیک راست روی ویجت، طرحش رو عوض کن یا حذفش کن.',
+  'wg.tb': 'روی تسک‌بار', 'wg.tbHint': 'ویجت‌های کوچیک درست روی تسک‌بار Glassy. انتخابشون کن، بعد بگو کجای نوار باشن.', 'wg.where': 'کجای تسک‌بار',
+  'wg.atStart': 'اول نوار', 'wg.atEnd': 'بعد از برنامه‌ها', 'wg.atTray': 'کنار ساعت', 'wg.tbOff': 'برای دیدنشون تسک‌بار Glassy رو از صفحه‌ی تسک‌بار روشن کن.', 'wg.news': 'اخبار از',
   'wg.city': 'شهر آب‌وهوا', 'wg.mine': 'روی دسکتاپ:', 'wg.added': 'روی دسکتاپ اومد ✓', 'wg.none': 'هنوز ویجتی نذاشتی' });
 Object.assign(T.en, { 'nav.widgets': 'Widgets', 'wg.title': 'Widgets', 'wg.lead': 'Glass widgets for your desktop. Click one to put it on the desktop, then drag it wherever you like. Right-click a widget to change its look or remove it.',
+  'wg.tb': 'On the taskbar', 'wg.tbHint': "Small widgets right on Glassy's taskbar. Pick them, then choose where on the bar they sit.", 'wg.where': 'Where on the taskbar',
+  'wg.atStart': 'Start', 'wg.atEnd': 'After the apps', 'wg.atTray': 'By the clock', 'wg.tbOff': "Turn on Glassy's taskbar (Taskbar page) to see them.", 'wg.news': 'News from',
   'wg.city': 'Weather city', 'wg.mine': 'On the desktop:', 'wg.added': 'Added to the desktop ✓', 'wg.none': 'No widgets yet' });
 const tr = k => (S.lang === 'fa' ? T.fa[k] : S.lang === 'en' ? T.en[k] : (I18N[S.lang] || {})[k]) || T.en[k] || baseEn[k] || k;
 let customIcons = {};
@@ -1016,7 +1020,19 @@ function fanWatch() {
 const WG_NAMES = { clock: ['ساعت', 'Clock'], analog: ['عقربه‌ای', 'Analog'], flip: ['ورقی', 'Flip'], date: ['تاریخ', 'Date'], calendar: ['تقویم', 'Calendar'],
   weather: ['آب‌وهوا', 'Weather'], music: ['موزیک', 'Music'], system: ['سیستم', 'System'], battery: ['باتری', 'Battery'], notes: ['یادداشت', 'Notes'],
   countdown: ['تا نوروز', 'Countdown'], world: ['ساعت دنیا', 'World'], quote: ['جمله', 'Quote'], orbit: ['مداری', 'Orbit'], binary: ['باینری', 'Binary'],
-  cpugraph: ['نمودار', 'CPU graph'], terminal: ['ترمینال', 'Terminal'], reactor: ['هسته', 'Core'] };
+  cpugraph: ['نمودار', 'CPU graph'], terminal: ['ترمینال', 'Terminal'], reactor: ['هسته', 'Core'], rates: ['ارز و سکه', 'Currency'], news: ['اخبار', 'News'] };
+const TB_MINIS = [['weather', '🌤️ آب‌وهوا', '🌤️ Weather'], ['usd', '💵 دلار', '💵 Dollar'], ['eur', '💶 یورو', '💶 Euro'], ['coin', '🪙 سکه', '🪙 Coin'],
+  ['cpu', '⚙️ پردازنده', '⚙️ CPU'], ['ram', '🧠 رم', '🧠 Memory'], ['battery', '🔋 باتری', '🔋 Battery'], ['date', '📅 تاریخ شمسی', '📅 Persian date']];
+async function renderTbMinis() {
+  const st = await pywebview.api.dock_widgets().catch(() => null); if (!st || !st.keys) return;
+  const fa = S.lang === 'fa', box = $('#wgTbKeys');
+  box.innerHTML = TB_MINIS.map(([k, f, e]) => `<button data-k="${k}" class="${st.keys.includes(k) ? 'on' : ''}">${fa ? f : e}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = async () => { b.classList.toggle('on');
+    await pywebview.api.dock_widgets([...box.querySelectorAll('button.on')].map(x => x.dataset.k), null); });
+  $$('#wgTbAt button').forEach(b => { b.classList.toggle('on', b.dataset.v === st.at);
+    b.onclick = async () => { $$('#wgTbAt button').forEach(x => x.classList.toggle('on', x === b)); await pywebview.api.dock_widgets(null, b.dataset.v); }; });
+  $('#wgTbOff').hidden = !!st.dock;
+}
 async function renderMyWidgets() {
   const ws = await pywebview.api.widgets_list().catch(() => []), box = $('#wgMine');
   box.innerHTML = `<b>${tr('wg.mine')}</b> ` + (ws.length ? ws.map(w => `<span class="wgchip">${(WG_NAMES[w.kind] || [w.kind, w.kind])[S.lang === 'fa' ? 0 : 1]}<i data-id="${w.id}" title="✕">✕</i></span>`).join('') : `<span class="muted">${tr('wg.none')}</span>`);
@@ -1027,7 +1043,10 @@ function openWidgets() {
   if (!f.src) f.src = 'widgets.html?gallery=1&pick=1&lang=' + (S.lang === 'fa' ? 'fa' : 'en');
   pywebview.api.widget_city().then(c => { $('#wgCity').value = typeof c === 'string' ? c : ''; });
   $('#wgCity').onchange = () => pywebview.api.widget_city($('#wgCity').value.trim());
-  renderMyWidgets();
+  renderMyWidgets(); renderTbMinis();
+  pywebview.api.widget_news().then(n => { if (!n || !n.all) return; const sel = $('#wgNews');
+    sel.innerHTML = n.all.map(([k, t]) => `<option value="${k}"${k === n.key ? ' selected' : ''}>${t}</option>`).join('');
+    sel.onchange = () => pywebview.api.widget_news(sel.value); });
 }
 addEventListener('message', async e => {
   const a = e.data && e.data.addWidget; if (!a) return;

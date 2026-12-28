@@ -988,7 +988,23 @@ class DockApi:
                 "lang": s.get("lang", "en"), "accent": s.get("accent", "#6E73FF"), "blur": bool(s.get("dockBlur", False)),
                 "compact": bool(s.get("dockCompact", False)), "autohide": bool(s.get("dockAutoHide", False)),
                 "hide": s.get("dockHide") or ("always" if s.get("dockAutoHide") else "smart"),
-                "media": bool(s.get("dockMedia", True)), "edge": EDGE["now"], "tint": wallpaper_tint()}
+                "media": bool(s.get("dockMedia", True)), "edge": EDGE["now"], "tint": wallpaper_tint(),
+                "minis": [k for k in (s.get("dockWidgets") or []) if isinstance(k, str)][:8], "minisAt": s.get("dockWidgetsAt", "tray")}
+
+    def minis(self, keys):
+        """Data for the small widgets on the taskbar (weather, prices, CPU...), from the desktop widgets' own code."""
+        import widgets
+        keys, out = set(keys or []), {}
+        try:
+            if keys & {"cpu", "ram", "battery"}:
+                out["stats"] = widgets.stats()
+            if "weather" in keys:
+                out["weather"] = widgets.weather()
+            if keys & {"usd", "eur", "coin"}:
+                out["rates"] = widgets.rates()
+        except Exception as e:
+            dlog("minis: %s" % e)
+        return out
 
     def _anchor(self, rect):
         """A button on our page (client pixels) as a rectangle on the screen."""

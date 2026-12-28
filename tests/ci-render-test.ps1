@@ -413,8 +413,22 @@ Check ($found.Count -eq 3) 'W: three widgets open on the desktop'
 Check (@($found | Where-Object { $_ -match 'tool=True' }).Count -eq 3) 'W: widgets have no taskbar button'
 Check (@($found | Where-Object { $_ -match 'at 900,' }).Count -eq 3) 'W: widgets open where the list says'
 Check (@($found | Where-Object { $_ -match '^(360x170|360x360|170x170) ' }).Count -eq 3) 'W: widgets have their full size'
+# size: a widget made 1.5 times bigger opens 1.5 times bigger
+$wl[0].scale = 1.5; [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
+for ($i = 0; $i -lt 15 -and -not ([WgWin]::Find() -match '^540x255 '); $i++) { Start-Sleep 1 }
+Check ([bool]([WgWin]::Find() -match '^540x255 ')) 'W: a widget made bigger gets a bigger window'
+# currency and news widgets fetch their data (internet on the test machine)
+$wl += @{ id = 'rates-1'; kind = 'rates'; skin = 'smoke'; x = 300; y = 60 }, @{ id = 'news-1'; kind = 'news'; skin = 'glass'; x = 300; y = 260 }
+[IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
+for ($i = 0; $i -lt 30 -and [WgWin]::Find().Count -lt 5; $i++) { Start-Sleep 1 }
+Start-Sleep 12; Shot 'W-rates-news'
+Check ([WgWin]::Find().Count -eq 5) 'W: currency and news widgets open'
+$wlog = Get-Content "$data\widgets.log" -Raw -ErrorAction SilentlyContinue
+Check (-not ($wlog -match 'rates usd')) 'W: dollar price fetched'
+"W: news log: $(([regex]::Matches([string]$wlog, 'news [^\r\n]*') | ForEach-Object Value) -join ' | ')"
+$wl = @($wl[0], $wl[1])
 [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json @($wl[0], $wl[1]) -Depth 3))
-for ($i = 0; $i -lt 15 -and [WgWin]::Find().Count -ne 2; $i++) { Start-Sleep 1 }
+for ($i = 0; $i -lt 20 -and [WgWin]::Find().Count -ne 2; $i++) { Start-Sleep 1 }
 Check ([WgWin]::Find().Count -eq 2) 'W: a removed widget closes'
 [IO.File]::WriteAllText("$data\widgets.json", '[]')
 for ($i = 0; $i -lt 15 -and (Get-Process Glassify -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }

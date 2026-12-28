@@ -35,7 +35,7 @@ k32 = ctypes.windll.kernel32
 SIZES = {"s": (170, 170), "m": (360, 170), "l": (360, 360)}
 KIND_SIZE = {"clock": "m", "analog": "s", "flip": "m", "date": "s", "calendar": "l", "weather": "m", "music": "m",
              "system": "m", "battery": "s", "notes": "m", "countdown": "m", "world": "m", "quote": "m",
-             "orbit": "s", "binary": "m", "cpugraph": "m", "terminal": "m", "reactor": "s"}
+             "orbit": "s", "binary": "m", "cpugraph": "m", "terminal": "m", "reactor": "s", "rates": "m", "news": "l"}
 SKINS = ("glass", "smoke", "neon", "aurora", "sunset", "ocean", "paper", "mono", "hud", "holo", "matrix", "cyber", "carbon", "chrome")
 
 
@@ -177,6 +177,77 @@ def weather():
         return _weather["data"]
 
 
+_rates = {"at": 0, "data": None}
+RATE_SYMBOLS = (("usd", "دلار", "Dollar"), ("eur", "یورو", "Euro"), ("gbp", "پوند", "Pound"), ("coin-emami", "سکه امامی", "Emami coin"))
+
+
+def rates():
+    """Iran's free-market prices (Toman) and the day's change, from priceto.day (free, no key, taken from tgju.org)."""
+    if _rates["data"] and time.time() - _rates["at"] < 10 * 60:
+        return _rates["data"]
+    out = []
+    for sym, fa, en in RATE_SYMBOLS:
+        try:
+            r = fetch_json("https://api.priceto.day/v1/change/irr/%s?period=1d" % sym)
+            ch = (r.get("changes") or [{}])[0]
+            out.append({"sym": sym, "fa": fa, "en": en, "price": round(r["price"] / 10),
+                        "change": ch.get("change"), "time": r.get("time")})
+        except Exception as e:
+            log("rates %s: %s" % (sym, e))
+    if out:
+        _rates.update(at=time.time(), data=out)
+    return out or _rates["data"] or []
+
+
+# news sources the user can pick from (Persian first); BBC Persian may need a VPN inside Iran
+NEWS_FEEDS = {
+    "zoomit": ("زومیت (تکنولوژی)", "https://www.zoomit.ir/feed/"),
+    "digiato": ("دیجیاتو (تکنولوژی)", "https://digiato.com/feed"),
+    "isna": ("ایسنا", "https://www.isna.ir/rss"),
+    "khabaronline": ("خبرآنلاین", "https://www.khabaronline.ir/rss"),
+    "bbcpersian": ("بی‌بی‌سی فارسی", "https://feeds.bbci.co.uk/persian/rss.xml"),
+    "verge": ("The Verge (tech)", "https://www.theverge.com/rss/index.xml"),
+}
+_news = {"at": 0, "key": "", "data": None}
+
+
+def news():
+    """The latest headlines of the chosen source (RSS or Atom)."""
+    import xml.etree.ElementTree as ET
+    key = read_json(SETTINGS, {}).get("widgetNews") or "zoomit"
+    if key not in NEWS_FEEDS:
+        key = "zoomit"
+    if _news["data"] and _news["key"] == key and time.time() - _news["at"] < 15 * 60:
+        return _news["data"]
+    name, url = NEWS_FEEDS[key]
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Glassy-widgets"})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            root = ET.fromstring(r.read())
+        items = []
+        for it in root.iter():
+            tag = it.tag.split("}")[-1]
+            if tag not in ("item", "entry"):
+                continue
+            t = l = ""
+            for c in it:
+                ct = c.tag.split("}")[-1]
+                if ct == "title":
+                    t = (c.text or "").strip()
+                elif ct == "link":
+                    l = (c.text or c.get("href") or "").strip()
+            if t:
+                items.append({"title": t[:160], "link": l if l.startswith(("http://", "https://")) else ""})
+            if len(items) >= 8:
+                break
+        data = {"source": name, "items": items}
+        _news.update(at=time.time(), key=key, data=data)
+        return data
+    except Exception as e:
+        log("news %s: %s" % (key, e))
+        return _news["data"] if _news["key"] == key else {"source": name, "items": [], "error": True}
+
+
 # ------------------------------------------------------------------ the page's API
 class Api:
     def __init__(self, wid):
@@ -205,6 +276,25 @@ class Api:
         except Exception as e:
             log("media cmd: %s" % e)
             return False
+
+    def rates(self):
+        return rates()
+
+    def news(self):
+        return news()
+
+    def open_link(self, url):
+        if isinstance(url, str) and url.startswith(("http://", "https://")):
+            os.startfile(url)
+        return True
+
+    def set_scale(self, wid, scale):
+        ws = load_list()
+        for w in ws:
+            if w["id"] == (wid or self._id):
+                w["scale"] = max(0.6, min(2.2, round(float(scale), 2)))
+        write_json(LIST, ws)
+        return True
 
     def note(self, wid):
         return read_json(NOTES, {}).get(wid or self._id, None)
@@ -249,13 +339,14 @@ def to_desktop(h):
     u32.SetWindowPos(h, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE)
 
 
-def fix_size(h, kind):
+def fix_size(h, kind, scale=1.0):
     """Windows takes a frame's worth off a frameless window: give it exactly the widget's size (at the screen's scale)."""
     try:
         k = u32.GetDpiForWindow(h) / 96.0
     except Exception:
         k = 1.0
     w, hh = SIZES[KIND_SIZE[kind]]
+    k *= scale
     r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
     W, H = round(w * k), round(hh * k)
     if (r.right - r.left, r.bottom - r.top) != (W, H):
@@ -264,12 +355,14 @@ def fix_size(h, kind):
 
 def page_url(w):
     lang = read_json(SETTINGS, {}).get("lang", "fa")
-    q = urllib.parse.urlencode({"w": w["kind"], "s": w.get("skin", "glass"), "id": w["id"], "lang": lang})
+    q = urllib.parse.urlencode({"w": w["kind"], "s": w.get("skin", "glass"), "id": w["id"], "lang": lang, "z": w.get("scale", 1)})
     return "file:///" + os.path.join(RES, "ui", "widgets.html").replace("\\", "/") + "?" + q
 
 
 def make_window(w):
     sw, sh = SIZES[KIND_SIZE[w["kind"]]]
+    sc = float(w.get("scale", 1) or 1)
+    sw, sh = round(sw * sc), round(sh * sc)
     x = min(max(0, int(w.get("x", 40))), u32.GetSystemMetrics(0) - 60)
     y = min(max(0, int(w.get("y", 40))), u32.GetSystemMetrics(1) - 60)
     return webview.create_window("Glassy widget", page_url(w), js_api=Api(w["id"]), width=sw, height=sh, x=x, y=y,
@@ -288,7 +381,7 @@ def main():
     wins = {w["id"]: (make_window(w), dict(w)) for w in ws}
 
     def keeper():
-        last_mtime, last_rect, sized = 0, {}, set()
+        last_mtime, last_rect, sized = 0, {}, {}
         while True:
             time.sleep(1)
             try:
@@ -304,6 +397,8 @@ def main():
                             wins[wid] = (make_window(w), dict(w))
                         elif w.get("skin") != wins[wid][1].get("skin"):
                             wins[wid][0].load_url(page_url(w)); wins[wid][1]["skin"] = w.get("skin")
+                        if wid in wins:
+                            wins[wid][1]["scale"] = float(w.get("scale", 1) or 1)
                     if not wins:
                         os._exit(0)
                 fg = u32.GetForegroundWindow()
@@ -312,8 +407,9 @@ def main():
                     h = hwnd_of(win)
                     if not h:
                         continue
-                    if wid not in sized:
-                        fix_size(h, w["kind"]); sized.add(wid)
+                    sc = float(w.get("scale", 1) or 1)
+                    if sized.get(wid) != sc:          # new, or made bigger / smaller
+                        fix_size(h, w["kind"], sc); sized[wid] = sc
                     if h != fg:                       # the one being dragged stays up until it is let go
                         to_desktop(h)
                     r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
