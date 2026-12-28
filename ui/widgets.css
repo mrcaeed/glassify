@@ -199,3 +199,48 @@ body.pick .wg.added { transform: scale(.94); box-shadow: 0 0 0 4px #4cd964, var(
 #wmenu .sz b { width: 26px; height: 22px; line-height: 22px; text-align: center; border-radius: 8px; background: rgba(255,255,255,.14); cursor: pointer; font-size: 15px; }
 /* monospace fonts have no Persian letters: Persian text in HUD and Matrix uses Segoe UI so the letters join */
 .k-hud[dir=rtl], .k-matrix[dir=rtl] { font-family: "Segoe UI Variable Display", "Segoe UI", Tahoma, sans-serif; }
+
+/* ---------- on the desktop: real frosted glass + close button ---------- */
+.wg { isolation: isolate; }
+.wg.has-bd { background: none; backdrop-filter: none; box-shadow: none; border-color: transparent; }
+.wg.has-bd::before { display: none; }
+/* the frame: glass (in Glassy the page blurs your wallpaper; on the desktop it is the wallpaper itself, blurred) */
+.cell { position: relative; flex: none; -webkit-app-region: drag; }
+.cell.s { width: 170px; height: 170px; } .cell.m { width: 360px; height: 170px; } .cell.l { width: 360px; height: 360px; }
+body:not(.gallery) .cell { width: 100%; height: 100%; }
+.cell > .wg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; transition: transform .2s; }
+.bd { position: absolute; inset: 0; border-radius: var(--r, 28px); overflow: hidden; background: var(--bg); background-size: 100% 100%;
+  backdrop-filter: blur(26px) saturate(1.6); box-shadow: inset 0 0 0 1px var(--bd), inset 0 1px 0 rgba(255,255,255,.35); }
+.bd.img { background: var(--bgimg, none); backdrop-filter: none; }
+.bd.img { background-size: 100% 100%; }
+.bd.img::after { content: ""; position: absolute; inset: 0; background: var(--bg); border-radius: inherit; box-shadow: inset 0 0 0 1px var(--bd), inset 0 1px 0 rgba(255,255,255,.35); }
+.bd::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--shine, none); pointer-events: none; }
+body.gallery .cell .bd { box-shadow: var(--sh), inset 0 0 0 1px var(--bd); }
+/* shapes */
+.sh-square .bd, .sh-square .wg { border-radius: 8px; }
+.sh-circle .bd { border-radius: 999px; }
+.sh-squircle .bd { border-radius: 38%; }
+.sh-leaf .bd { border-radius: 60px 8px 60px 8px; }
+.sh-hexagon .bd { clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%); border-radius: 0; }
+.cell.s.sh-hexagon .bd { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+.sh-diamond .bd { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; }
+.sh-triangle .bd { clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+.sh-circle .wg.shaped { transform: scale(.9); } .sh-circle.s .wg.shaped, .sh-circle.l .wg.shaped { transform: scale(.74); }
+.sh-squircle .wg.shaped { transform: scale(.92); }
+.sh-leaf .wg.shaped { transform: scale(.94); }
+.sh-hexagon .wg.shaped { transform: scale(.8); } .sh-hexagon.s .wg.shaped { transform: scale(.72); }
+.sh-diamond .wg.shaped { transform: scale(.56); }
+.sh-triangle .wg.shaped { transform: translateY(22%) scale(.5); }
+/* shape buttons in the right-click menu */
+#wmenu .shp { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: center; padding: 4px 0; }
+#wmenu .shp u { width: 22px; height: 22px; cursor: pointer; display: grid; place-items: center; }
+#wmenu .shp em { width: 18px; height: 18px; background: rgba(255,255,255,.85); border-radius: 5px; }
+#wmenu .shp .sh-square em { border-radius: 2px; } #wmenu .shp .sh-circle em { border-radius: 50%; } #wmenu .shp .sh-squircle em { border-radius: 38%; }
+#wmenu .shp .sh-leaf em { border-radius: 9px 2px 9px 2px; } #wmenu .shp .sh-hexagon em { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); border-radius: 0; }
+#wmenu .shp .sh-diamond em { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; } #wmenu .shp .sh-triangle em { clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+.wx { position: fixed; top: 8px; right: 8px; z-index: 50; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5);
+  background: rgba(20,22,30,.55); color: #fff; font: 600 17px/22px "Segoe UI", sans-serif; cursor: pointer; padding: 0;
+  opacity: 0; transform: scale(.7); transition: opacity .15s, transform .15s; backdrop-filter: blur(8px); -webkit-app-region: no-drag; }
+body:hover .wx { opacity: 1; transform: none; }
+.wx:hover { background: #e5484d; border-color: #e5484d; }
+body.gallery .wx { display: none; }

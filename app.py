@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.3.7"
+APP_VERSION = "1.3.8"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -1022,9 +1022,9 @@ class Api:
         import widgets
         return widgets.load_list()
 
-    def widget_add(self, kind, skin="glass"):
+    def widget_add(self, kind, skin="glass", shape="round"):
         import widgets
-        wid = widgets.add_widget(kind, skin or "glass")
+        wid = widgets.add_widget(kind, skin or "glass", shape or "round")
         start_widgets()                      # a running widgets process picks the new one up by itself
         return wid
 

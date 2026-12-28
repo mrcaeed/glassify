@@ -415,6 +415,10 @@ Check (@($found | Where-Object { $_ -match 'at 900,' }).Count -eq 3) 'W: widgets
 Check (@($found | Where-Object { $_ -match '^(360x170|360x360|170x170) ' }).Count -eq 3) 'W: widgets have their full size'
 $drawn = @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ drawn ' -ErrorAction SilentlyContinue).Count
 Check ($drawn -ge 3) "W: each widget page loads and draws ($drawn)"
+$clear = @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ see-through \d' -ErrorAction SilentlyContinue).Count
+Check ($clear -ge 3) "W: widget windows are see-through, no grey box ($clear)"
+$bdErr = Select-String -Path "$data\widgets.log" -Pattern 'see-through:|backdrop:' -ErrorAction SilentlyContinue | Select-Object -First 2
+Check (-not $bdErr) "W: glass backdrop has no errors $bdErr"
 # size: a widget made 1.5 times bigger opens 1.5 times bigger
 $wl[0].scale = 1.5; [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
 for ($i = 0; $i -lt 15 -and -not ([WgWin]::Find() -match '^540x255 '); $i++) { Start-Sleep 1 }

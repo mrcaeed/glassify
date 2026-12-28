@@ -71,7 +71,10 @@ def load_list():
 
 
 # ------------------------------------------------------------------ list changes (also used by the Glassy window)
-def add_widget(kind, skin="glass"):
+SHAPES = ["round", "square", "circle", "squircle", "leaf", "hexagon", "diamond", "triangle"]
+
+
+def add_widget(kind, skin="glass", shape="round"):
     """Put a new widget on the desktop; returns its id. New widgets line up along the right side of the screen."""
     ws = load_list()
     sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
@@ -80,7 +83,7 @@ def add_widget(kind, skin="glass"):
     if y + h > sh - 80:
         y = 40 + (len(ws) * 30) % 300
     wid = "%s-%d" % (kind, int(time.time() * 1000) % 10 ** 9)
-    ws.append({"id": wid, "kind": kind, "skin": skin if skin in SKINS else "glass", "x": sw - w - 40, "y": y})
+    ws.append({"id": wid, "kind": kind, "skin": skin if skin in SKINS else "glass", "shape": shape if shape in SHAPES else "round", "x": sw - w - 40, "y": y})
     write_json(LIST, ws)
     return wid
 
@@ -256,7 +259,7 @@ class Api:
     def config(self):
         """Which widget this window shows: kind, look, size and language."""
         w = next((x for x in load_list() if x["id"] == self._id), None) or {"kind": "clock"}
-        return {"w": w["kind"], "s": w.get("skin", "glass"), "id": self._id, "z": w.get("scale", 1),
+        return {"w": w["kind"], "s": w.get("skin", "glass"), "id": self._id, "z": w.get("scale", 1), "sh": w.get("shape", "round"),
                 "lang": read_json(SETTINGS, {}).get("lang", "fa")}
 
     def loaded(self, kind):
@@ -314,6 +317,14 @@ class Api:
         write_json(NOTES, n)
         return True
 
+    def set_shape(self, wid, shape):
+        ws = load_list()
+        for w in ws:
+            if w["id"] == (wid or self._id) and shape in SHAPES:
+                w["shape"] = shape
+        write_json(LIST, ws)
+        return True
+
     def set_skin(self, wid, skin):
         ws = load_list()
         for w in ws:
@@ -325,6 +336,79 @@ class Api:
     def remove(self, wid):
         remove_widget(wid or self._id)
         return True
+
+    def backdrop(self):
+        """The piece of the desktop picture behind this widget, blurred: real frosted glass on the desktop
+        (a see-through window can't blur what is behind it by itself)."""
+        h = HWNDS.get(self._id)
+        if not h:
+            return ""
+        r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
+        return wall_piece(r.left, r.top, r.right - r.left, r.bottom - r.top)
+
+
+HWNDS = {}
+_WALL = {"key": None, "im": None}
+
+
+def wall_path():
+    buf = ctypes.create_unicode_buffer(520)
+    u32.SystemParametersInfoW(0x0073, 520, buf, 0)                     # SPI_GETDESKWALLPAPER
+    p = buf.value
+    if not p or not os.path.exists(p):
+        p = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Themes", "TranscodedWallpaper")
+    return p
+
+
+def wall_piece(x, y, w, h):
+    """Blurred crop of the wallpaper (as Windows fills the screen with it) under the rectangle x, y, w, h."""
+    try:
+        import base64, io
+        from PIL import Image, ImageFilter
+        p = wall_path()
+        sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+        key = (p, os.path.getmtime(p), sw, sh)
+        if key != _WALL["key"]:
+            im = Image.open(p).convert("RGB")
+            k = max(sw / im.width, sh / im.height)                      # "Fill": cover the screen, centred
+            im = im.resize((max(1, round(im.width * k / 4)), max(1, round(im.height * k / 4))))
+            ox, oy = (im.width - sw / 4) / 2, (im.height - sh / 4) / 2
+            im = im.crop((round(ox), round(oy), round(ox + sw / 4), round(oy + sh / 4)))
+            _WALL.update(key=key, im=im.filter(ImageFilter.GaussianBlur(7)))
+        im = _WALL["im"]
+        piece = im.crop((round(x / 4), round(y / 4), round((x + w) / 4), round((y + h) / 4)))
+        buf = io.BytesIO(); piece.save(buf, "JPEG", quality=85)
+        return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception as e:
+        log("backdrop: %s" % e)
+        return ""
+
+
+def see_through(win, h):
+    """Like the dock: the window itself is invisible, only the page's rounded widget shows (no grey box)."""
+    try:
+        class MARGINS(ctypes.Structure):
+            _fields_ = [("l", ctypes.c_int), ("r", ctypes.c_int), ("t", ctypes.c_int), ("b", ctypes.c_int)]
+        dwm = ctypes.windll.dwmapi
+        dwm.DwmExtendFrameIntoClientArea(h, ctypes.byref(MARGINS(-1, -1, -1, -1)))
+
+        class ACCENT(ctypes.Structure):
+            _fields_ = [("state", ctypes.c_int), ("flags", ctypes.c_int), ("color", ctypes.c_uint), ("anim", ctypes.c_int)]
+
+        class WCAD(ctypes.Structure):
+            _fields_ = [("attr", ctypes.c_int), ("data", ctypes.c_void_p), ("size", ctypes.c_size_t)]
+        acc = ACCENT(2, 2, 0, 0)
+        data = WCAD(19, ctypes.cast(ctypes.pointer(acc), ctypes.c_void_p), ctypes.sizeof(acc))
+        u32.SetWindowCompositionAttribute(h, ctypes.byref(data))
+        corner = ctypes.c_int(1)                                       # no Windows corners: the page rounds them
+        dwm.DwmSetWindowAttribute(h, 33, ctypes.byref(corner), 4)
+        from System import Action
+        from System.Drawing import Color
+        form = win.native
+        form.Invoke(Action(lambda: setattr(form, "BackColor", Color.Black)))
+        log("see-through %s" % h)
+    except Exception as e:
+        log("see-through: %s" % e)
 
 
 # ------------------------------------------------------------------ the windows
@@ -400,32 +484,40 @@ def main():
                     want = {w["id"]: w for w in load_list()}
                     for wid in list(wins):
                         if wid not in want:
-                            wins.pop(wid)[0].destroy()
+                            wins.pop(wid)[0].destroy(); HWNDS.pop(wid, None); sized.pop(wid, None)
                     for wid, w in want.items():
                         if wid not in wins:
                             wins[wid] = (make_window(w), dict(w))
-                        elif w.get("skin") != wins[wid][1].get("skin"):
-                            wins[wid][0].evaluate_js("location.reload()"); wins[wid][1]["skin"] = w.get("skin")
+                        elif (w.get("skin"), w.get("shape")) != (wins[wid][1].get("skin"), wins[wid][1].get("shape")):
+                            wins[wid][0].evaluate_js("location.reload()")
+                            wins[wid][1].update(skin=w.get("skin"), shape=w.get("shape"))
                         if wid in wins:
                             wins[wid][1]["scale"] = float(w.get("scale", 1) or 1)
                     if not wins:
                         os._exit(0)
                 fg = u32.GetForegroundWindow()
-                moved = False
+                moved, moved_ids = False, set()
                 for wid, (win, w) in wins.items():
                     h = hwnd_of(win)
                     if not h:
                         continue
                     sc = float(w.get("scale", 1) or 1)
+                    if wid not in sized:              # new: invisible window, only the widget shows
+                        HWNDS[wid] = h; see_through(win, h)
                     if sized.get(wid) != sc:          # new, or made bigger / smaller
+                        if wid in sized:
+                            moved_ids.add(wid)
                         fix_size(h, w["kind"], sc); sized[wid] = sc
                     if h != fg:                       # the one being dragged stays up until it is let go
                         to_desktop(h)
                     r = wt.RECT(); u32.GetWindowRect(h, ctypes.byref(r))
                     if (r.left, r.top) != last_rect.get(wid) and r.right > r.left:
                         if wid in last_rect:
-                            moved = True
+                            moved = True; moved_ids.add(wid)
                         last_rect[wid] = (r.left, r.top)
+                for wid in moved_ids:                 # new place or size: the glass shows what is behind it now
+                    if wid in wins:
+                        wins[wid][0].evaluate_js("window.bdRefresh && bdRefresh()")
                 if moved:                             # remember where widgets were dragged to
                     cur = load_list()
                     for w in cur:

@@ -1045,13 +1045,21 @@ const WG_SKINS = [['glass', 'شیشه‌ای', 'Glass', 'rgba(255,255,255,.55)']
   ['hud', 'HUD', 'HUD', '#06283d'], ['holo', 'هولوگرام', 'Hologram', 'linear-gradient(135deg,#a8fff8,#ffb3f5,#b9a8ff)'], ['matrix', 'ماتریکس', 'Matrix', '#03300c'],
   ['cyber', 'سایبرپانک', 'Cyberpunk', 'linear-gradient(135deg,#fcee0a,#ff2a6d)'], ['carbon', 'کربن', 'Carbon', 'repeating-linear-gradient(45deg,#1b1b1d 0 3px,#2a2a2e 3px 6px)'],
   ['chrome', 'کروم', 'Chrome', 'linear-gradient(#fff,#8a929c)']];
-let wgSkin = 'glass';
-function wgGalleryLoad() { $('#wgGallery').src = `widgets.html?gallery=1&pick=1&skins=${wgSkin}&lang=` + (S.lang === 'fa' ? 'fa' : 'en'); }
+let wgSkin = 'glass', wgShape = 'round';
+const WG_SHAPES = [['round', 'گرد', 'Rounded'], ['square', 'مربعی', 'Square'], ['circle', 'دایره', 'Circle'], ['squircle', 'نرم', 'Squircle'], ['leaf', 'برگی', 'Leaf'], ['hexagon', 'شش‌ضلعی', 'Hexagon'], ['diamond', 'لوزی', 'Diamond'], ['triangle', 'مثلث', 'Triangle']];
+function wgGalleryLoad() { $('#wgGallery').src = `widgets.html?gallery=1&pick=1&skins=${wgSkin}&shape=${wgShape}&lang=` + (S.lang === 'fa' ? 'fa' : 'en'); }
+let wgWall = null;   // the preview shows the widgets on your own desktop picture, as they will look there
+function wgSendWall() { const f = $('#wgGallery'); if (wgWall && f.contentWindow) f.contentWindow.postMessage({ wall: wgWall }, '*'); }
 function openWidgets() {
   const f = $('#wgGallery'), fa = S.lang === 'fa';
   const sk = $('#wgSkins');
   sk.innerHTML = WG_SKINS.map(([k, f1, e, c]) => `<button data-k="${k}" class="${k === wgSkin ? 'on' : ''}"><i style="background:${c}"></i>${fa ? f1 : e}</button>`).join('');
   sk.querySelectorAll('button').forEach(b => b.onclick = () => { wgSkin = b.dataset.k; sk.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); wgGalleryLoad(); });
+  const sp = $('#wgShapes');
+  sp.innerHTML = WG_SHAPES.map(([k, f1, e]) => `<button data-k="${k}" class="${k === wgShape ? 'on' : ''}"><i class="wsh wsh-${k}"></i>${fa ? f1 : e}</button>`).join('');
+  sp.querySelectorAll('button').forEach(b => b.onclick = () => { wgShape = b.dataset.k; sp.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); wgGalleryLoad(); });
+  f.onload = wgSendWall;
+  if (wgWall === null) { wgWall = ''; pywebview.api.get_wallpaper().then(u => { wgWall = u || ''; wgSendWall(); }); }
   if (!f.src) wgGalleryLoad();
   pywebview.api.widget_city().then(c => { $('#wgCity').value = typeof c === 'string' ? c : ''; });
   $('#wgCity').onchange = () => pywebview.api.widget_city($('#wgCity').value.trim());
@@ -1062,6 +1070,6 @@ function openWidgets() {
 }
 addEventListener('message', async e => {
   const a = e.data && e.data.addWidget; if (!a) return;
-  await pywebview.api.widget_add(a[0], a[1]);
+  await pywebview.api.widget_add(a[0], a[1], a[2] || 'round');
   $('#statusText').textContent = tr('wg.added'); renderMyWidgets();
 });
