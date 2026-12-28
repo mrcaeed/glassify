@@ -253,6 +253,16 @@ class Api:
     def __init__(self, wid):
         self._id = wid
 
+    def config(self):
+        """Which widget this window shows: kind, look, size and language."""
+        w = next((x for x in load_list() if x["id"] == self._id), None) or {"kind": "clock"}
+        return {"w": w["kind"], "s": w.get("skin", "glass"), "id": self._id, "z": w.get("scale", 1),
+                "lang": read_json(SETTINGS, {}).get("lang", "fa")}
+
+    def loaded(self, kind):
+        log("drawn %s %s" % (self._id, kind))
+        return True
+
     def stats(self):
         return stats()
 
@@ -354,9 +364,8 @@ def fix_size(h, kind, scale=1.0):
 
 
 def page_url(w):
-    lang = read_json(SETTINGS, {}).get("lang", "fa")
-    q = urllib.parse.urlencode({"w": w["kind"], "s": w.get("skin", "glass"), "id": w["id"], "lang": lang, "z": w.get("scale", 1)})
-    return "file:///" + os.path.join(RES, "ui", "widgets.html").replace("\\", "/") + "?" + q
+    """The plain page, served like the dock's; it asks config() which widget it is."""
+    return os.path.join(RES, "ui", "widgets.html")
 
 
 def make_window(w):
@@ -396,7 +405,7 @@ def main():
                         if wid not in wins:
                             wins[wid] = (make_window(w), dict(w))
                         elif w.get("skin") != wins[wid][1].get("skin"):
-                            wins[wid][0].load_url(page_url(w)); wins[wid][1]["skin"] = w.get("skin")
+                            wins[wid][0].evaluate_js("location.reload()"); wins[wid][1]["skin"] = w.get("skin")
                         if wid in wins:
                             wins[wid][1]["scale"] = float(w.get("scale", 1) or 1)
                     if not wins:

@@ -1038,9 +1038,21 @@ async function renderMyWidgets() {
   box.innerHTML = `<b>${tr('wg.mine')}</b> ` + (ws.length ? ws.map(w => `<span class="wgchip">${(WG_NAMES[w.kind] || [w.kind, w.kind])[S.lang === 'fa' ? 0 : 1]}<i data-id="${w.id}" title="✕">✕</i></span>`).join('') : `<span class="muted">${tr('wg.none')}</span>`);
   box.querySelectorAll('i[data-id]').forEach(i => i.onclick = async () => { await pywebview.api.widget_remove(i.dataset.id); renderMyWidgets(); });
 }
+// the looks, shown one at a time above the gallery (every widget comes in every look)
+const WG_SKINS = [['glass', 'شیشه‌ای', 'Glass', 'rgba(255,255,255,.55)'], ['smoke', 'دودی', 'Smoke', '#23252f'], ['neon', 'نئون', 'Neon', '#00f0ff'],
+  ['aurora', 'شفق', 'Aurora', 'linear-gradient(135deg,#12c2a0,#6a5cff,#ff5fa0)'], ['sunset', 'غروب', 'Sunset', 'linear-gradient(#ff7a45,#c2367a)'],
+  ['ocean', 'اقیانوس', 'Ocean', '#0e5aaa'], ['paper', 'کاغذی', 'Paper', '#f4efe6'], ['mono', 'خطی', 'Outline', 'transparent'],
+  ['hud', 'HUD', 'HUD', '#06283d'], ['holo', 'هولوگرام', 'Hologram', 'linear-gradient(135deg,#a8fff8,#ffb3f5,#b9a8ff)'], ['matrix', 'ماتریکس', 'Matrix', '#03300c'],
+  ['cyber', 'سایبرپانک', 'Cyberpunk', 'linear-gradient(135deg,#fcee0a,#ff2a6d)'], ['carbon', 'کربن', 'Carbon', 'repeating-linear-gradient(45deg,#1b1b1d 0 3px,#2a2a2e 3px 6px)'],
+  ['chrome', 'کروم', 'Chrome', 'linear-gradient(#fff,#8a929c)']];
+let wgSkin = 'glass';
+function wgGalleryLoad() { $('#wgGallery').src = `widgets.html?gallery=1&pick=1&skins=${wgSkin}&lang=` + (S.lang === 'fa' ? 'fa' : 'en'); }
 function openWidgets() {
-  const f = $('#wgGallery');
-  if (!f.src) f.src = 'widgets.html?gallery=1&pick=1&lang=' + (S.lang === 'fa' ? 'fa' : 'en');
+  const f = $('#wgGallery'), fa = S.lang === 'fa';
+  const sk = $('#wgSkins');
+  sk.innerHTML = WG_SKINS.map(([k, f1, e, c]) => `<button data-k="${k}" class="${k === wgSkin ? 'on' : ''}"><i style="background:${c}"></i>${fa ? f1 : e}</button>`).join('');
+  sk.querySelectorAll('button').forEach(b => b.onclick = () => { wgSkin = b.dataset.k; sk.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); wgGalleryLoad(); });
+  if (!f.src) wgGalleryLoad();
   pywebview.api.widget_city().then(c => { $('#wgCity').value = typeof c === 'string' ? c : ''; });
   $('#wgCity').onchange = () => pywebview.api.widget_city($('#wgCity').value.trim());
   renderMyWidgets(); renderTbMinis();

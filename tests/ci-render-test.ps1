@@ -413,6 +413,8 @@ Check ($found.Count -eq 3) 'W: three widgets open on the desktop'
 Check (@($found | Where-Object { $_ -match 'tool=True' }).Count -eq 3) 'W: widgets have no taskbar button'
 Check (@($found | Where-Object { $_ -match 'at 900,' }).Count -eq 3) 'W: widgets open where the list says'
 Check (@($found | Where-Object { $_ -match '^(360x170|360x360|170x170) ' }).Count -eq 3) 'W: widgets have their full size'
+$drawn = @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ drawn ' -ErrorAction SilentlyContinue).Count
+Check ($drawn -ge 3) "W: each widget page loads and draws ($drawn)"
 # size: a widget made 1.5 times bigger opens 1.5 times bigger
 $wl[0].scale = 1.5; [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
 for ($i = 0; $i -lt 15 -and -not ([WgWin]::Find() -match '^540x255 '); $i++) { Start-Sleep 1 }
@@ -423,6 +425,7 @@ $wl += @{ id = 'rates-1'; kind = 'rates'; skin = 'smoke'; x = 300; y = 60 }, @{ 
 for ($i = 0; $i -lt 30 -and [WgWin]::Find().Count -lt 5; $i++) { Start-Sleep 1 }
 Start-Sleep 12; Shot 'W-rates-news'
 Check ([WgWin]::Find().Count -eq 5) 'W: currency and news widgets open'
+Check ([bool](Select-String -Path "$data\widgets.log" -Pattern 'drawn rates-1' -Quiet)) 'W: the currency widget draws'
 $wlog = Get-Content "$data\widgets.log" -Raw -ErrorAction SilentlyContinue
 Check (-not ($wlog -match 'rates usd')) 'W: dollar price fetched'
 "W: news log: $(([regex]::Matches([string]$wlog, 'news [^\r\n]*') | ForEach-Object Value) -join ' | ')"

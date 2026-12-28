@@ -678,3 +678,7 @@ input[type=range].gauged { position: absolute; opacity: 0; pointer-events: none;
 
 .wgtb { margin: 6px 0 12px; } .wgtb h3 { margin: 0 0 4px; } .wgtb .seg { margin: 8px 0; }
 .wgbar select { margin-inline-start: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(30,30,50,.6); color: inherit; font: inherit; }
+
+.wgskins { margin: 2px 0 10px; }
+.wgskins button { display: inline-flex; align-items: center; gap: 6px; }
+.wgskins button i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); flex: none; }

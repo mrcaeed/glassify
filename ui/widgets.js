@@ -2,8 +2,8 @@
 // widgets.html?gallery=1 draws every kind in every skin, for choosing (and for the previews).
 const Q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
-const FA = (Q.get('lang') || 'fa') === 'fa';
-const LOC = FA ? 'fa-IR' : 'en-US';
+let FA = (Q.get('lang') || 'fa') === 'fa';
+let LOC = FA ? 'fa-IR' : 'en-US';
 const API = () => (window.pywebview && pywebview.api) || null;
 const esc = s => String(s ?? '').replace(/[<&"]/g, c => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' }[c]));
 
@@ -189,7 +189,7 @@ if (Q.get('gallery')) {
   document.body.classList.add('gallery');
   const root = $('#root'), only = (Q.get('skins') || '').split(',').filter(Boolean), kinds = (Q.get('kinds') || '').split(',').filter(Boolean);
   for (const skin of only.length ? only : SKINS) {
-    const h = document.createElement('h2'); h.textContent = skin; root.appendChild(h);
+    if (!Q.get('pick')) { const h = document.createElement('h2'); h.textContent = skin; root.appendChild(h); }
     for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats, rates: DEMO.rates, news: DEMO.news }));
   }
   if (Q.get('pick')) {           // inside Glassy: a click puts that widget, in that look, on the desktop
@@ -200,8 +200,12 @@ if (Q.get('gallery')) {
     setInterval(() => root.querySelectorAll('.wg').forEach(w => { if (LIVE.includes(w.dataset.kind)) fill(w, w.dataset.kind, {}); }), 1000);
   }
 } else {
+  // a widget window: Glassy loads the plain page and the page asks which widget it is (no URL parameters,
+  // which some Windows paths break); a page opened with ?w=... in a browser works too
+  const single = () => {
   const kind = KINDS[Q.get('w')] ? Q.get('w') : 'clock', skin = SKINS.includes(Q.get('s')) ? Q.get('s') : 'glass';
   const el = draw(kind, skin); $('#root').appendChild(el);
+  API() && API().loaded && API().loaded(kind);
   const go = () => refresh(el, kind);
   addEventListener('pywebviewready', go); go();
   setInterval(() => (LIVE.includes(kind) ? fill(el, kind, {}) : null), 1000);
@@ -228,4 +232,13 @@ if (Q.get('gallery')) {
     m.querySelector('[data-x]').onclick = () => API() && API().remove(Q.get('id') || '');
   });
   addEventListener('click', e => { if (!e.target.closest('#wmenu')) { const m = $('#wmenu'); if (m) m.remove(); } });
+  };
+  if (Q.get('w')) single();
+  else {
+    let asked = false;
+    const ask = async () => { if (asked || !API() || !API().config) return; asked = true;
+      const c = await API().config(); Object.entries(c || {}).forEach(([k, v]) => Q.set(k, v));
+      FA = (Q.get('lang') || 'fa') === 'fa'; LOC = FA ? 'fa-IR' : 'en-US'; single(); };
+    addEventListener('pywebviewready', ask); setInterval(ask, 200);
+  }
 }
