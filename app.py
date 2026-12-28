@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.3.8"
+APP_VERSION = "1.3.10"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -657,6 +657,48 @@ class Api:
             return {}
         return {"path": best[1], "name": best[2], "size": best[3]}
 
+    def _commons(self, q):
+        """One Wikimedia Commons API call, made sturdy: busy or dropped answers are tried again (up to 4 times,
+        waiting a little longer each time), and good answers are kept on disk for 12 hours, so going back to a
+        category is instant and works even when the connection is bad."""
+        import urllib.request, urllib.parse, hashlib, time as _t
+        url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q)
+        cdir = os.path.join(DATA, "cache", "commons"); os.makedirs(cdir, exist_ok=True)
+        cf = os.path.join(cdir, hashlib.sha1(url.encode()).hexdigest()[:20] + ".json")
+        try:
+            if _t.time() - os.path.getmtime(cf) < 12 * 3600:
+                with open(cf, encoding="utf-8") as f:
+                    return json.load(f)
+        except OSError:
+            pass
+        except Exception:
+            pass
+        err = "no answer"
+        for i, wait in enumerate((0, 1.5, 3, 5)):
+            _t.sleep(wait)
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
+                with urllib.request.urlopen(req, timeout=20 + 10 * i) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+                if "error" in data or not ("query" in data or "batchcomplete" in data):
+                    err = str(data.get("error", {}).get("code", "bad answer")); continue      # busy server: try again
+                if (data.get("query") or {}).get("pages"):
+                    try:
+                        with open(cf + ".tmp", "w", encoding="utf-8") as f:
+                            json.dump(data, f)
+                        os.replace(cf + ".tmp", cf)
+                    except OSError:
+                        pass
+                return data
+            except Exception as e:
+                err = str(e)
+        try:                                            # nothing new: an older copy is better than nothing
+            with open(cf, encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+        raise OSError(err)
+
     def bg_videos(self, key, cont=""):
         """Landscape videos with free licences from Wikimedia Commons, each with a 1080p (or 720p) web version."""
         import urllib.request, urllib.parse, re
@@ -671,11 +713,8 @@ class Api:
              "viextmetadatafilter": "Artist|LicenseShortName"}
         if cont:
             q["gsroffset"] = cont
-        req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q),
-                                     headers={"User-Agent": WIKI_UA})
         try:
-            with urllib.request.urlopen(req, timeout=20) as r:
-                data = json.loads(r.read().decode("utf-8"))
+            data = self._commons(q)
         except Exception as e:
             return {"items": [], "cont": "", "error": str(e)}
         items = []
@@ -814,11 +853,8 @@ class Api:
             q.update(generator="categorymembers", gcmtitle=src, gcmtype="file", gcmlimit="40", gcmsort="timestamp", gcmdir="desc")
             if cont:
                 q["gcmcontinue"] = cont
-        url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(q)
-        req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
         try:
-            with urllib.request.urlopen(req, timeout=20) as r:
-                data = json.loads(r.read().decode("utf-8"))
+            data = self._commons(q)
         except Exception as e:
             return {"items": [], "cont": "", "error": str(e)}
         items = []
@@ -1050,6 +1086,14 @@ class Api:
         if key in widgets.NEWS_FEEDS:
             s["widgetNews"] = key; self.save_settings(s)
         return {"key": s.get("widgetNews") or "zoomit", "all": [[k, v[0]] for k, v in widgets.NEWS_FEEDS.items()]}
+
+    def widget_glass(self, v=None):
+        """How see-through the widgets are: 0 = almost clear glass, 100 = the look's full colour."""
+        s = load_settings()
+        if v is None:
+            return int(s.get("widgetGlass", 100))
+        s["widgetGlass"] = max(0, min(100, int(v))); self.save_settings(s)
+        return True
 
     def widget_city(self, city=None):
         s = load_settings()

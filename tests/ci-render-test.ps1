@@ -413,6 +413,7 @@ Check ($found.Count -eq 3) 'W: three widgets open on the desktop'
 Check (@($found | Where-Object { $_ -match 'tool=True' }).Count -eq 3) 'W: widgets have no taskbar button'
 Check (@($found | Where-Object { $_ -match 'at 900,' }).Count -eq 3) 'W: widgets open where the list says'
 Check (@($found | Where-Object { $_ -match '^(360x170|360x360|170x170) ' }).Count -eq 3) 'W: widgets have their full size'
+for ($i = 0; $i -lt 20 -and @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ drawn ' -ErrorAction SilentlyContinue).Count -lt 3; $i++) { Start-Sleep 1 }
 $drawn = @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ drawn ' -ErrorAction SilentlyContinue).Count
 Check ($drawn -ge 3) "W: each widget page loads and draws ($drawn)"
 $clear = @(Select-String -Path "$data\widgets.log" -Pattern '^\S+ see-through \d' -ErrorAction SilentlyContinue).Count

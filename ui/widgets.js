@@ -3,12 +3,15 @@
 const Q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
 let FA = (Q.get('lang') || 'fa') === 'fa';
+// glass slider: 0 = almost clear, 100 = the look's full colour
+window.setGlass = v => document.documentElement.style.setProperty('--tint', (.12 + .88 * Math.max(0, Math.min(100, +v)) / 100).toFixed(2));
+if (Q.get('glass')) setGlass(Q.get('glass'));
 let LOC = FA ? 'fa-IR' : 'en-US';
 const API = () => (window.pywebview && pywebview.api) || null;
 const esc = s => String(s ?? '').replace(/[<&"]/g, c => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' }[c]));
 
 const SHAPES = ['round', 'square', 'circle', 'squircle', 'leaf', 'hexagon', 'diamond', 'triangle'];
-const SKINS = ['glass', 'smoke', 'neon', 'aurora', 'sunset', 'ocean', 'paper', 'mono', 'hud', 'holo', 'matrix', 'cyber', 'carbon', 'chrome'];
+const SKINS = ['glass', 'smoke', 'neon', 'aurora', 'sunset', 'ocean', 'paper', 'mono', 'hud', 'holo', 'matrix', 'cyber', 'carbon', 'chrome', 'circuit', 'plasma', 'stealth'];
 // kind: [size, Persian name, English name]
 const KINDS = {
   clock: ['m', 'ساعت', 'Clock'], analog: ['s', 'ساعت عقربه‌ای', 'Analog clock'], flip: ['m', 'ساعت ورقی', 'Flip clock'],
@@ -19,6 +22,8 @@ const KINDS = {
   orbit: ['s', 'ساعت مداری', 'Orbit clock'], binary: ['m', 'ساعت باینری', 'Binary clock'], cpugraph: ['m', 'نمودار پردازنده', 'CPU graph'],
   terminal: ['m', 'ترمینال سیستم', 'System terminal'], reactor: ['s', 'هسته‌ی انرژی', 'Power core'],
   rates: ['m', 'قیمت ارز و سکه', 'Currency'], news: ['l', 'اخبار', 'News'],
+  radar: ['s', 'رادار', 'Radar'], speedo: ['m', 'کیلومترشمار سیستم', 'Speedometer'], pulse: ['m', 'نبض سیستم', 'System pulse'],
+  hexstats: ['m', 'کندوی سیستم', 'Hex stats'], spectrum: ['m', 'ساعت طیفی', 'Spectrum clock'], globe: ['s', 'کره‌ی زمین', 'Globe'],
 };
 
 const ring = (v, label, col) => { const r = 40, c = 2 * Math.PI * r;
@@ -155,6 +160,39 @@ function fill(el, kind, d) {
   } else if (kind === 'reactor') {
     const s = d.stats || fill.lastStats || {}, v = s.battery ?? s.cpu ?? 0; if (d.stats) fill.lastStats = d.stats;
     el.innerHTML = `<div class="core" style="--v:${v}"><div class="r1"></div><div class="r2"></div><div class="r3"></div><b>${num(v)}%</b></div><div class="sub">${s.battery == null ? (FA ? 'پردازنده' : 'CPU') : (FA ? 'انرژی' : 'Power')}</div>`;
+  } else if (kind === 'radar') {           // a sweeping radar screen with the time in the middle
+    if (!el.querySelector('.radar')) el.innerHTML = `<div class="radar"><i class="sweep"></i><i class="blip" style="left:28%;top:34%"></i><i class="blip" style="left:66%;top:60%;animation-delay:1.3s"></i><i class="blip" style="left:58%;top:24%;animation-delay:2.4s"></i><b dir="ltr"></b></div>`;
+    el.querySelector('.radar b').textContent = `${two(now.getHours())}:${two(now.getMinutes())}`;
+  } else if (kind === 'speedo') {          // two car-dash dials: processor and memory
+    const s = d.stats || fill.lastStats || {}; if (d.stats) fill.lastStats = d.stats;
+    const dial = (v, label) => { const a = -120 + 240 * Math.max(0, Math.min(100, v || 0)) / 100;
+      const ticks = [...Array(11)].map((_, i) => { const t = (-120 + 24 * i) * Math.PI / 180; return `<line x1="${50 + 36 * Math.sin(t)}" y1="${54 - 36 * Math.cos(t)}" x2="${50 + 42 * Math.sin(t)}" y2="${54 - 42 * Math.cos(t)}" stroke="${i > 7 ? '#ff4d5e' : 'var(--sub)'}" stroke-width="${i % 5 ? 1.2 : 2.4}"/>`; }).join('');
+      return `<div class="dial"><svg viewBox="0 0 100 80"><path d="M ${50 + 44 * Math.sin(-2.094)} ${54 - 44 * Math.cos(-2.094)} A 44 44 0 1 1 ${50 + 44 * Math.sin(2.094)} ${54 - 44 * Math.cos(2.094)}" fill="none" stroke="var(--tr)" stroke-width="3"/>${ticks}
+        <g style="transform:rotate(${a}deg);transform-origin:50px 54px;transition:transform .8s cubic-bezier(.3,1.6,.5,1)"><line x1="50" y1="58" x2="50" y2="18" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round"/></g><circle cx="50" cy="54" r="4" fill="var(--acc)"/></svg>
+        <b>${num(Math.round(v || 0))}<small>%</small></b><span class="sub">${label}</span></div>`; };
+    el.innerHTML = `<div class="dials">${dial(s.cpu, FA ? 'پردازنده' : 'CPU')}${dial(s.ram, FA ? 'حافظه' : 'RAM')}</div>`;
+  } else if (kind === 'pulse') {           // a heartbeat line that beats faster when the computer works harder
+    const s = d.stats || fill.lastStats || {}; if (d.stats) fill.lastStats = d.stats;
+    const cpu = Math.round(s.cpu || 0), bpm = 50 + cpu;
+    if (!el.querySelector('.ecg')) el.innerHTML = `<div class="row"><span class="sub">${FA ? 'نبض سیستم' : 'System pulse'}</span><b class="grow" dir="ltr" style="text-align:end"></b></div>
+      <svg class="ecg" viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M0 40 H60 L70 40 L78 14 L88 66 L96 32 L104 40 H160 L170 40 L178 14 L188 66 L196 32 L204 40 H260 L270 40 L278 14 L288 66 L296 32 L300 40" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <div class="sub foot"></div>`;
+    el.querySelector('b').innerHTML = `${num(bpm)} <small>BPM</small>`;
+    el.querySelector('.ecg').style.animationDuration = (60 / bpm * 2.2).toFixed(2) + 's';
+    el.querySelector('.foot').textContent = `${FA ? 'پردازنده' : 'CPU'} ${num(cpu)}% · ${FA ? 'حافظه' : 'RAM'} ${num(Math.round(s.ram || 0))}%`;
+  } else if (kind === 'hexstats') {        // a honeycomb of numbers
+    const s = d.stats || fill.lastStats || {}; if (d.stats) fill.lastStats = d.stats;
+    const cells = [[FA ? 'پردازنده' : 'CPU', s.cpu], [FA ? 'حافظه' : 'RAM', s.ram], [FA ? 'دیسک' : 'Disk', s.disk], [FA ? 'باتری' : 'Battery', s.battery]];
+    el.innerHTML = `<div class="hexes">${cells.map(([l, v], i) => `<div class="hx${i % 2 ? ' lo' : ''}" style="--v:${v == null ? 0 : v}"><b>${v == null ? '—' : num(Math.round(v)) + '%'}</b><small>${l}</small></div>`).join('')}</div>`;
+  } else if (kind === 'spectrum') {        // the time over moving equaliser bars
+    if (!el.querySelector('.bars')) el.innerHTML = `<div class="bars">${[...Array(28)].map((_, i) => `<i style="animation-delay:${(-(i * 37) % 900) / 1000}s;animation-duration:${0.7 + (i * 13 % 7) / 10}s"></i>`).join('')}</div><div class="big" dir="ltr"></div><div class="sub"></div>`;
+    el.querySelector('.big').textContent = `${two(now.getHours())}:${two(now.getMinutes())}`;
+    el.querySelector('.sub').textContent = now.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
+  } else if (kind === 'globe') {           // a turning wire globe with the time
+    if (!el.querySelector('.globe')) el.innerHTML = `<div class="globe"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--acc)" stroke-width="1.4"/>
+      ${[-24, -12, 0, 12, 24].map(y => `<ellipse cx="50" cy="${50 + y * 1.3}" rx="${Math.sqrt(1600 - (y * 1.3) ** 2)}" ry="${3 + Math.abs(y) / 8}" fill="none" stroke="var(--sub)" stroke-width=".6"/>`).join('')}
+      <g class="spin">${[0, 1, 2, 3, 4, 5].map(i => `<ellipse cx="50" cy="50" rx="${40 * Math.abs(Math.cos(i * Math.PI / 6))}" ry="40" fill="none" stroke="var(--sub)" stroke-width=".7"/>`).join('')}</g></svg><b dir="ltr"></b></div>`;
+    el.querySelector('.globe b').textContent = `${two(now.getHours())}:${two(now.getMinutes())}`;
   } else if (kind === 'rates') {
     const rs = d.rates || fill.lastRates; if (d.rates) fill.lastRates = d.rates;
     if (!rs || !rs.length) { el.innerHTML = `<div class="sub">${FA ? 'در حال گرفتن قیمت‌ها…' : 'Getting prices…'}</div>`; return; }
@@ -174,12 +212,12 @@ function fill(el, kind, d) {
   }
 }
 
-const LIVE = ['clock', 'analog', 'flip', 'world', 'date', 'calendar', 'countdown', 'orbit', 'binary', 'terminal'];
+const LIVE = ['clock', 'analog', 'flip', 'world', 'date', 'calendar', 'countdown', 'orbit', 'binary', 'terminal', 'radar', 'spectrum', 'globe'];
 async function refresh(el, kind) {
   const api = API(), d = {};
   if (kind === 'weather') d.weather = api ? await api.weather().catch(() => null) : DEMO.weather;
   if (kind === 'music') d.media = api ? await api.media().catch(() => null) : DEMO.media;
-  if (/^(system|battery|cpugraph|terminal|reactor)$/.test(kind)) { d.stats = api ? await api.stats().catch(() => ({})) : { ...DEMO.stats, cpu: Math.round(15 + Math.random() * 50) }; d.fresh = true; }
+  if (/^(system|battery|cpugraph|terminal|reactor|speedo|pulse|hexstats)$/.test(kind)) { d.stats = api ? await api.stats().catch(() => ({})) : { ...DEMO.stats, cpu: Math.round(15 + Math.random() * 50) }; d.fresh = true; }
   if (kind === 'rates') d.rates = api ? await api.rates().catch(() => null) : DEMO.rates;
   if (kind === 'news') d.news = api ? await api.news().catch(() => null) : DEMO.news;
   if (kind === 'notes' && api) d.note = await api.note(Q.get('id') || '').catch(() => '');
@@ -202,7 +240,7 @@ if (Q.get('gallery')) {
     if (!Q.get('pick')) { const h = document.createElement('h2'); h.textContent = skin; root.appendChild(h); }
     for (const k of kinds.length ? kinds : Object.keys(KINDS)) root.appendChild(frame(draw(k, skin, { weather: DEMO.weather, media: DEMO.media, stats: DEMO.stats, rates: DEMO.rates, news: DEMO.news }), GSHAPE));
   }
-  addEventListener('message', e => { const u = e.data && e.data.wall; if (!u) return;
+  addEventListener('message', e => { if (e.data && e.data.glass != null) setGlass(e.data.glass); const u = e.data && e.data.wall; if (!u) return;
     document.documentElement.style.background = document.body.style.background = `url(${u}) center / cover fixed`; });
   if (Q.get('pick')) {           // inside Glassy: a click puts that widget, in that look, on the desktop
     document.body.classList.add('pick');
@@ -216,6 +254,7 @@ if (Q.get('gallery')) {
   // which some Windows paths break); a page opened with ?w=... in a browser works too
   const single = () => {
   const kind = KINDS[Q.get('w')] ? Q.get('w') : 'clock', skin = SKINS.includes(Q.get('s')) ? Q.get('s') : 'glass';
+  if (Q.get('g')) setGlass(Q.get('g'));
   const shape = SHAPES.includes(Q.get('sh')) ? Q.get('sh') : 'round';
   const el = draw(kind, skin), cell = frame(el, shape); $('#root').appendChild(cell);
   API() && API().loaded && API().loaded(kind);
@@ -232,7 +271,7 @@ if (Q.get('gallery')) {
   const go = () => refresh(el, kind);
   addEventListener('pywebviewready', go); go();
   setInterval(() => (LIVE.includes(kind) ? fill(el, kind, {}) : null), 1000);
-  if (/^(system|battery|reactor|terminal)$/.test(kind)) setInterval(go, 3000);
+  if (/^(system|battery|reactor|terminal|speedo|pulse|hexstats)$/.test(kind)) setInterval(go, 3000);
   if (kind === 'cpugraph') setInterval(go, 1500);
   if (kind === 'music') setInterval(go, 2000);
   if (kind === 'weather') setInterval(go, 30 * 60 * 1000);
@@ -247,7 +286,7 @@ if (Q.get('gallery')) {
     e.preventDefault(); let m = $('#wmenu'); if (m) return m.remove();
     m = document.createElement('div'); m.id = 'wmenu';
     const sw = { glass: 'rgba(255,255,255,.5)', smoke: '#222', neon: '#00f0ff', aurora: 'linear-gradient(135deg,#12c2a0,#6a5cff)', sunset: 'linear-gradient(#ff7a45,#c2367a)', ocean: '#0e5aaa', paper: '#f4efe6', mono: 'transparent' };
-    Object.assign(sw, { hud: '#06283d', holo: 'linear-gradient(135deg,#a8fff8,#ffb3f5,#b9a8ff)', matrix: '#031a06', cyber: 'linear-gradient(135deg,#fcee0a,#ff2a6d)', carbon: '#1a1a1a', chrome: 'linear-gradient(#fff,#8a929c)' });
+    Object.assign(sw, { hud: '#06283d', holo: 'linear-gradient(135deg,#a8fff8,#ffb3f5,#b9a8ff)', matrix: '#031a06', cyber: 'linear-gradient(135deg,#fcee0a,#ff2a6d)', carbon: '#1a1a1a', chrome: 'linear-gradient(#fff,#8a929c)', circuit: '#062a2a', plasma: 'linear-gradient(135deg,#ff3cac,#784ba0,#2b86c5)', stealth: 'linear-gradient(#111,#ff7a00)' });
     m.innerHTML = SKINS.map(s => `<i data-s="${s}" title="${s}" style="background:${sw[s]}"></i>`).join('') + `<div class="shp">${SHAPES.map(h => `<u data-h="${h}" class="sh-${h}" title="${h}"><em></em></u>`).join('')}</div><div class="sz"><b data-z="-">−</b><span>${FA ? 'اندازه' : 'Size'}</span><b data-z="+">+</b></div><button data-x>${FA ? 'حذف ویجت' : 'Remove widget'}</button>`;
     document.body.appendChild(m);
     m.querySelectorAll('i').forEach(i => i.onclick = () => { el.className = el.className.replace(/k-\w+/, 'k-' + i.dataset.s); bdRefresh(); API() && API().set_skin(Q.get('id') || '', i.dataset.s); m.remove(); });
@@ -261,7 +300,8 @@ if (Q.get('gallery')) {
   else {
     let asked = false;
     const ask = async () => { if (asked || !API() || !API().config) return; asked = true;
-      const c = await API().config(); Object.entries(c || {}).forEach(([k, v]) => Q.set(k, v));
+      let c; try { c = await API().config(); } catch (e) { asked = false; return; }      // the bridge was not ready yet: ask again
+      if (!c) { asked = false; return; } Object.entries(c || {}).forEach(([k, v]) => Q.set(k, v));
       FA = (Q.get('lang') || 'fa') === 'fa'; LOC = FA ? 'fa-IR' : 'en-US'; single(); };
     addEventListener('pywebviewready', ask); setInterval(ask, 200);
   }
