@@ -300,7 +300,8 @@ if (Q.get('gallery')) {
   else {
     let asked = false;
     const ask = async () => { if (asked || !API() || !API().config) return; asked = true;
-      const c = await API().config(); Object.entries(c || {}).forEach(([k, v]) => Q.set(k, v));
+      let c; try { c = await API().config(); } catch (e) { asked = false; return; }      // the bridge was not ready yet: ask again
+      if (!c) { asked = false; return; } Object.entries(c || {}).forEach(([k, v]) => Q.set(k, v));
       FA = (Q.get('lang') || 'fa') === 'fa'; LOC = FA ? 'fa-IR' : 'en-US'; single(); };
     addEventListener('pywebviewready', ask); setInterval(ask, 200);
   }

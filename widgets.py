@@ -197,7 +197,11 @@ def rates():
             out.append({"sym": sym, "fa": fa, "en": en, "price": round(r["price"] / 10),
                         "change": ch.get("change"), "time": r.get("time")})
         except Exception as e:
-            log("rates %s: %s" % (sym, e))
+            try:                                  # no day's change for it today: the price alone
+                r = fetch_json("https://api.priceto.day/v1/latest/irr/%s" % sym)
+                out.append({"sym": sym, "fa": fa, "en": en, "price": round(r["price"] / 10), "change": None, "time": r.get("time")})
+            except Exception as e2:
+                log("rates %s: %s / %s" % (sym, e, e2))
     if out:
         _rates.update(at=time.time(), data=out)
     return out or _rates["data"] or []
