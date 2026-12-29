@@ -1554,6 +1554,17 @@ def has_webview2():
 
 
 def main():
+    if "--selftest-radio" in sys.argv:  # CI: the Bluetooth / Wi-Fi / airplane panel's Windows calls work in the built exe
+        import dock
+        out = []
+        for name, fn in (("radios", dock.radios), ("bt", dock.bt_devices), ("air", dock.airplane)):
+            try:
+                out.append("%s ok %r" % (name, fn()))
+            except Exception as e:
+                out.append("%s error %r" % (name, e))
+        with open(os.path.join(DATA, "selftest.log"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(out))
+        return
     if "--dock" in sys.argv:          # the same exe runs Glassify's own taskbar
         import dock
         dock.main()

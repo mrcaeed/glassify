@@ -379,6 +379,17 @@ StopAll
 Remove-Item "$data\state\registry.json" -ErrorAction SilentlyContinue
 if ($null -ne $had) { Set-ItemProperty $pers ColorPrevalence $had -Type DWord }
 
+# ---- R: the glass panel's Bluetooth, Wi-Fi and airplane calls (the test machine has no radios: they must answer, not fail)
+Remove-Item "$data\selftest.log" -ErrorAction SilentlyContinue
+$p = Start-Process $Exe -ArgumentList '--selftest-radio' -PassThru; $null = $p.WaitForExit(60000)
+$st = Get-Content "$data\selftest.log" -Raw -ErrorAction SilentlyContinue
+"R: $st"
+Check ($st -match 'radios ok') 'R: radio switches can be read'
+Check ($st -match 'bt ok') 'R: paired Bluetooth devices can be listed'
+$bt = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -Path '$(Split-Path $Exe)\scripts\BtAudio.cs'; [BtAudio]::Run('001122334455', 'no such device', `$false)" 2>&1
+"R: Bluetooth audio helper answered: $bt"
+Check ("$bt".Trim() -eq '0') 'R: Bluetooth audio connect helper compiles and runs'
+
 # ---- W: desktop widgets: all in one shared window (less memory), on the desktop (no taskbar button), follow the list, quit when none are left
 Add-Type @'
 using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text;

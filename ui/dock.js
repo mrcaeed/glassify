@@ -382,38 +382,91 @@ function placePanel(p, btn) {
   p.classList.toggle('from-top', e === 'top');
 }
 const BARS = s => `<span class="bars">${[25, 50, 75].map(v => `<i class="${s >= v ? 'on' : ''}"></i>`).join('')}<i class="${s >= 90 ? 'on' : ''}"></i></span>`;
+// Like Windows' Quick Settings: Wi-Fi, Bluetooth and airplane tiles (click = on/off, arrow = its list), then sliders
+const QI = { wifi: '<svg viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.3"/></svg>',
+  bt: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>',
+  air: '<svg viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>' };
+const DEV_ICON = { audio: '🎧', input: '🖱️', phone: '📱', other: '🔷' };
+Object.assign(PT, { air: { en: 'Airplane mode', fa: 'حالت هواپیما' }, on: { en: 'On', fa: 'روشن' }, off: { en: 'Off', fa: 'خاموش' },
+  btNone: { en: 'No paired devices', fa: 'دستگاهی جفت نشده' }, btOff: { en: 'Bluetooth is off', fa: 'بلوتوث خاموشه' },
+  dis: { en: 'Disconnect', fa: 'قطع' }, con: { en: 'Connect', fa: 'وصل' }, notConn: { en: 'Not connected', fa: 'وصل نیست' },
+  add: { en: 'Add device', fa: 'افزودن دستگاه' }, sets: { en: 'More settings', fa: 'تنظیمات بیشتر' }, wait: { en: 'Working…', fa: 'صبر کن…' },
+  btLoad: { en: 'Looking for devices…', fa: 'در حال پیدا کردن دستگاه‌ها…' } });
 function quickPanel(p) {
-  p.innerHTML = `<div class="ph"><b>${pt('wifi')}</b><span class="ssid"></span></div>
-    <div class="nets"><div class="muted">${pt('load')}</div></div>
+  p.innerHTML = `<div class="view main">
+    <div class="tiles">${['wifi', 'bt', 'air'].map(k => `<div class="tile" data-k="${k}"><button class="tog">${QI[k]}</button>${k !== 'air' ? '<button class="more">›</button>' : ''}<b>${pt(k === 'bt' ? 'bt' : k)}</b><small></small></div>`).join('')}</div>
     <div class="row"><span class="ico">🔊</span><b>${pt('sound')}</b><input type="range" id="pVol" min="0" max="100"><em id="pVolN"></em></div>
     <div class="row" id="pBrRow" hidden><span class="ico">☀</span><b>${pt('bright')}</b><input type="range" id="pBr" min="0" max="100"><em id="pBrN"></em></div>
-    <div class="acts"><button data-s="bluetooth">${pt('bt')}</button><button data-s="network">${pt('net')}</button><button data-s="windows-quick">${pt('more')}</button></div>`;
-  p.querySelectorAll('.acts button').forEach(b => b.onclick = () => { closePanel(); pywebview.api.open_settings(b.dataset.s); });
+    <div class="acts"><button data-s="network">${pt('net')}</button><button data-s="windows-quick">${pt('more')}</button></div></div>
+    <div class="view sub" hidden><div class="ph"><button class="back">‹</button><b></b><span class="ssid"></span><button class="subtog"></button></div><div class="nets"></div><div class="acts"></div></div>`;
+  if (p.dir === 'rtl') { p.querySelectorAll('.more').forEach(b => b.textContent = '‹'); p.querySelector('.back').textContent = '›'; }
+  p.querySelectorAll('.acts button[data-s]').forEach(b => b.onclick = () => { closePanel(); pywebview.api.open_settings(b.dataset.s); });
   const vol = p.querySelector('#pVol'), volN = p.querySelector('#pVolN'), ico = p.querySelector('.row .ico');
   let vt; vol.oninput = () => { volN.textContent = vol.value; clearTimeout(vt); vt = setTimeout(() => pywebview.api.set_volume(+vol.value, null), 60); };
   ico.onclick = () => { ico.classList.toggle('muted'); pywebview.api.set_volume(null, ico.classList.contains('muted')); };
   const br = p.querySelector('#pBr'), brN = p.querySelector('#pBrN');
-  // the wheel moves any slider in the panel
   p.querySelectorAll('input[type=range]').forEach(r => r.closest('.row').addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation();
     r.value = Math.max(0, Math.min(100, +r.value + (e.deltaY < 0 ? 2 : -2))); r.dispatchEvent(new Event('input')); }, { passive: false }));
   let bt; br.oninput = () => { brN.textContent = br.value; clearTimeout(bt); bt = setTimeout(() => pywebview.api.set_brightness(+br.value), 250); };
   vol.value = 50; volN.textContent = '';
+  const R = p._radio = { wifi: null, bt: null, air: null }, re = () => placePanel(p, p._btn || $('#quick'));
+  const paint = () => p.querySelectorAll('.tile').forEach(t => { const v = R[t.dataset.k];
+    t.classList.toggle('on', !!v); t.classList.toggle('na', v == null); t.querySelector('small').textContent = v == null ? '' : pt(v ? 'on' : 'off');
+    if (t.dataset.k === 'wifi' && v && p._ssid) t.querySelector('small').textContent = p._ssid; });
+  paint();
+  p.querySelectorAll('.tile .tog').forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; if (R[k] == null) return;
+    R[k] = !R[k]; paint(); pywebview.api.radio_set(k, R[k]).then(ok => { if (!ok) closePanel(); else if (p.isConnected) setTimeout(() => radioLoad(), 1200); }); });
+  p.querySelectorAll('.tile .more').forEach(b => b.onclick = () => openSub(p, b.parentNode.dataset.k));
+  const radioLoad = () => pywebview.api.radio_state().then(s => { if (!p.isConnected) return; Object.assign(R, s); paint(); if (p._sub === 'bt') btView(p); }).catch(() => {});
+  radioLoad();
   pywebview.api.quick_state().then(s => {
     if (!p.isConnected) return;
     if (s.vol != null) { vol.value = s.vol; volN.textContent = s.vol; ico.classList.toggle('muted', !!s.mute); } else p.querySelector('.row').classList.add('off');
-    p.querySelector('.ssid').textContent = s.ssid || '';
-    const box = p.querySelector('.nets');
-    box.innerHTML = s.nets.length ? s.nets.map(n => `<div class="net${n.ssid === s.ssid ? ' cur' : ''}" data-s="${esc(n.ssid)}">${BARS(n.signal)}<span>${esc(n.ssid)}</span>${n.secure ? '<small>🔒</small>' : ''}<em>${n.ssid === s.ssid ? pt('conn') : ''}</em></div>`).join('')
-      : `<div class="muted">${pt('none')}</div>`;
-    box.querySelectorAll('.net:not(.cur)').forEach(el => el.onclick = () => {
-      el.querySelector('em').textContent = pt('joining');
-      pywebview.api.wifi_connect(el.dataset.s).then(r => { if (r === 'settings') closePanel(); else setTimeout(() => p.isConnected && quickPanelRefresh(p), 2500); });
-    });
-    placePanel(p, p._btn || $('#quick'));
+    p._ssid = s.ssid || ''; p._nets = s.nets; paint(); if (p._sub === 'wifi') wifiView(p); re();
   }).catch(() => {});
-  pywebview.api.brightness().then(v => { if (v == null || !p.isConnected) return; p.querySelector('#pBrRow').hidden = false; br.value = v; brN.textContent = v; placePanel(p, p._btn || $('#quick')); }).catch(() => {});
+  pywebview.api.brightness().then(v => { if (v == null || !p.isConnected) return; p.querySelector('#pBrRow').hidden = false; br.value = v; brN.textContent = v; re(); }).catch(() => {});
+  p.querySelector('.back').onclick = () => { p._sub = null; p.querySelector('.sub').hidden = true; p.querySelector('.main').hidden = false; re(); };
 }
-function quickPanelRefresh(p) { const b = p._btn; p.remove(); togglePanel('quick', b || $('#quick')); }
+function openSub(p, k) {
+  p._sub = k; p.querySelector('.main').hidden = true; const v = p.querySelector('.sub'); v.hidden = false;
+  v.querySelector('.ph b').textContent = pt(k); v.querySelector('.ssid').textContent = '';
+  const tg = v.querySelector('.subtog'); tg.onclick = () => { const on = !p._radio[k]; p._radio[k] = on; pywebview.api.radio_set(k, on).then(() => setTimeout(() => p.isConnected && openSub(p, k), 1500)); openSub(p, k); };
+  tg.className = 'subtog' + (p._radio[k] ? ' on' : ''); tg.hidden = p._radio[k] == null;
+  if (k === 'wifi') wifiView(p); else btView(p);
+}
+function wifiView(p) {
+  const v = p.querySelector('.sub'), box = v.querySelector('.nets'), s = { ssid: p._ssid, nets: p._nets };
+  v.querySelector('.ssid').textContent = s.ssid || '';
+  v.querySelector('.acts').innerHTML = `<button data-s="wifi">${pt('sets')}</button>`;
+  v.querySelector('.acts button').onclick = () => { closePanel(); pywebview.api.open_settings('wifi'); };
+  if (!s.nets) box.innerHTML = `<div class="muted">${pt('load')}</div>`;
+  else box.innerHTML = s.nets.length ? s.nets.map(n => `<div class="net${n.ssid === s.ssid ? ' cur' : ''}" data-s="${esc(n.ssid)}">${BARS(n.signal)}<span>${esc(n.ssid)}</span>${n.secure ? '<small>🔒</small>' : ''}<em>${n.ssid === s.ssid ? pt('conn') : ''}</em></div>`).join('')
+    : `<div class="muted">${pt('none')}</div>`;
+  box.querySelectorAll('.net:not(.cur)').forEach(el => el.onclick = () => {
+    el.querySelector('em').textContent = pt('joining');
+    pywebview.api.wifi_connect(el.dataset.s).then(r => { if (r === 'settings') closePanel(); else setTimeout(() => p.isConnected && quickPanelRefresh(p, 'wifi'), 2500); });
+  });
+  placePanel(p, p._btn || $('#quick'));
+}
+function btView(p) {
+  const v = p.querySelector('.sub'), box = v.querySelector('.nets');
+  v.querySelector('.acts').innerHTML = `<button data-s="bt-add">${pt('add')}</button><button data-s="bluetooth">${pt('sets')}</button>`;
+  v.querySelectorAll('.acts button').forEach(b => b.onclick = () => { closePanel(); pywebview.api.open_settings(b.dataset.s); });
+  if (p._radio.bt === false) { box.innerHTML = `<div class="muted">${pt('btOff')}</div>`; return placePanel(p, p._btn || $('#quick')); }
+  if (!p._bt) box.innerHTML = `<div class="muted">${pt('btLoad')}</div>`;
+  const draw = list => {
+    if (!p.isConnected || p._sub !== 'bt') return;
+    box.innerHTML = list && list.length ? list.map((d, i) => `<div class="net dev${d.on ? ' cur' : ''}" data-i="${i}"><i class="di">${DEV_ICON[d.kind] || DEV_ICON.other}</i><span>${esc(d.name)}<small class="st">${d.on ? pt('conn') : pt('notConn')}</small></span><button class="db">${d.on ? pt('dis') : pt('con')}</button></div>`).join('')
+      : `<div class="muted">${pt('btNone')}</div>`;
+    box.querySelectorAll('.dev').forEach(el => { const d = list[+el.dataset.i], b = el.querySelector('.db');
+      b.onclick = e => { e.stopPropagation(); b.textContent = pt('wait'); b.disabled = true;
+        pywebview.api.bt_toggle(d.addr, d.name, !d.on).then(r => { if (r === 'settings') return closePanel(); setTimeout(load, 2500); }); }; });
+    placePanel(p, p._btn || $('#quick'));
+  };
+  const load = () => pywebview.api.bt_list().then(l => { p._bt = l || []; draw(p._bt); }).catch(() => draw([]));
+  if (p._bt) draw(p._bt); load();
+}
+function quickPanelRefresh(p, sub) { const b = p._btn; p.remove(); togglePanel('quick', b || $('#quick')); const n = $('#panel'); if (sub && n) setTimeout(() => n.isConnected && openSub(n, sub), 50); }
 function clockPanel(p) {
   const lang = cfg && cfg.lang === 'fa' ? 'fa-IR' : (cfg && cfg.lang) || 'en';
   const now = new Date();
