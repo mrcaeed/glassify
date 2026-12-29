@@ -423,7 +423,16 @@ Check ($clear -ge 1) "W: the widgets window is see-through, no grey box ($clear)
 $bdErr = WLog 'see-through:|backdrop:|keeper:' | Select-Object -First 2
 Check (-not $bdErr) "W: glass backdrop has no errors $bdErr"
 # clicks outside the widgets reach the desktop: the window takes the mouse only where widgets are
-Add-Type 'using System; using System.Runtime.InteropServices; public static class WgHit { [DllImport("user32.dll")] public struct PT { public int X, Y; } [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(PT p); [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n); public static string At(int x, int y) { var s = new System.Text.StringBuilder(256); var h = WindowFromPoint(new PT { X = x, Y = y }); while (h != IntPtr.Zero) { GetWindowText(h, s, 256); if (s.Length > 0) break; h = GetParent(h); } return s.ToString(); } [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr h); }'
+Add-Type @'
+using System; using System.Runtime.InteropServices; using System.Text;
+public static class WgHit {
+  public struct PT { public int X, Y; }
+  [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(PT p);
+  [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint f);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  public static string At(int x, int y) { var s = new StringBuilder(256); var h = GetAncestor(WindowFromPoint(new PT { X = x, Y = y }), 2); GetWindowText(h, s, 256); return s.ToString(); }
+}
+'@
 $onW = [WgHit]::At(1000, 120); $offW = [WgHit]::At(400, 700)
 "W: window under a widget: '$onW', under empty desktop: '$offW'"
 Check ($onW -eq 'Glassy widgets') 'W: a widget takes the mouse'
