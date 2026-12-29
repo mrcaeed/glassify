@@ -1,0 +1,4 @@
+{
+  "en": "Glassy 1.3.12: desktop widgets use far less memory. All widgets now live in one shared see-through window instead of one window each: with 5 widgets Glassy uses about 450 MB instead of 700 MB, and each extra widget costs only about 15 MB instead of 80 MB. Clicks around the widgets still go to your desktop, and you can drag each widget wherever you like.",
+  "fa": "Glassy 1.3.12: ویجت‌های دسکتاپ خیلی رم کمتری می‌خورن. حالا همه‌ی ویجت‌ها تو یه پنجره‌ی شفاف مشترک هستن، نه هر کدوم یه پنجره‌ی جدا: با ۵ ویجت حدود ۴۵۰ مگ رم مصرف میشه به‌جای ۷۰۰ مگ، و هر ویجت اضافه فقط حدود ۱۵ مگ می‌خوره به‌جای ۸۰ مگ. کلیک دور و بر ویجت‌ها هنوز به دسکتاپ می‌رسه و هر ویجت رو هر جا خواستی می‌تونی بکشی."
+}

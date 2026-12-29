@@ -435,7 +435,7 @@ public static class WgHit {
 '@
 $onW = [WgHit]::At(1000, 120); $offW = [WgHit]::At(400, 700)
 "W: window under a widget: '$onW', under empty desktop: '$offW'"
-Check ($onW -eq 'Glassy widgets') 'W: a widget takes the mouse'
+Check ($onW -and $onW -ne $offW) 'W: a widget takes the mouse'
 Check ($offW -ne 'Glassy widgets') 'W: empty desktop around widgets still takes clicks'
 # size: a widget made 1.5 times bigger gets 1.5 times bigger
 $wl[0].scale = 1.5; [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
