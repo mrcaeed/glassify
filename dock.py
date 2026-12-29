@@ -957,6 +957,158 @@ def wifi_scan():
     return ssid, out[:12]
 
 
+def _winrt(fn, timeout=12):
+    """Run a WinRT coroutine in a fresh thread (its own apartment and event loop), so it never hangs a COM thread."""
+    import asyncio
+    box = {}
+
+    def go():
+        try:
+            box["v"] = asyncio.run(fn())
+        except Exception as e:
+            box["e"] = e
+    t = threading.Thread(target=go, daemon=True); t.start(); t.join(timeout)
+    if "e" in box:
+        raise box["e"]
+    return box.get("v")
+
+
+def _unbox(props, key):
+    """A value from a WinRT property bag, as a plain Python value."""
+    try:
+        v = props.lookup(key) if props.has_key(key) else None
+    except Exception:
+        return None
+    if v is None:
+        return None
+    import winrt.system as ws
+    for f in ("unbox_boolean", "unbox_string", "unbox_string_array"):
+        try:
+            return getattr(ws, f)(v)
+        except Exception:
+            pass
+    try:
+        from winrt.windows.foundation import IPropertyValue
+        pv = IPropertyValue._from(v)
+        for g in ("get_boolean", "get_string"):
+            try:
+                return getattr(pv, g)()
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return None
+
+
+RADIO_KIND = {"wifi": 1, "bt": 3}
+
+
+def radios():
+    """{"wifi": on?, "bt": on?} for the radios this PC has (a desktop PC may have neither)."""
+    async def go():
+        from winrt.windows.devices.radios import Radio
+        out = {}
+        for r in await Radio.get_radios_async():
+            k = {1: "wifi", 3: "bt"}.get(int(r.kind))
+            if k and k not in out:
+                out[k] = int(r.state) == 1                  # RadioState.On
+        return out
+    return _winrt(go) or {}
+
+
+def set_radio(kind, on):
+    async def go():
+        from winrt.windows.devices.radios import Radio, RadioState
+        await Radio.request_access_async()
+        n = 0
+        for r in await Radio.get_radios_async():
+            if int(r.kind) == RADIO_KIND[kind]:
+                await r.set_state_async(RadioState.ON if on else RadioState.OFF); n += 1
+        return n
+    return _winrt(go)
+
+
+BT_AQS = ('(System.Devices.Aep.ProtocolId:="{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}" OR '
+          'System.Devices.Aep.ProtocolId:="{bb7bb05e-5972-42b5-94fc-76eaa7084d49}") AND '
+          'System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#True')
+
+
+def bt_devices():
+    """Paired Bluetooth devices: name, address, connected?, kind (audio / input / phone / other)."""
+    async def go():
+        from winrt.windows.devices.enumeration import DeviceInformation, DeviceInformationKind
+        keys = ["System.Devices.Aep.IsConnected", "System.Devices.Aep.DeviceAddress", "System.Devices.Aep.Category"]
+        res = await DeviceInformation.find_all_async(BT_AQS, keys, DeviceInformationKind.ASSOCIATION_ENDPOINT)
+        out, seen = [], set()
+        for d in res:
+            p = d.properties
+            addr = (_unbox(p, keys[1]) or d.id[-17:]).lower()
+            cat = " ".join(_unbox(p, keys[2]) or []).lower() if not isinstance(_unbox(p, keys[2]), str) else _unbox(p, keys[2]).lower()
+            n = (d.name or "").strip()
+            if not n or (addr, n) in seen:
+                continue
+            seen.add((addr, n))
+            low = (n + " " + cat).lower()
+            kind = ("audio" if any(w in low for w in ("audio", "headphone", "headset", "speaker", "buds", "airpods", "earbud", "sound", "jbl"))
+                    else "input" if any(w in low for w in ("input", "mouse", "keyboard", "gamepad", "controller", "pen"))
+                    else "phone" if any(w in low for w in ("phone", "galaxy", "iphone", "pixel", "xiaomi", "redmi")) else "other")
+            out.append({"id": d.id, "name": n, "addr": addr, "on": bool(_unbox(p, keys[0])), "kind": kind})
+        out.sort(key=lambda x: (not x["on"], x["name"].lower()))
+        return out
+    return _winrt(go) or []
+
+
+def bt_audio(addr, name, connect):
+    """Connect or disconnect a Bluetooth audio device like Windows does (scripts/BtAudio.cs). Returns drivers touched."""
+    cs = os.path.join(ROOT, "scripts", "BtAudio.cs")
+    q = lambda v: "'" + str(v).replace("'", "''") + "'"
+    ps = "Add-Type -Path %s; [BtAudio]::Run(%s, %s, $%s)" % (q(cs), q(addr), q(name), "true" if connect else "false")
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], capture_output=True, text=True,
+                       creationflags=CREATE_NO_WINDOW, timeout=40)
+    try:
+        return int((r.stdout or "0").strip().splitlines()[-1])
+    except Exception:
+        dlog("bt audio: %s %s" % (r.stdout[-200:], r.stderr[-300:]))
+        return 0
+
+
+def _radio_manager():
+    """Windows' airplane-mode switch (the same COM object its Quick Settings uses)."""
+    import comtypes
+    import comtypes.client
+    from ctypes import POINTER, c_int, c_ulong
+    from comtypes import GUID, COMMETHOD, HRESULT, IUnknown
+    try:
+        comtypes.CoInitialize()
+    except OSError:
+        pass
+
+    class IRadioManager(IUnknown):
+        _iid_ = GUID("{DB3AFBFB-08E6-46C6-AA70-BF9A34C30AB7}")
+        _methods_ = [
+            COMMETHOD([], HRESULT, "IsRMSupported", (["out"], POINTER(c_ulong), "state")),
+            COMMETHOD([], HRESULT, "GetUIRadioInstances", (["out"], POINTER(POINTER(IUnknown)), "inst")),
+            COMMETHOD([], HRESULT, "GetSystemRadioState", (["out"], POINTER(c_int), "enabled"), (["out"], POINTER(c_int), "a"), (["out"], POINTER(c_int), "b")),
+            COMMETHOD([], HRESULT, "SetSystemRadioState", (["in"], c_int, "enabled")),
+        ]
+    return comtypes.client.CreateObject(GUID("{581333F6-28DB-41BE-BC7A-FF201F12F3F6}"), interface=IRadioManager,
+                                        clsctx=comtypes.CLSCTX_LOCAL_SERVER)
+
+
+def airplane():
+    try:
+        st = _radio_manager().GetSystemRadioState()
+        return not bool(st[0] if isinstance(st, (tuple, list)) else st)
+    except Exception as e:
+        dlog("airplane: %s" % e)
+        return None
+
+
+def set_airplane(on):
+    _radio_manager().SetSystemRadioState(0 if on else 1)
+    return True
+
+
 def _endpoint_volume():
     """The speakers' volume control (Windows Core Audio through pycaw)."""
     import comtypes
@@ -1267,6 +1419,45 @@ class DockApi:
         os.startfile("ms-settings:network-wifi")
         return "settings"
 
+    def radio_state(self):
+        """Tiles of the glass panel: Wi-Fi, Bluetooth and airplane mode (None = this PC has no such switch)."""
+        out = {"wifi": None, "bt": None, "air": None}
+        try:
+            out.update(radios())
+        except Exception as e:
+            dlog("radios: %s" % e)
+        out["air"] = airplane()
+        return out
+
+    def radio_set(self, kind, on):
+        try:
+            if kind == "air":
+                set_airplane(bool(on))
+            else:
+                set_radio(kind, bool(on))
+            return True
+        except Exception as e:
+            dlog("radio set %s: %s" % (kind, e))
+            os.startfile("ms-settings:" + {"wifi": "network-wifi", "bt": "bluetooth", "air": "network-airplanemode"}[kind])
+            return False
+
+    def bt_list(self):
+        try:
+            return bt_devices()
+        except Exception as e:
+            dlog("bt list: %s" % e)
+            return None
+
+    def bt_toggle(self, addr, name, connect):
+        """Audio devices connect and disconnect right here; for others Windows has no switch: its page opens."""
+        try:
+            if bt_audio(addr, name, bool(connect)):
+                return "ok"
+        except Exception as e:
+            dlog("bt toggle: %s" % e)
+        os.startfile("ms-settings:bluetooth")
+        return "settings"
+
     def set_volume(self, v, mute=None):
         try:
             ev = _endpoint_volume()
@@ -1314,7 +1505,8 @@ class DockApi:
 
     def open_settings(self, what):
         pages = {"wifi": "ms-settings:network-wifi", "bluetooth": "ms-settings:bluetooth", "sound": "ms-settings:sound",
-                 "display": "ms-settings:display", "time": "ms-settings:dateandtime", "network": "ms-settings:network"}
+                 "display": "ms-settings:display", "time": "ms-settings:dateandtime", "network": "ms-settings:network",
+                 "bt-add": "ms-settings-connectabledevices:devicediscovery"}
         if what in pages:
             os.startfile(pages[what])
         elif what == "windows-quick":

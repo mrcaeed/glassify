@@ -33,7 +33,7 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/png", ".png")
 mimetypes.add_type("image/jpeg", ".jpg")
 
-APP_VERSION = "1.3.12"
+APP_VERSION = "1.3.13"
 SAFE_GPU = False          # compatibility display mode (WebView2 without the graphics card), set in main()
 FROZEN = getattr(sys, "frozen", False)
 ROOT = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
@@ -1554,6 +1554,17 @@ def has_webview2():
 
 
 def main():
+    if "--selftest-radio" in sys.argv:  # CI: the Bluetooth / Wi-Fi / airplane panel's Windows calls work in the built exe
+        import dock
+        out = []
+        for name, fn in (("radios", dock.radios), ("bt", dock.bt_devices), ("air", dock.airplane)):
+            try:
+                out.append("%s ok %r" % (name, fn()))
+            except Exception as e:
+                out.append("%s error %r" % (name, e))
+        with open(os.path.join(DATA, "selftest.log"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(out))
+        return
     if "--dock" in sys.argv:          # the same exe runs Glassify's own taskbar
         import dock
         dock.main()
