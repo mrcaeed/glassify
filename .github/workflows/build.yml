@@ -47,6 +47,16 @@ jobs:
           Get-Process Glassify -ErrorAction SilentlyContinue | Stop-Process -Force
           Test-Path C:\GlassyTest\Glassify.exe
 
+      - name: Make sure the test machine has WebView2 (it is sometimes missing or mid-update on the runner)
+        shell: pwsh
+        run: |
+          $k = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          "WebView2 before: $((Get-ItemProperty $k -ErrorAction SilentlyContinue).pv)"
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$env:TEMP\wv2.exe"
+          $p = Start-Process "$env:TEMP\wv2.exe" -ArgumentList '/silent','/install' -PassThru; $p.WaitForExit()
+          "WebView2 after: $((Get-ItemProperty $k -ErrorAction SilentlyContinue).pv) (setup exit $($p.ExitCode))"
+        continue-on-error: true
+
       - name: Start-up tests (normal, blank screen, broken WebView2)
         shell: pwsh
         run: ./tests/ci-render-test.ps1 -Exe C:\GlassyTest\Glassify.exe
