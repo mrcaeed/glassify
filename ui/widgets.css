@@ -338,3 +338,6 @@ body.gallery .wx { display: none; }
 .up b { display: block; font-size: 26px; font-weight: 700; margin-top: 6px; } .up i { font-style: normal; font-size: 12px; color: var(--sub); margin: 0 2px; }
 .w-year .ring { width: 104px; }
 .w-year .yr { font-size: 14px; margin-top: 2px; } .up b { font-size: 22px; }
+/* in the shared widgets window the page drags widgets itself (a window drag would move every widget) */
+body.hosted, body.hosted * { -webkit-app-region: no-drag !important; }
+body.hosted .cell { cursor: grab; } body.hosted .cell:active { cursor: grabbing; }
