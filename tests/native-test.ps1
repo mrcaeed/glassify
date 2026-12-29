@@ -19,7 +19,7 @@ Start-Process explorer.exe $env:USERPROFILE
 Start-Sleep 3
 $p = Start-Process $Exe -PassThru
 $h = [IntPtr]::Zero
-for ($i = 0; $i -lt 20 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $h = [NW]::FindWindow('GlassyNativeDock', $null) }
+for ($i = 0; $i -lt 20 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $h = [NW]::FindWindow('GlassyNativeDock', 'Glassy native taskbar') }
 Check ($h -ne [IntPtr]::Zero) 'N: native taskbar window opens'
 Start-Sleep 3
 Check (-not $p.HasExited) 'N: native taskbar keeps running'
