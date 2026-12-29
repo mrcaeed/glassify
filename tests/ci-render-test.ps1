@@ -405,7 +405,7 @@ Remove-Item "$data\widgets.log", "$data\widget-notes.json" -ErrorAction Silently
 $wl = @(@{ id = 'clock-1'; kind = 'clock'; skin = 'glass'; x = 900; y = 60 }, @{ id = 'system-1'; kind = 'system'; skin = 'hud'; x = 900; y = 260 }, @{ id = 'weather-1'; kind = 'weather'; skin = 'neon'; x = 900; y = 460 })
 [IO.File]::WriteAllText("$data\widgets.json", (ConvertTo-Json $wl -Depth 3))
 Start-Process $Exe -ArgumentList '--widgets'
-function WLog($pat) { @(Select-String -Path "$data\widgets.log" -Pattern $pat -ErrorAction SilentlyContinue) }
+function WLog($pat) { if (-not (Test-Path "$data\widgets.log")) { return @() }; @(Select-String -Path "$data\widgets.log" -Pattern $pat -ErrorAction SilentlyContinue) }
 $found = @(); for ($i = 0; $i -lt 40 -and $found.Count -lt 1; $i++) { Start-Sleep 1; $found = [WgWin]::Find() }
 for ($i = 0; $i -lt 30 -and (WLog '^\S+ drawn ').Count -lt 3; $i++) { Start-Sleep 1 }
 Start-Sleep 3
